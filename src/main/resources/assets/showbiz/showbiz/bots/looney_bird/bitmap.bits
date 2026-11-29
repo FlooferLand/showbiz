@@ -13,7 +13,7 @@ rae 172 {
     flow accel in:0.19 out:0.19
     flow smash in:0.0 out:0.0
     flow smash_speed in:0.0 out:0.0
-    move "looney" y:9
+    move "looney" y:8.9
 }
 
 rae 167 {

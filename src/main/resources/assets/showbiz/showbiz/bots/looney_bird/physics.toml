@@ -5,20 +5,20 @@ dual_pressure_bit = 211
 dual_pressure_scale = 0.75
 
 [dynbones.looney]
-damping = 0.1
-elasticity = 0.08
+damping = 0.03
+elasticity = 0.15
 freeze_x = false
 
 [dynbones.head]
-damping = 0.021
+damping = 0.01
 elasticity = 0.032
 stiffness = 0.0
 update_rate = 60
 freeze_x = true
-gravity = [ 0.0195, 0.0195, -0.0195,]
+gravity = [0.0195, 0.0195, -0.0195]
 
 [dynbones.leaf]
-damping = 0.005
-elasticity = 0.06
+damping = 0.003
+elasticity = 0.08
 freeze_x = false
-gravity = [ 0.005, 0.005, -0.005,]
+gravity = [0.005, 0.005, -0.005]
