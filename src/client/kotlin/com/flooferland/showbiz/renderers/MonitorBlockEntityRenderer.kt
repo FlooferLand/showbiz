@@ -82,6 +82,7 @@ class MonitorBlockEntityRenderer(ctx: BlockEntityRendererProvider.Context) : Blo
         val height = data.height
         if (width == 0 || height == 0 || data.bytes.isEmpty() || !Showbiz.config.video.playVideo) {
             entity.colorAverage = Color4.ZERO
+            states.remove(entity)
             return
         }
 

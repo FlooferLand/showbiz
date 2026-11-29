@@ -391,7 +391,7 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
             return
         } else if (paused) {
             // Should signal data reset when paused? idk
-            // sendSignalReset()
+            // sendConnectionReset()
         }
 
         show.send(PackedShowData(playing, signal, showData.mapping))
@@ -416,12 +416,23 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
         resetInactivity()
         stateDirty = true
     }
-    fun sendSignalReset() {
-        // Fix for bots and spotlights holding their positions after a show ends/pauses
+
+    /**
+     * Fix for bots and spotlights holding their positions after a show ends/pauses.
+     * This function is kinda a workaround, I don't know what bug actually caused this to be needed in the first place
+     */
+    fun sendConnectionReset() {
         show.data.signal.reset()
         show.data.playing = false
         show.send()
+
+        video.data.bytes = byteArrayOf()
+        video.data.width = 0
+        video.data.height = 0
+        video.data.timestamp = System.nanoTime()
+        video.send()
     }
+
     fun resetPlayback() {
         seek = 0.0
         seekInt = 0
@@ -432,7 +443,7 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
         recordQueue.clear()
         hasFinished = false
         signal.reset()
-        sendSignalReset()
+        sendConnectionReset()
         lastVideoFrameIndex = 0
         showData.videoInputInfo = null
         showData.video?.let {
