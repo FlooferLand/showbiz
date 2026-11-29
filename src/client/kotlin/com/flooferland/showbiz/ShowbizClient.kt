@@ -60,7 +60,6 @@ import software.bernie.geckolib.loading.`object`.BakedAnimations
 import software.bernie.geckolib.renderer.GeoItemRenderer
 import java.nio.file.Files
 import kotlin.jvm.optionals.getOrNull
-import kotlin.math.max
 
 object ShowbizClient : ClientModInitializer {
     var addons: Map<String, AddonAssets> = emptyMap()
@@ -241,9 +240,9 @@ object ShowbizClient : ClientModInitializer {
             val key = ModClientInput.OpenInHandbook.mapping.translatedKeyMessage
             val itemId = BuiltInRegistries.ITEM.getKey(stack.item)
             if (!Handbook.cache.items.has(itemId)) return@register
-
-            val comp = tc("other", "open_in_handbook", key).withStyle(ChatFormatting.ITALIC)
-            components.add(max(0, components.size - 2), comp)
+            val comp = tc("other", "open_in_handbook", key)
+                .withStyle(ChatFormatting.BOLD, ChatFormatting.GRAY)
+            components.add(1, comp)
         }
 
         // Hacks
