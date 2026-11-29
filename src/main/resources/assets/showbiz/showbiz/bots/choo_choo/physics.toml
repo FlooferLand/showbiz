@@ -3,6 +3,6 @@ format = 1
 [dynbones.Body]
 damping = 0.01
 elasticity = 0.08
-stiffness = 0.0
+stiffness = 0.1
 freeze_x = false
-gravity = [ 0.025, 0.025, -0.025,]
+gravity = [0.025, 0.025, -0.025]
