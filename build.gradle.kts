@@ -332,7 +332,7 @@ publishMods {
         m.requires { slug = "fabric-language-kotlin" }
         m.requires { slug = "geckolib" }
         m.optional { slug = "veil" }
-        m.optional { slug = "irlights" }
+        m.optional { slug = "cc-tweaked" }
     }
 
     val sharedOptions = modrinthOptions {
