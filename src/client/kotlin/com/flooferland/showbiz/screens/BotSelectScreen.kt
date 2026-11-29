@@ -61,10 +61,12 @@ class BotSelectScreen(val selectMenu: BotSelectMenu, inventory: Inventory, title
         )
         botListWidget.selectedBot = selectedBot
         botListWidget.selectedVariant = selectedVariant
-        botListWidget.onHover = { if (it != null) botPreview.botId = it }
+        botListWidget.onHover = {  }
         botListWidget.onChange = { botId, variant ->
             selectedBot = botId
             selectedVariant = variant
+            botPreview.botId = botId
+            botPreview.botVariant = variant
         }
         botListWidget.setBots(bots)
         addRenderableWidget(botListWidget)
