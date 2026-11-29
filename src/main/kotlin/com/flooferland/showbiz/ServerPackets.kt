@@ -112,7 +112,7 @@ object ServerPackets {
                 /** Returns true if kicked */
                 fun badAddon(reason: Component): Boolean {
                     if (addonId == MOD_ID || addonId.startsWith(MOD_ID) || server.isSingleplayer) {
-                        player.sendSystemMessage(Component.literal("$reason"))
+                        player.sendSystemMessage(reason)
                         return false
                     }
                     player.connection.send(ClientboundDisconnectPacket(reason))
