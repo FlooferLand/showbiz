@@ -16,7 +16,7 @@
 	"geckolib_modid": "",
 	"geckolib_filepath_cache": {
 		"model": "E:\\Minecraft Mods\\Showbiz\\src\\main\\resources\\assets\\showbiz\\geo\\plush_mitzi.geo.json",
-		"display": "E:\\Minecraft Mods\\Showbiz\\src\\main\\resources\\assets\\showbiz\\models\\item\\plush.json"
+		"display": "E:\\Minecraft Mods\\showbiz\\src\\main\\resources\\assets\\showbiz\\models\\item\\plush.json"
 	},
 	"resolution": {
 		"width": 64,
@@ -602,6 +602,7 @@
 			"locked": false,
 			"scope": 0,
 			"selected": false,
+			"visibility": true,
 			"_static": {
 				"properties": {},
 				"temp_data": {}
@@ -613,10 +614,9 @@
 			"reset": false,
 			"shade": true,
 			"mirror_uv": false,
-			"visibility": true,
 			"autouv": 0,
 			"isOpen": true,
-			"primary_selected": true
+			"primary_selected": false
 		}
 	],
 	"outliner": [
@@ -643,7 +643,7 @@
 	"textures": [
 		{
 			"name": "showbiz:plush_mitzi.png",
-			"relative_path": "../../assets/showbiz/textures/plush_mitzi.png",
+			"path": "",
 			"folder": "",
 			"namespace": "",
 			"id": "0",
@@ -663,13 +663,14 @@
 			"wrap_mode": "limited",
 			"pbr_channel": "color",
 			"fps": 7,
+			"force_translucent": false,
 			"frame_time": 1,
 			"frame_order_type": "loop",
 			"frame_order": "",
 			"frame_interpolate": false,
 			"visible": true,
 			"internal": true,
-			"saved": true,
+			"saved": false,
 			"uuid": "58ac5d74-12ee-9e23-1115-505ad69425ee",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFFElEQVR4AeyaXWgcVRSAz0xE4xZc29ToQ6muvxEKglbRoohVqKmtUPEhCgX7ZltQbN08KFRU9CER8Yca39QnA1YqFVN8ER9URKtF/GutsOkaUrIhTSJ2jdI68l04w91hZ7vD7mRmlyl8veece+6dc86c3R3uxJWQf6+MjHhRCNmmxrz1vUe8u94Y9AaGb/F+GtvmU+O0zIq79vEbvcuHCgbkOK+/sLggs1MVqf5ZlaPHp3zivOb59nb/WVjyfcpv/+r4SgwCycewbUtbujPjJUdpaaeQxXbb2y7PLv0l8NKF/wkfCT4a+No+yyGHfge06+Lvrl4jH12zTr68e6PP0a1bRFE7Pvi267rN7hN7AexATpV/F8W2Jym7Yd/0BPXHyUmxwRYG+zy5e5dng039SVxlxqCOLQlcEqx3YeyvbirIc+tXGJCxhfnqXKVSEcBPbZps8Jtf7fgmhfkIaKB2EIcmDsuj/x6TfF+/ARmb7YOsa0kasAEyaJIkj11RnXlQ+3KPLkFyUU1E5e/vXy/T09OyOFcxIGML+uGveyAHWbfzoAPbX/vWCYJd6Xtg1IHg+rh10wGaAMkBF72kb7V8ftVGuWnfuAEZG3P4ALKuRe5ETAEIPJjInnlHpksn5IcXhgzI2PBVgmvU3kmj+/4HBxzl9f1vOcq+zSskd21evH4xIGPTeUZd12hMezH8Dkh7oHHFlxUgrsqmdd9gXKEdUO8nqZ4tuGGn6aEFIBH7AcWWmesW3LlPih5wQlMvqUaJs4a1NkFbvT3TZDMdEJYkj6s8qTGPXC9w5rDriKzUs+lcWkaXIEmORINB8eiKjTmV0RXsrGUPbDoGZfS04pJEveSaDZi17EEhdI0WwrbpXNpG8xFoR1AUgoRtsLVj7zj3aFsBCJKEbbClnZoCcDDJETmHlBxQqo7NplFSth9yI980zNUUQI+t58un5ZvDX5sz/DQEGWcMNQW4bE2/3DZ4u6xcu8pcE90IEf4r3rxTYKhvUCDC0kRcXVqdlg9rV7sg128YMAVSfz4iwaj3j40JjB/4UCA4nzbd5XUVr6r0rkfVKRxwAlwoFDxNMJfLSXHvXmHORufTMronf5k0sVAEZMDQrI4vcERWrVbFBhtzacblfeC2nnsEnrh6hzQCX+XIixMCP775mcBUNSd3bt7uMzMzY06X9LUbPnDu0Kh3+p2i3ylJF8flRUYzQXA3m/VtZr/l8jnfdfxfAV58PDXgCDRadPzEVx7ML5zy3ZBffuYhscEHKrMlD9R57o6H5eyWXYIN1J7U6BeA8/9mgpgs/yYKiYPqOuo+6Coz4muDLWnMixE93tYi0O52YKrjt+nexxzlhus2OKC6jtgA3U6YgtgwZ18nCdnvgN0TJXn+yBnZ82nJj4PEAQPJMwI/a/w1Cc8DjOiQH7zCU9Dx/fjgF6Lcd2ZWbi3/bEDGjk+ShL4XeHp42HyLc/4PevZPsBdd2svgg760+LecWzrrg44D+yg9DxadVTtGDcjY8UkSvwOiBGH/WQ3r0HvzF0tP7wU+6MylnaYLQEtru4cllb9ypZA40BX2RyRsTdL2pgvAAw0PQYyAfGzkO4cRHYKyPZ90omHXb7oAYRt0uj0rQKffwVbjzzqg1Qp2+vqsAzr9DrYaf9d1QNSCZAWIWrFu8886oNvuaNR8sg6IWrFu8886oNvuaNR8sg6IWrFu8886oNvuaNR8sg6IWrFu8886oNPvaKvx/w8AAP//DyzSkQAAAAZJREFUAwBpQNGuKZsklgAAAABJRU5ErkJggg=="
 		}
@@ -701,7 +702,8 @@
 		},
 		"gui": {
 			"rotation": [-151.5, -25.25, -180],
-			"translation": [0, -7.25, 0]
+			"translation": [0, -6, 0],
+			"scale": [0.85, 0.85, 0.85]
 		},
 		"head": {
 			"translation": [0, 7.25, 0]
