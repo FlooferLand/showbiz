@@ -331,6 +331,7 @@ publishMods {
     fun addGeneralDeps(m: Modrinth) {
         m.requires { slug = "fabric-language-kotlin" }
         m.requires { slug = "geckolib" }
+        m.optional { slug = "veil" }
         m.optional { slug = "irlights" }
     }
 
