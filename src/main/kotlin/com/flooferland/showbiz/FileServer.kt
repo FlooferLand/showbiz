@@ -6,12 +6,14 @@ import com.flooferland.showbiz.FileStorage.fetchShowInfos
 import com.flooferland.showbiz.items.ReelItem
 import com.flooferland.showbiz.network.packets.*
 import com.flooferland.showbiz.network.packets.FileUploadResponsePacket.ServerMessage
+import com.flooferland.showbiz.registry.ModComponents
 import com.flooferland.showbiz.types.FFmpeg
 import com.flooferland.showbiz.types.FFmpeg.AudioSettings
 import com.flooferland.showbiz.types.FFmpeg.Settings
 import com.flooferland.showbiz.types.ServerPlayerFileUpload
 import com.flooferland.showbiz.types.WavHeader
 import com.flooferland.showbiz.utils.Extensions.getHeldItem
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -62,7 +64,7 @@ object FileServer {
                 ctx.player().sendSystemMessage(Component.literal("You don't have the permission to write files"))
                 return@listen
             }
-            var path = FileStorage.SHOWS_DIR.resolve(packet.file)
+            val path = FileStorage.SHOWS_DIR.resolve(packet.file)
             val player = ctx.player()
             val server = ctx.server()
             if (path.extension.isBlank()) {
@@ -70,36 +72,50 @@ object FileServer {
                 return@listen
             }
 
-            when (packet.action) {
-                FileAction.Create -> CoroutineScope(Dispatchers.IO).launch {
-                    val audioBytes = serverPlayerUploads.remove(player.id)?.bytes.orEmpty().toByteArray()
-                    val result = runCatching {
-                        val settings = Settings(outputFormat = "wav", audio = AudioSettings(codec = "pcm_s16le", channels = 2, sampleRate = 44100))
-                        val audioWav = when {
-                            WavHeader.isWav(audioBytes) -> audioBytes
-                            FFmpeg.localAvailable -> FFmpeg.encode(audioBytes, settings) ?: error("Failed to encode audio bytes to wav: ${FFmpeg.getLastError()}")
-                            else -> error("Failed to create a show file. Audio is not using the WAV format. Please install FFMPEG if you want to use other audio formats")
+            Showbiz.log.debug("Received file edit packet")
+            val handler = CoroutineExceptionHandler { context, throwable ->
+                serverError(throwable, player)
+            }
+            val job = CoroutineScope(Dispatchers.IO + handler).launch {
+                when (packet.action) {
+                    FileAction.Create -> {
+                        val audioBytes = serverPlayerUploads.remove(player.id)?.bytes.orEmpty().toByteArray()
+                        val result = runCatching {
+                            val settings = Settings(
+                                outputFormat = "wav",
+                                audio = AudioSettings(codec = "pcm_s16le", channels = 2, sampleRate = 44100)
+                            )
+                            val audioWav = when {
+                                WavHeader.isWav(audioBytes) -> audioBytes
+                                FFmpeg.localAvailable -> FFmpeg.encode(audioBytes, settings) ?: error("Failed to encode audio bytes to wav: ${FFmpeg.getLastError()}")
+                                else -> error("Failed to create a show file. Audio is not using the WAV format. Please install FFMPEG if you want to use other audio formats")
+                            }
+                            Files.newOutputStream(path).use {
+                                RshowFormat().write(it, RawShowData(audio = audioWav))
+                            }
                         }
-                        Files.newOutputStream(path).use {
-                            RshowFormat().write(it, RawShowData(audio = audioWav))
+                        server.execute {
+                            if (!player.connection.isAcceptingMessages) return@execute
+                            result.onSuccess {
+                                player.getHeldItem { it.item is ReelItem }
+                                    ?.let { ReelItem.setFilename(it, packet.file) }
+                                sendShowsToClient(player)
+                            }.onFailure { throwable ->
+                                sendShowsToClient(player)
+                                throw throwable
+                            }
                         }
                     }
-                    server.execute {
-                        if (!player.connection.isAcceptingMessages) return@execute
-                        result.onSuccess {
-                            player.getHeldItem { it.item is ReelItem }?.let { ReelItem.setFilename(it, packet.file) }
-                            sendShowsToClient(player)
-                        }.onFailure { throwable ->
-                            serverError(throwable, player)
-                            sendShowsToClient(player)
-                        }
+
+                    FileAction.Delete -> {
+                        Files.deleteIfExists(path)
+                        sendShowsToClient(player)
                     }
                 }
-
-                FileAction.Delete -> runCatching {
-                    Files.deleteIfExists(path)
-                    sendShowsToClient(player)
-                }.onFailure { serverError(it, player) }
+            }
+            job.invokeOnCompletion { throwable ->
+                if (throwable == null) return@invokeOnCompletion
+                serverError(throwable, player)
             }
         }
 
@@ -109,6 +125,7 @@ object FileServer {
             val upload = ServerPlayerFileUpload(headerPacket.file, headerPacket.fileSizeBytes)
             serverPlayerUploads[player.id] = upload
             ServerPlayNetworking.send(player, FileUploadResponsePacket(ServerMessage.Continue, bytesSoFar = upload.getSizeBytes()))
+            player.getHeldItem { it.item is ReelItem }?.remove(ModComponents.FileName.type)
         }
         ServerPackets.listen(FileUploadChunkPacket.type) { packet, ctx ->
             val player = ctx.player()

@@ -229,7 +229,10 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
                         }
                     }
                     // Writing to the show
-                    showData.signal[seekInt] = newFrame
+                    // TODO: Properly fix it skipping frames due to Minecraft's 20 ticks and RR Engine's 60 ticks not matching
+                    for (i in -2..0) {
+                        showData.signal[(seekInt + i).coerceAtLeast(0)] = newFrame
+                    }
                 }
                 recordQueue.clear()
                 signal.set(newFrame)

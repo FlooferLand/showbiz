@@ -3,7 +3,6 @@ package com.flooferland.showbiz.types
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.utils.Extensions.getFile
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.future.await
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -129,10 +128,11 @@ object FFmpeg {
 
     fun getLastError() = error
 
-    suspend fun encode(inputBytes: ByteArray, settings: Settings): ByteArray? = withContext(Dispatchers.IO) {
+    @Throws(Exception::class)
+    fun encode(inputBytes: ByteArray, settings: Settings): ByteArray? {
         val ffmpeg = mainFile?.absolutePath ?: run {
             setError("Executable was not found during encode")
-            return@withContext null
+            return null
         }
 
         val tempIn = Files.createTempFile("showbiz_in_", ".tmp").toFile()
@@ -148,16 +148,16 @@ object FFmpeg {
                 tempOut.absolutePath
             )
 
-            val exitCode = process.onExit().await().exitValue()
+            val exitCode = process.waitFor()
             if (exitCode != 0) {
                 val errorLog = process.errorStream.bufferedReader().readText()
                 setError("Encode failed (exitCode=${exitCode}):\n${errorLog}")
-                return@withContext null
+                return null
             }
-            return@withContext tempOut.readBytes()
-        } catch (e: Exception) {
+            return tempOut.readBytes()
+        } catch (e: Throwable) {
             setError("Failed during encode: $e")
-            null
+            return null
         } finally {
             tempIn.delete()
             tempOut.delete()
