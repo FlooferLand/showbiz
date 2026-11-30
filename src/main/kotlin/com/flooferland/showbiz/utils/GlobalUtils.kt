@@ -2,12 +2,28 @@ package com.flooferland.showbiz.utils
 
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.Showbiz.MOD_ID
+import com.flooferland.showbiz.types.ResourceId
 import com.flooferland.showbiz.utils.Extensions.count
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.resources.ResourceLocation
 import kotlin.math.roundToInt
 
+
+//region ResourceId
+/** Creates a [ResourceId] using the [MOD_ID] namespace */
+fun rid(path: String): ResourceId {
+    return ResourceId(MOD_ID, path)
+}
+
+/** Creates a [ResourceId] using a custom namespace */
+fun ridCustom(namespace: String, path: String): ResourceId {
+    return ResourceId(namespace, path)
+}
+//endregion
+
+
+//region ResourceLocation
 /** Creates a [ResourceLocation] using the [MOD_ID] namespace */
 fun rl(path: String): ResourceLocation {
     return ResourceLocation.fromNamespaceAndPath(MOD_ID, path)
@@ -28,6 +44,8 @@ fun rlString(string: String, namespace: String? = null): ResourceLocation {
     if (!string.contains(':')) return rlCustom(namespace ?: "minecraft", string)
     return ResourceLocation.bySeparator(string, ':')
 }
+//endregion
+
 
 /**
  * Creates a translatable [net.minecraft.network.chat.Component] using the [MOD_ID] id </br>

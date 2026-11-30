@@ -2,6 +2,7 @@ package com.flooferland.showbiz.entities
 
 import com.flooferland.showbiz.Permissions
 import com.flooferland.showbiz.Permissions.Companion.mayInteractWith
+import com.flooferland.showbiz.components.BotComponent
 import com.flooferland.showbiz.entities.base.BasePropEntity
 import com.flooferland.showbiz.menus.BotSelectMenu
 import com.flooferland.showbiz.network.packets.BotListSelectPacket
@@ -49,7 +50,7 @@ import software.bernie.geckolib.util.GeckoLibUtil
  * The main class of the mod.
  * Has to be a LivingEntity unfortunately to cast shadows when using shaders
  */
-class BotEntity(level: Level, botId: ResourceId? = null) : BasePropEntity(ModLivingEntities.Bot.type, level), GeoEntity, IConnectable, IBot, ICollidePartInteractable, ILightEmitter {
+class BotEntity(level: Level, botComp: BotComponent? = null) : BasePropEntity(ModLivingEntities.Bot.type, level), GeoEntity, IConnectable, IBot, ICollidePartInteractable, ILightEmitter {
     val cache = GeckoLibUtil.createInstanceCache(this)!!
     override fun getAnimatableInstanceCache() = cache
     override fun registerControllers(controllers: AnimatableManager.ControllerRegistrar?) = Unit
@@ -86,11 +87,13 @@ class BotEntity(level: Level, botId: ResourceId? = null) : BasePropEntity(ModLiv
     }
 
     private var prevBotId: ResourceId? = null
-    private var prevBotVariant: String = botVariant
+    private var prevBotVariant: String = this.botVariant
     private val pendingShow = PackedShowData()
 
     init {
-        this.botId = botId
+        // Delayed since the fields' updatePersistentData needs to be called here
+        this.botId = botComp?.id
+        this.botVariant = botComp?.variant ?: IBot.DEFAULT_VARIANT
         noCulling = true
         refreshDimensions()
         updatePersistentData { addAdditionalSaveData(it) }
@@ -138,7 +141,7 @@ class BotEntity(level: Level, botId: ResourceId? = null) : BasePropEntity(ModLiv
     }
 
     override fun makeItem() = ItemStack(ModItems.Bot.item).also {
-        it.set(ModComponents.BotId.type, botId)
+        it.set(ModComponents.Bot.type, BotComponent(botId ?: return@also, botVariant))
     }
 
     override fun interact(player: Player, hand: InteractionHand): InteractionResult? {

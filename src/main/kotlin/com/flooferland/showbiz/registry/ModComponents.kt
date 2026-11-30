@@ -1,11 +1,7 @@
 package com.flooferland.showbiz.registry
 
-import com.flooferland.showbiz.components.FloodlightComponent
-import com.flooferland.showbiz.components.OptionBlockPos
-import com.flooferland.showbiz.components.PlushComponent
-import com.flooferland.showbiz.components.PropComponent
+import com.flooferland.showbiz.components.*
 import com.flooferland.showbiz.types.OwnerId
-import com.flooferland.showbiz.types.ResourceId
 import com.flooferland.showbiz.utils.Extensions.forceLoad
 import com.flooferland.showbiz.utils.rl
 import com.mojang.serialization.Codec
@@ -32,9 +28,9 @@ sealed class ModComponents<T> {
         "plush",
         { b -> b.persistent(PlushComponent.CODEC).networkSynchronized(PlushComponent.STREAM_CODEC) }
     )
-    data object BotId : ModComponents<ResourceId>(
+    data object Bot : ModComponents<BotComponent>(
         "bot",
-        { b -> b.persistent(ResourceId.CODEC).networkSynchronized(ResourceId.STREAM_CODEC) }
+        { b -> b.persistent(BotComponent.CODEC).networkSynchronized(BotComponent.STREAM_CODEC) }
     )
     data object Prop : ModComponents<PropComponent>(
         "prop",

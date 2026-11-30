@@ -3,6 +3,7 @@ package com.flooferland.showbiz.items
 import com.flooferland.showbiz.Permissions.Companion.mayPlaceAt
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.Showbiz.MOD_ID
+import com.flooferland.showbiz.components.BotComponent
 import com.flooferland.showbiz.entities.BotEntity
 import com.flooferland.showbiz.items.base.FancyItem
 import com.flooferland.showbiz.registry.ModComponents
@@ -21,7 +22,11 @@ import net.minecraft.world.level.Level
 
 class BotItem(id: ResourceLocation, properties: Properties) : FancyItem(id, properties), IStackPlacePreview {
     override fun getEntity(level: Level, stack: ItemStack): Entity? {
-        return BotEntity(level, stack.getOrDefault(ModComponents.BotId.type, firstBotIdOrDefault()))
+        val botComp = stack.getOrDefault(
+            ModComponents.Bot.type,
+            BotComponent(id = firstBotIdOrDefault())
+        )
+        return BotEntity(level, botComp)
     }
 
     override fun useOn(context: UseOnContext): InteractionResult {
@@ -34,9 +39,9 @@ class BotItem(id: ResourceLocation, properties: Properties) : FancyItem(id, prop
         val placeState = level.getBlockState(pos)
         val canPlaceOnBlock = placeState.isAir || !placeState.isCollisionShapeFullBlock(level, pos)
         if (canPlaceOnBlock && context.hand == InteractionHand.MAIN_HAND) {
-            val botId = stack.get(ModComponents.BotId.type) ?: firstBotIdOrDefault()
+            val botComp = stack.get(ModComponents.Bot.type) ?: BotComponent(firstBotIdOrDefault())
             if (level is ServerLevel) {
-                val entity = BotEntity(level, botId)
+                val entity = BotEntity(level, botComp)
                 placeEntity(entity, context.clickLocation, player)
                 level.addFreshEntity(entity)
             }
@@ -46,12 +51,12 @@ class BotItem(id: ResourceLocation, properties: Properties) : FancyItem(id, prop
     }
 
     override fun getDefaultInstance(): ItemStack =
-        ItemStack(this).also { it.set(ModComponents.BotId.type, firstBotIdOrDefault()) }
+        ItemStack(this).also { it.set(ModComponents.Bot.type, BotComponent(firstBotIdOrDefault())) }
 
     override fun getName(stack: ItemStack): Component {
         val comp = Component.empty().append(super.getName(stack))
-        stack.get(ModComponents.BotId.type)?.let { botId ->
-            comp.append(Component.literal(" (${botId.path})").withStyle(ChatFormatting.GRAY))
+        stack.get(ModComponents.Bot.type)?.let { botComp ->
+            comp.append(Component.literal(" (${botComp.id})").withStyle(ChatFormatting.GRAY))
         }
         return comp
     }
