@@ -1719,7 +1719,7 @@
 			"mirror_uv": false,
 			"autouv": 0,
 			"isOpen": true,
-			"primary_selected": true
+			"primary_selected": false
 		},
 		{
 			"name": "EyeLids",
@@ -2352,7 +2352,7 @@
 			"override": false,
 			"length": 0,
 			"snapping": 24,
-			"selected": true,
+			"selected": false,
 			"saved": true,
 			"path": "../../../assets/showbiz/showbiz/bots/billy_bob/models/billy_bob.animation.json",
 			"scope": 0,

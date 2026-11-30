@@ -60,6 +60,17 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
+/**
+ * Main block responsible for reading and writing shows.
+ * Writing a detailed spec since I'm gonna need to rewrite this at some point.
+ * Functionality:
+ * - Players and external sources should be able to insert in a reel into it
+ * - Players should be able to pause/unpause playback
+ * - Shows should unload automatically to clean up memory after the reel-to-reel hasn't been touched by a player in a while
+ * - Hoppers should be able to pull reels out when a show isn't playing, and when a show has just finished
+ * - Should emit a redstone signal specifically out of its side directions while a show is playing (not top/bottom)
+ * - Should allow for programming shows when it receives data through it's `show` input
+ */
 class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(ModBlocks.ReelToReel.entityType!!, pos, blockState), IConnectable, WorldlyContainer, IModelPartInteractable {
     override val connectionManager = ConnectionManager(this)
     val show = connectionManager.port("show", PackedShowData(), PortDirection.Both, autoUseReceived = false) { received ->
@@ -319,8 +330,8 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
             // Setting playing to false when the show ends
             if (seek >= endTime && !recording && endTime > 0.0) {
                 setPlaying(false)
-                hasFinished = true
                 showData.unload()
+                hasFinished = true
                 markDirtyNotifyAll()
             }
         }
