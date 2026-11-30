@@ -4,6 +4,7 @@ import com.flooferland.showbiz.registry.ModClientLights
 import com.flooferland.showbiz.types.OwnerId
 import com.flooferland.showbiz.types.light.*
 import com.flooferland.showbiz.utils.ShowbizEnv
+import dev.ryanhcode.sable.companion.ClientSubLevelAccess
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.network.chat.Component
@@ -55,8 +56,8 @@ sealed class BaseLightBackend(val type: ModClientLights.BackendType) {
         val direction = light.getDirection()?.toVector3f() ?: return null
         val level = level ?: return null
         run sable@ {
-            val level = ownerId.grabSubLevel(level) ?: return@sable
-            return level.logicalPose().orientation().transform(direction)
+            val subLevel = ownerId.grabSubLevel(level) as? ClientSubLevelAccess ?: return@sable
+            return subLevel.renderPose().orientation().transform(direction)
         }
         return direction
     }

@@ -111,14 +111,21 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
         clientValue = lerp(clientValue, target, speed * delta)
         clientValue = clientValue.coerceIn(if (isLit) 0.1f else 0f, 1f)
 
+        val localPos = clientEndPos.subtract(ctx.pos).toVector3f()
+        val localDir = clientEndPos.subtract(clientStartPos).toVector3f().normalize()
+        ctx.ownerId.grabSubLevel(ctx.level)?.logicalPose()?.orientation()?.let { orientation ->
+            orientation.transformInverse(localPos)
+            orientation.transformInverse(localDir)
+        }
+
         light?.enabled = clientValue >= 0f
         light?.range = 25f
         light?.angle = angle
         light?.shadows = shadows
         light?.intensity = clientValue
         light?.color = Color4.fromPacked(color)
-        light?.localPos = clientEndPos.subtract(ctx.pos)
-        light?.dir = clientEndPos.subtract(clientStartPos).normalize()
+        light?.localPos = Vec3(localPos)
+        light?.dir = Vec3(localDir)
     }
 
     override fun getDefaultDimensions(pose: Pose): EntityDimensions =

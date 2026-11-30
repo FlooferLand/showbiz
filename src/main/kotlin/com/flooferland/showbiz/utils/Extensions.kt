@@ -247,6 +247,10 @@ object Extensions {
     fun String.isSnakeCase() =
         isNotEmpty() && split('_').all { it.isNotEmpty() && it.all { char -> (char.isLowerCase() && char.isLetter()) || char.isDigit() } }
 
+    //region BlockPos
+    fun BlockPos.toVec3() = Vec3(x.toDouble(), y.toDouble(), z.toDouble())
+    //endregion
+
     //region Vec3
     fun Vec3.divide(factor: Double) = Vec3(x / factor, y / factor, z / factor)
     fun Vec3.voxelSnap(step: Double = 16.0) = Vec3(voxelSnap(x, step), voxelSnap(y, step), voxelSnap(z, step))
@@ -255,7 +259,7 @@ object Extensions {
 
     //region Sable
     fun Pose3dc.transformPosition(pos: BlockPos): BlockPos {
-        val transformed = transformPosition(Vec3(pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble()))
+        val transformed = transformPosition(pos.toVec3())
         return transformed.closestBlockPos()
     }
     //endregion

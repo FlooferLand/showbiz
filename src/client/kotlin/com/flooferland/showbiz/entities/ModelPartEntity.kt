@@ -2,11 +2,10 @@ package com.flooferland.showbiz.entities
 
 import com.flooferland.showbiz.network.packets.ModelPartInteractPacket
 import com.flooferland.showbiz.registry.ModClientEntities
-import com.flooferland.showbiz.types.modelpart.IModelPartInteractable
+import com.flooferland.showbiz.types.OwnerId
 import com.flooferland.showbiz.utils.Extensions.divide
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.minecraft.client.multiplayer.ClientLevel
-import net.minecraft.core.BlockPos
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.network.syncher.SynchedEntityData
@@ -26,34 +25,46 @@ import java.util.concurrent.atomic.AtomicInteger
  * Simple light-weight entityType to register physical interactions. <br/>
  * Spawned and filled out by [com.flooferland.showbiz.types.ClientModelPartInstance]
  */
-class ModelPartEntity(level: Level, val partId: String? = null, pos: Vec3? = null, var size: Vec3? = null, val parent: BlockPos? = null) : Entity(ModClientEntities.ModelPart.type, level) {
+class ModelPartEntity(level: Level, val partId: String? = null, val position: Vec3? = null, var size: Vec3? = null, ownerId: OwnerId? = null) : Entity(ModClientEntities.ModelPart.type, level) {
     override fun defineSynchedData(builder: SynchedEntityData.Builder) = Unit
     override fun readAdditionalSaveData(compound: CompoundTag) = Unit
     override fun addAdditionalSaveData(compound: CompoundTag) = Unit
 
+    lateinit var ownerId: OwnerId
     var displayName: String? = null
 
     init {
         id = nextEntityId.getAndDecrement()
-        val pos = pos?.divide(8.0)
-        size?.let { size = size?.divide(8.0) }
-        if (parent != null && pos != null) {
-            setPos(
-                parent.center.x + pos.x,
-                parent.bottomCenter.y + pos.y,
-                parent.center.z + pos.z
-            )
+        if (ownerId != null) {
+            this.ownerId = ownerId
+            size?.let { size = size?.divide(8.0) }
+            updatePosition()
+            refreshDimensions()
+        } else {
+            remove(RemovalReason.DISCARDED)
         }
-        refreshDimensions()
+    }
+
+    fun updatePosition() {
+        val level = level() as? ClientLevel ?: return
+        val worldPos = ownerId.grabPos(level) ?: return
+        val pos = position?.divide(8.0)?.toVector3f() ?: return
+        ownerId.grabSubLevel(level)?.logicalPose()?.orientation()?.transform(pos)
+        setPos(worldPos.add(pos.x.toDouble(), pos.y.toDouble() - 0.5, pos.z.toDouble()))
+    }
+
+    override fun tick() {
+        updatePosition()
+        super.tick()
     }
 
     override fun interact(player: Player, hand: InteractionHand): InteractionResult {
         val level = level() as? ClientLevel ?: return InteractionResult.PASS
-        val blockEntity = level.getBlockEntity(parent) as? IModelPartInteractable ?: return InteractionResult.PASS
-        if (partId == null || parent == null) return InteractionResult.PASS
+        val blockEntity = ownerId.grabModelPart(level) ?: return InteractionResult.PASS
+        if (partId == null) return InteractionResult.PASS
         if (!blockEntity.getInteractionMapping().containsKey(partId)) return InteractionResult.PASS
 
-        val packet = ModelPartInteractPacket(partId, parent, player.uuid)
+        val packet = ModelPartInteractPacket(partId, ownerId, player.uuid)
         ClientPlayNetworking.send(packet)
         return InteractionResult.SUCCESS
     }

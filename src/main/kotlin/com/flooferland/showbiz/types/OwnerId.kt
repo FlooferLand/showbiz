@@ -3,6 +3,7 @@ package com.flooferland.showbiz.types
 import com.flooferland.showbiz.types.collidepart.ICollidePartInteractable
 import com.flooferland.showbiz.types.connection.IConnectable
 import com.flooferland.showbiz.types.light.ILightEmitter
+import com.flooferland.showbiz.types.modelpart.IModelPartInteractable
 import com.flooferland.showbiz.utils.Extensions.getEntity
 import com.flooferland.showbiz.utils.Extensions.transformPosition
 import com.mojang.datafixers.util.Either
@@ -30,6 +31,7 @@ sealed class OwnerId() {
     abstract fun grabSubLevel(level: Level): SubLevelAccess?
     abstract fun grabConnectable(level: Level): IConnectable?
     abstract fun grabLightEmitter(level: Level): ILightEmitter?
+    abstract fun grabModelPart(level: Level): IModelPartInteractable?
     abstract fun grabBlockPos(level: Level): BlockPos?
     abstract fun grabPos(level: Level): Vec3?
     abstract fun isLoaded(level: Level): Boolean
@@ -58,6 +60,8 @@ sealed class OwnerId() {
             if (level.isLoaded(blockPos)) level.getBlockEntity(blockPos) as? IConnectable else null
         override fun grabLightEmitter(level: Level) =
             if (level.isLoaded(blockPos)) level.getBlockEntity(blockPos) as? ILightEmitter else null
+        override fun grabModelPart(level: Level) =
+            if (level.isLoaded(blockPos)) level.getBlockEntity(blockPos) as? IModelPartInteractable else null
         override fun grabBlockPos(level: Level): BlockPos =
             sableTransform(level, blockPos)
         override fun grabPos(level: Level): Vec3 =
@@ -76,6 +80,7 @@ sealed class OwnerId() {
             SableCompanion.INSTANCE.getContaining(grabEntity(level))
         override fun grabConnectable(level: Level) = grabEntity(level) as? IConnectable
         override fun grabLightEmitter(level: Level) = grabEntity(level) as? ILightEmitter
+        override fun grabModelPart(level: Level) = grabEntity(level) as? IModelPartInteractable
         override fun grabBlockPos(level: Level): BlockPos? {
             val pos = grabEntity(level)?.blockPosition() ?: return null
             return sableTransform(level, pos)

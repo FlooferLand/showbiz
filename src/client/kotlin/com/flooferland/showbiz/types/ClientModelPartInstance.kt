@@ -75,7 +75,7 @@ class ClientModelPartInstance(val owner: IModelPartInteractable, val baseResourc
                     part.pos.x * sin(angle) + part.pos.z * cos(angle)
                 )
             } ?: part.pos
-            val entity = ModelPartEntity(level, partId, pos, part.size, ownerEntity.blockPos)
+            val entity = ModelPartEntity(level, partId, pos, part.size, OwnerId.ofEntity(ownerEntity))
             level.addEntity(entity)
             trackedEntities[entity.id] = entity
         }

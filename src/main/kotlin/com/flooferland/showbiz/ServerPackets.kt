@@ -1,6 +1,5 @@
 package com.flooferland.showbiz
 
-import com.flooferland.showbiz.Permissions.Companion.mayInteractWith
 import com.flooferland.showbiz.Showbiz.MOD_ID
 import com.flooferland.showbiz.network.packets.BotListSelectPacket
 import com.flooferland.showbiz.network.packets.ClientCapabilitiesPacket
@@ -8,10 +7,10 @@ import com.flooferland.showbiz.network.packets.ModelPartInteractPacket
 import com.flooferland.showbiz.registry.ModSounds
 import com.flooferland.showbiz.types.IBot
 import com.flooferland.showbiz.types.SemVer
-import com.flooferland.showbiz.types.modelpart.IModelPartInteractable
 import com.flooferland.showbiz.types.modelpart.ModelPartManager
 import com.flooferland.showbiz.utils.Extensions.markDirtyNotifyAll
 import com.flooferland.showbiz.utils.Extensions.notifyPermissionError
+import dev.ryanhcode.sable.companion.SableCompanion
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
@@ -48,18 +47,20 @@ object ServerPackets {
             val level = player.serverLevel() ?: return@listen
 
             // TODO: Do a more secure distance check for model part interaction (raycast)
-            if (player.position().distanceTo(packet.parent.center) > ModelPartManager.getMaxReach(player) + 1f) {
+            val ownerPos = packet.ownerId.grabPos(level) ?: return@listen
+            val ownerBlockPos = packet.ownerId.grabBlockPos(level) ?: return@listen
+            val distance = SableCompanion.INSTANCE.distanceSquaredWithSubLevels(level, player.position(), ownerPos)
+            if (distance > ModelPartManager.getMaxReach(player) + 1f) {
                 Showbiz.log.info("Player ${player.name} shouldn't have been able to reach a modelpart block. Reach hacks?")
                 return@listen
             }
 
-            val blockEntity = level.getBlockEntity(packet.parent) ?: return@listen
-            if (!player.mayInteractWith(blockEntity)) {
+            if (!player.mayInteract(level, ownerBlockPos)) {
                 player.notifyPermissionError()
                 return@listen
             }
 
-            val interactable = blockEntity as? IModelPartInteractable ?: return@listen
+            val interactable = packet.ownerId.grabModelPart(level) ?: return@listen
             val key = interactable.getInteractionMapping()[packet.name] ?: return@listen
             interactable.onInteract(key, level, player)
         }
