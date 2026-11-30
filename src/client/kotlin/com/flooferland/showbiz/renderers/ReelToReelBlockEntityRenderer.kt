@@ -6,11 +6,8 @@ import com.flooferland.showbiz.blocks.entities.ReelToReelBlockEntity
 import com.flooferland.showbiz.items.ReelItem
 import com.flooferland.showbiz.registry.ModClientModels
 import com.flooferland.showbiz.registry.ModItems
-import com.flooferland.showbiz.types.math.Color4
-import com.flooferland.showbiz.utils.ClientExtensions.translateVoxel
 import com.flooferland.showbiz.utils.DrawUtils
 import com.flooferland.showbiz.utils.Extensions.toShortString
-import com.flooferland.showbiz.utils.ShowbizEnv
 import com.flooferland.showbiz.utils.lerp
 import com.flooferland.showbiz.utils.rlVanilla
 import com.mojang.blaze3d.vertex.PoseStack
@@ -85,31 +82,6 @@ class ReelToReelBlockEntityRenderer(val context: BlockEntityRendererProvider.Con
             minecraft.font.drawInBatch("R", 0f, 0f, 0xFF_FF_FF_FF.toInt(), false, poseStack.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0x00_00_00_00, packedLight)
             poseStack.popPose()
             poseStack.popPose()
-        }
-
-        // Update indicator
-        // Seeing how often the block saves/loads for dev purposes
-        if (ShowbizEnv.isDev()) {
-            val consumer = bufferSource.getBuffer(RenderType.gui())
-            val size = 0.066
-            val trackerMax = 20
-            val tracker = entity.clientUpdateTracker
-
-            poseStack.pushPose()
-            poseStack.translateVoxel(0.75, 0.25, 0.7)
-            poseStack.translate(0.0, 0.0, 0.0015) // Prevents clipping
-            DrawUtils.drawBox(poseStack, consumer, AABB(-size, -size, 0.0, size, size, 0.0)) {
-                it.color = Color4.RED.darken(tracker / trackerMax.toFloat()).pack()
-                it.packedOverlay = packedOverlay
-                it.packedLight = packedLight
-                it.normalShade = true
-                it.faces.set(Direction.SOUTH)
-            }
-            poseStack.popPose()
-
-            if (tracker == 0) {
-                entity.clientUpdateTracker = trackerMax
-            }
         }
 
         // Rendering volume meter

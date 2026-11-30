@@ -23,6 +23,7 @@ object ClientWorldRender {
 
         WorldRenderEvents.LAST.register { ctx ->
             render(ctx) { mc, level, player, buffer, poseStack, partialTick ->
+                DevUpdateIndicatorRenderer.render(mc, buffer, poseStack)
                 JukeboxLyricRenderer.render(level, player, buffer, poseStack)
                 CollidePartEntityRenderer.render(mc, buffer, poseStack)
                 ModelPartEntityRenderer.render(mc, buffer, poseStack)

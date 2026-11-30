@@ -20,19 +20,7 @@ import org.joml.Vector3f
 import java.util.*
 
 object DrawUtils {
-    class TextStyle {
-        var drawOutline: Boolean = false
-        var drawBackground: Boolean = true
-        var backgroundColor: Int = 0xCC_00_00_00.toInt()
-        var maxWidth: Int = 150
-        var scale: Float = 1.0f
-        var vAlign: Float = 0.5f
-        var billboard: Boolean = true
-        var rotation: Float = 0f
-        var depth: Boolean = false
-        var wrapPad: Int = 3
-        var linePad: Int = 6
-    }
+    //region Box
     class BoxStyle {
         var color: Int? = null
         var faces: Faces = Faces()
@@ -161,6 +149,22 @@ object DrawUtils {
             vertex(minX, minY, maxZ, 0f, depth, 0f, -1f, 0f)
         }
     }
+    //endregion
+
+    //region Text
+    class TextStyle {
+        var drawOutline: Boolean = false
+        var drawBackground: Boolean = true
+        var backgroundColor: Int = 0xCC_00_00_00.toInt()
+        var maxWidth: Int = 150
+        var scale: Float = 1.0f
+        var vAlign: Float = 0.5f
+        var billboard: Boolean = true
+        var rotation: Float = 0f
+        var depth: Boolean = false
+        var wrapPad: Int = 3
+        var linePad: Int = 6
+    }
 
     fun drawText(poseStack: PoseStack, worldPos: Vec3, text: Component, buffer: MultiBufferSource.BufferSource? = null, configure: (TextStyle) -> Unit = { }) {
         val minecraft = Minecraft.getInstance() ?: return
@@ -243,4 +247,5 @@ object DrawUtils {
         RenderSystem.enableDepthTest()
         poseStack.popPose()
     }
+    //endregion
 }

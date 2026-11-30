@@ -9,6 +9,8 @@ import java.nio.file.Path
 
 /** Environment/system utilities */
 object ShowbizEnv {
+    private val devEnv: Boolean by lazy { FabricLoader.getInstance()?.isDevelopmentEnvironment == true }
+
     //region System stuff
     fun openFileManager(path: Path) {
         val dir = path.toFile().also { runCatching { it.mkdirs() } }
@@ -53,8 +55,7 @@ object ShowbizEnv {
     //endregion
 
     //region Dev stuff
-    fun isDev() =
-        FabricLoader.getInstance()?.isDevelopmentEnvironment == true
+    fun isDev() = devEnv
     fun devThrow(text: String, error: Exception? = null) {
         if (isDev()) error("DEVTHROW: $text\n$error") else Showbiz.log.error(text, error)
     }

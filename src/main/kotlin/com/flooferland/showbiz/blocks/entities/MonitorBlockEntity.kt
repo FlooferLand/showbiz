@@ -11,6 +11,8 @@ import com.flooferland.showbiz.types.light.AreaLight
 import com.flooferland.showbiz.types.light.ILightEmitter
 import com.flooferland.showbiz.types.light.LightManager
 import com.flooferland.showbiz.types.math.Color4
+import com.flooferland.showbiz.types.updateindicator.DevUpdateIndicator
+import com.flooferland.showbiz.types.updateindicator.IDevUpdateIndicator
 import com.flooferland.showbiz.utils.Extensions.bytesToFriendlySize
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
@@ -22,13 +24,17 @@ import net.minecraft.world.phys.Vec2
 import net.minecraft.world.phys.Vec3
 import kotlin.time.Duration.Companion.nanoseconds
 
-class MonitorBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(ModBlocks.Monitor.entityType!!, pos, blockState), IConnectable, ILightEmitter {
+class MonitorBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(ModBlocks.Monitor.entityType!!, pos, blockState), IConnectable, ILightEmitter, IDevUpdateIndicator {
     override val connectionManager = ConnectionManager(this)
     val video = connectionManager.port("video", PackedVideoData(), PortDirection.In) {
         val elapsedMillis = (System.nanoTime() - it.timestamp).nanoseconds.inWholeMilliseconds
         if (elapsedMillis > 1000) {
             Showbiz.log.warn("$blockPos video frame transit time: $elapsedMillis ms (size = ${it.bytes.size.bytesToFriendlySize()})")
         }
+    }
+
+    override val devUpdateIndicator = DevUpdateIndicator(this) {
+        pos(0.75, 0.25, 1.0)
     }
 
     override val lightManager = LightManager(this)
@@ -54,10 +60,12 @@ class MonitorBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
     }
 
     override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        devUpdateIndicator.saveAdditional()
         connectionManager.save(tag)
     }
 
     override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        devUpdateIndicator.loadAdditional()
         connectionManager.load(tag)
     }
 

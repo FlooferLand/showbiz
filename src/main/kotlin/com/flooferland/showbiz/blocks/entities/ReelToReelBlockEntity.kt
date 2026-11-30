@@ -20,6 +20,8 @@ import com.flooferland.showbiz.types.connection.PortDirection
 import com.flooferland.showbiz.types.connection.data.*
 import com.flooferland.showbiz.types.modelpart.IModelPartInteractable
 import com.flooferland.showbiz.types.modelpart.ModelPartManager
+import com.flooferland.showbiz.types.updateindicator.DevUpdateIndicator
+import com.flooferland.showbiz.types.updateindicator.IDevUpdateIndicator
 import com.flooferland.showbiz.utils.AudioUtils
 import com.flooferland.showbiz.utils.Extensions.applyChange
 import com.flooferland.showbiz.utils.Extensions.getBooleanOrNull
@@ -72,7 +74,7 @@ import kotlin.time.Duration.Companion.seconds
  * - Should allow for programming shows when it receives data through it's `show` input
  * - Should display a working real-time VU meter
  */
-class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(ModBlocks.ReelToReel.entityType!!, pos, blockState), IConnectable, WorldlyContainer, IModelPartInteractable {
+class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(ModBlocks.ReelToReel.entityType!!, pos, blockState), IConnectable, WorldlyContainer, IModelPartInteractable, IDevUpdateIndicator {
     override val connectionManager = ConnectionManager(this)
     val show = connectionManager.port("show", PackedShowData(), PortDirection.Both, autoUseReceived = false) { received ->
         recordQueue.add(received.signal.clone())
@@ -126,7 +128,6 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
 
     var clientSeek = 0.0
     var clientLoudness = 0f
-    var clientUpdateTracker = 0
 
     private val fps = 60  // Tied to rshw
     private var seekInt = 0
@@ -136,6 +137,9 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
     private var lastPlaybackClockEpoch = playbackClockEpoch
     private var ticksSinceInteract = 0L  // Used for unloading shows on inactivity
 
+    override val devUpdateIndicator = DevUpdateIndicator(this) {
+        pos(0.75, 0.25, 0.7)
+    }
     override val modelPartInstance = ModelPartManager.create(this, ModBlocks.ReelToReel) {
         addPart("record", Vec3(-0.28, 0.35, -0.2), Vec3(0.08, 0.08, 0.13))
         addPart("seek_backward", Vec3(-0.22, 0.13, -0.2), Vec3(0.2, 0.2, 0.15))
@@ -145,6 +149,7 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
     private var shouldUpdateNbt = false
     private var audioBytesWritten = 0
     private var inputItem: ItemStack = ItemStack.EMPTY
+
     val ambient = AmbientEventPlayer(this, ModSounds.AmbientArtifact) {
         every(10.minutes to 6.hours)
         trigger { (isCave() || isSpookerNear()) && !showData.isLoaded && !playing }
@@ -576,6 +581,7 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
 
     override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(tag, registries)
+        devUpdateIndicator.saveAdditional()
 
         // Saving other stuff
         tag.putBoolean("playing", playing)
@@ -595,8 +601,7 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
 
     override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(tag, registries)
-        if (level !is ServerLevel)
-            clientUpdateTracker = 0
+        devUpdateIndicator.loadAdditional()
 
         // Loading other stuff
         playing = tag.getBooleanOrNull("playing") ?: false
