@@ -55,11 +55,13 @@ repositories {
     maven("https://maven.blamejared.com") { name = "BlameJared Maven (CrT / Bookshelf)" }
 
     exclusiveContent {
-        forRepository {
-            maven("https://api.modrinth.com/maven") {
-                name = "Modrinth"
-            }
-        }; filter { includeGroup("maven.modrinth") }
+        forRepository { maven("https://api.modrinth.com/maven") { name = "Modrinth" } }
+        filter { includeGroup("maven.modrinth") }
+    }
+
+    exclusiveContent {
+        forRepository { maven("https://maven.ryanhcode.dev/releases") }
+        filter { includeGroup("dev.ryanhcode.sable-companion") }
     }
 }
 
@@ -183,6 +185,9 @@ dependencies {
     // CC Tweaked
     compileOnly("cc.tweaked:cc-tweaked-1.21.1-common-api:${dep("cctweaked")}")
     modRuntimeOnly("cc.tweaked:cc-tweaked-$minecraft-$loader:${dep("cctweaked")}")
+
+    // Sable (Create Aeronautics, etc)
+    api("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft}:${dep("sable_companion")}")
 
     // Modmenu
     modApi("com.terraformersmc:modmenu:${dep("modmenu")}")

@@ -4,42 +4,42 @@ import com.flooferland.showbiz.ClientPackets
 import com.flooferland.showbiz.blocks.entities.ReelToReelBlockEntity
 import com.flooferland.showbiz.network.packets.PlaybackAudioChunkPacket
 import com.flooferland.showbiz.network.packets.PlaybackAudioStatePacket
+import com.flooferland.showbiz.types.OwnerId
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
-import net.minecraft.core.BlockPos
+import net.minecraft.client.Minecraft
 
 @Environment(EnvType.CLIENT)
 object ShowbizShowAudio {
-    val sources = mutableMapOf<BlockPos, Source>()
+    val sources = mutableMapOf<OwnerId, Source>()
     private var gamePaused = false
 
     fun init() {
         ClientPackets.listen(PlaybackAudioChunkPacket.type) { payload, context ->
-            context.client().execute {
-                val source = sources.getOrPut(payload.blockPos) { Source(payload.format, payload.blockPos.center) }
-                if (payload.playing) {
-                    if (!source.isOpen()) source.open()
-                    source.write(payload)
-                    context.client().execute { Source.startPending() }
-                }
+            val level = Minecraft.getInstance().level ?: return@listen
+            val source = sources.getOrPut(payload.owner) { Source(payload.format, payload.owner.grabPos(level)) }
+            if (payload.playing) {
+                if (!source.isOpen()) source.open()
+                source.write(payload)
+                context.client().execute { Source.startPending() }
             }
         }
         ClientPackets.listen(PlaybackAudioStatePacket.type) { packet, context ->
-            context.client().execute {
-                val source = sources[packet.blockPos] ?: return@execute
-                if (packet.paused != source.paused) {
-                    if (packet.paused) source.pause() else source.resume()
-                }
-                if (!packet.playing) {
-                    source.close()
-                    sources.remove(packet.blockPos)
-                }
+            val source = sources[packet.ownerId] ?: return@listen
+            if (packet.paused != source.paused) {
+                if (packet.paused) source.pause() else source.resume()
+            }
+            if (!packet.playing) {
+                source.close()
+                sources.remove(packet.ownerId)
             }
         }
 
         ClientTickEvents.END_CLIENT_TICK.register { client ->
+            val level = client.level ?: return@register
+
             val paused = client.isPaused
             if (paused != gamePaused) {
                 gamePaused = paused
@@ -48,17 +48,20 @@ object ShowbizShowAudio {
                     if (paused) source.pause() else source.resume()
                 }
             }
+
             if (!paused) Source.startPending()
-            for (source in sources.values) {
+            for ((ownerId, source) in sources) {
+                ownerId.grabPos(level)?.let { source.position = it }
                 source.tick()
             }
         }
 
         // Cleanup in case the chunk unloads
         ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register { entity, level ->
-            val state = sources[entity.blockPos] ?: return@register
+            val ownerId = OwnerId.ofEntity(entity)
+            val state = sources[ownerId] ?: return@register
             state.close()
-            sources.remove(entity.blockPos)
+            sources.remove(ownerId)
         }
     }
 }

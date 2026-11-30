@@ -5,12 +5,12 @@ import com.flooferland.showbiz.network.packets.PlaybackAudioChunkPacket
 import com.flooferland.showbiz.network.packets.PlaybackAudioStatePacket
 import com.flooferland.showbiz.types.AudioChannel
 import com.flooferland.showbiz.types.FriendlyAudioFormat
+import com.flooferland.showbiz.types.OwnerId
 import com.flooferland.showbiz.types.connection.ConnectionData
 import com.flooferland.showbiz.types.connection.ConnectionPort
 import com.flooferland.showbiz.types.connection.data.PackedAudioData.Action
 import com.flooferland.showbiz.utils.AudioUtils
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
-import net.minecraft.core.BlockPos
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
@@ -64,27 +64,29 @@ data class PackedAudioData(
         player.distanceToSqr(origin) < MAX_DISTANCE_SQR
 
     // region | Public stuff
-    fun tick(level: ServerLevel, source: BlockPos) {
+    fun tick(level: ServerLevel, ownerId: OwnerId) {
         when {
-            triggerAction != Action.None -> broadcastState(level, source)
-            mono.isNotEmpty() -> broadcastAudio(level, source)
+            triggerAction != Action.None -> broadcastState(level, ownerId)
+            mono.isNotEmpty() -> broadcastAudio(level, ownerId)
         }
     }
 
     /** Broadcasts the audio to all players in range */
-    fun broadcastAudio(level: ServerLevel, source: BlockPos) {
+    fun broadcastAudio(level: ServerLevel, ownerId: OwnerId) {
         for (player in level.players()) {
-            if (player.distanceToSqr(source.center) > MAX_DISTANCE_SQR) continue
-            val payload = PlaybackAudioChunkPacket(chunkId, source, mono, format, lead)
+            val sourcePos = ownerId.grabPos(level) ?: continue
+            if (player.distanceToSqr(sourcePos) > MAX_DISTANCE_SQR) continue
+            val payload = PlaybackAudioChunkPacket(ownerId, chunkId, mono, format, lead)
             ServerPlayNetworking.send(player, payload)
         }
     }
-    fun broadcastState(level: ServerLevel, source: BlockPos) {
+    fun broadcastState(level: ServerLevel, ownerId: OwnerId) {
         for (player in level.players()) {
-            if (player.distanceToSqr(source.center) > MAX_DISTANCE_SQR) continue
+            val sourcePos = ownerId.grabPos(level) ?: continue
+            if (player.distanceToSqr(sourcePos) > MAX_DISTANCE_SQR) continue
             val playing = triggerAction != Action.Stop
             val paused = triggerAction == Action.Pause
-            val payload = PlaybackAudioStatePacket(source, playing, paused)
+            val payload = PlaybackAudioStatePacket(ownerId, playing, paused)
             ServerPlayNetworking.send(player, payload)
         }
     }

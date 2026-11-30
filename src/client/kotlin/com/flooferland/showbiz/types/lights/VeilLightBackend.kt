@@ -9,9 +9,7 @@ import foundry.veil.api.client.render.light.data.PointLightData
 import foundry.veil.api.client.render.light.renderer.LightRenderHandle
 import foundry.veil.fabric.event.FabricVeilRenderLevelStageEvent
 import net.minecraft.util.Mth
-import org.joml.Quaternionf
 import org.joml.Vector3d
-import org.joml.Vector3f
 import java.util.concurrent.ConcurrentHashMap
 
 internal object VeilLightBackend : BaseLightBackend(ModClientLights.BackendType.Veil) {
@@ -55,8 +53,7 @@ internal object VeilLightBackend : BaseLightBackend(ModClientLights.BackendType.
         val inscattering = 3f
         val brightness = light.intensity * if (light.enabled) 3f else 0f
         val occlusion = light.shadows
-        val pos = getPos(emitter, light) ?: return
-        val up = Vector3f(0f, 1f, 0f)
+        val position = getPos(emitter, light) ?: return
 
         data.setColor(light.color.pack())
 
@@ -67,7 +64,7 @@ internal object VeilLightBackend : BaseLightBackend(ModClientLights.BackendType.
                 data.radius = light.radius
                 data.setOcclusionEnabled(occlusion)
 
-                data.position = Vector3d(pos.toVector3f())
+                data.position = Vector3d(position)
             }
 
             is AreaLight -> if (data is AreaLightData) {
@@ -77,9 +74,8 @@ internal object VeilLightBackend : BaseLightBackend(ModClientLights.BackendType.
                 data.setSize(light.size.x.toDouble() * 0.48f, light.size.y.toDouble() * 0.48f)  // "In blocks" MY ASS
                 data.setOcclusionEnabled(occlusion)
 
-                val direction = light.dir.toVector3f().negate()
-                data.position.set(Vector3d(pos.toVector3f()))
-                data.orientation.set(Quaternionf().identity().lookAlong(direction, up))
+                data.position.set(Vector3d(position))
+                data.orientation.set(getOrientation(emitter, light) ?: return)
             }
 
             // NOTE: Spotlights only exist in modern Veil
@@ -92,9 +88,8 @@ internal object VeilLightBackend : BaseLightBackend(ModClientLights.BackendType.
                 data.angle = 10f * Mth.DEG_TO_RAD
                 data.setOcclusionEnabled(occlusion)
 
-                val direction = light.dir.toVector3f().negate()
-                data.positionMutable.set(Vector3d(pos.toVector3f()))
-                data.orientationMutable.set(Quaternionf().identity().lookAlong(direction, up))
+                data.positionMutable.set(Vector3d(position))
+                data.orientationMutable.set(getOrientation(emitter, light) ?: return)
             } }
         }
     }

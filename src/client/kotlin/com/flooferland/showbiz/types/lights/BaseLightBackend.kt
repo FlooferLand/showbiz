@@ -8,7 +8,8 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.network.chat.Component
 import net.minecraft.world.level.redstone.Redstone
-import net.minecraft.world.phys.Vec3
+import org.joml.Quaternionf
+import org.joml.Vector3f
 
 sealed class BaseLightBackend(val type: ModClientLights.BackendType) {
     /** Called when the player switches to this backend */
@@ -36,8 +37,41 @@ sealed class BaseLightBackend(val type: ModClientLights.BackendType) {
             Minecraft.getInstance()?.player?.displayClientMessage(Component.literal(text), true)
     }
 
-    protected fun getPos(emitter: ILightEmitter, light: AbstractLight): Vec3? =
-        OwnerId.ofLight(emitter)?.grabPos(level ?: return null)?.add(light.localPos)
+    protected fun getPos(emitter: ILightEmitter, light: AbstractLight): Vector3f? {
+        val ownerId = OwnerId.ofLight(emitter) ?: return null
+        val level = level ?: return null
+        var pos = light.localPos.toVector3f()
+        run sable@ {
+            val subLevel = ownerId.grabSubLevel(level) ?: return@sable
+            pos = subLevel.logicalPose().orientation().transform(pos)
+        }
+        return ownerId.grabPos(level)?.toVector3f()?.add(pos)
+    }
+
+    // TODO: Fix lights not being oriented properly on a Sable sublevel
+
+    protected fun getDirection(emitter: ILightEmitter, light: AbstractLight): Vector3f? {
+        val ownerId = OwnerId.ofLight(emitter) ?: return null
+        val direction = light.getDirection()?.toVector3f() ?: return null
+        val level = level ?: return null
+        run sable@ {
+            val level = ownerId.grabSubLevel(level) ?: return@sable
+            return level.logicalPose().orientation().transform(direction)
+        }
+        return direction
+    }
+
+    protected fun getOrientation(emitter: ILightEmitter, light: AbstractLight): Quaternionf? {
+        val ownerId = OwnerId.ofLight(emitter) ?: return null
+        val direction = getDirection(emitter, light)?.negate() ?: return null
+        val level = level ?: return null
+
+        val up = Vector3f(0f, 1f, 0f).let { up ->
+            // TODO: Figure out a way to get the up direction from Sable
+            up // ownerId.grabSubLevel(level)?.logicalPose()?.orientation()?.transform(direction) ?: up
+        }
+        return Quaternionf().identity().lookAlong(direction, up)
+    }
 
     protected fun getPower(redstone: Int) =
         if (redstone > Redstone.SIGNAL_NONE) redstone / Redstone.SIGNAL_MAX.toFloat() else 1f

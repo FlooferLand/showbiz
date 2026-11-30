@@ -10,6 +10,7 @@ import com.flooferland.showbiz.types.connection.data.PackedVideoData
 import com.flooferland.showbiz.types.light.AreaLight
 import com.flooferland.showbiz.types.light.ILightEmitter
 import com.flooferland.showbiz.types.light.LightManager
+import com.flooferland.showbiz.types.light.LightUpdateContext
 import com.flooferland.showbiz.types.math.Color4
 import com.flooferland.showbiz.types.updateindicator.DevUpdateIndicator
 import com.flooferland.showbiz.types.updateindicator.IDevUpdateIndicator
@@ -42,7 +43,7 @@ class MonitorBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
 
     var colorAverage = Color4()
 
-    override fun clientUpdateLights(delta: Float) {
+    override fun clientUpdateLights(ctx: LightUpdateContext, delta: Float) {
         light?.enabled = false
         if (video.data.bytes.isEmpty()) return
         light?.enabled = true

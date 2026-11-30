@@ -22,6 +22,14 @@ sealed class AbstractLight {
         val value = min(color.a.toDouble(), (color.luminance * 10.0)) * intensity.toDouble()
         return (value * LightEngine.MAX_LEVEL).roundToInt().coerceIn(0, LightEngine.MAX_LEVEL)
     }
+
+    fun getDirection(): Vec3? {
+        return when (this) {
+            is PointLight -> null
+            is AreaLight -> dir
+            is SpotLight -> dir
+        }
+    }
 }
 
 data class PointLight(

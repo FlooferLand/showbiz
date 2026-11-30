@@ -118,8 +118,13 @@ object ModClientLights {
 
     fun emit(level: ClientLevel, delta: Float) {
         for ((emitter, light) in lights) {
-            val owner = OwnerId.ofLight(emitter)?.grabLightEmitter(level) ?: continue
-            owner.clientUpdateLights(delta)
+            val ownerId = OwnerId.ofLight(emitter) ?: continue
+            val ctx = LightUpdateContext(
+                ownerId, level,
+                blockPos = ownerId.grabBlockPos(level) ?: continue,
+                pos = ownerId.grabPos(level) ?: continue
+            )
+            emitter.clientUpdateLights(ctx, delta)
 
             backend.preRender(emitter, light)
             when (light) {

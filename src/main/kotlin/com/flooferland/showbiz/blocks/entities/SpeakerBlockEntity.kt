@@ -2,6 +2,7 @@ package com.flooferland.showbiz.blocks.entities
 
 import com.flooferland.showbiz.registry.ModBlocks
 import com.flooferland.showbiz.types.AudioChannel
+import com.flooferland.showbiz.types.OwnerId
 import com.flooferland.showbiz.types.connection.ConnectionManager
 import com.flooferland.showbiz.types.connection.IConnectable
 import com.flooferland.showbiz.types.connection.PortDirection
@@ -21,7 +22,7 @@ class SpeakerBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
     override val connectionManager = ConnectionManager(this)
     val audio = connectionManager.port("audio", PackedAudioData(), PortDirection.In) {
         val level = level as? ServerLevel ?: return@port
-        it.withChannel(channel).tick(level, pos)
+        it.withChannel(channel).tick(level, OwnerId.ofEntity(this@SpeakerBlockEntity))
     }
 
     override val devUpdateIndicator = DevUpdateIndicator(this) {

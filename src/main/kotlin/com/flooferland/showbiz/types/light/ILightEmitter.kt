@@ -2,5 +2,5 @@ package com.flooferland.showbiz.types.light
 
 interface ILightEmitter {
     val lightManager: LightManager
-    fun clientUpdateLights(delta: Float)
+    fun clientUpdateLights(ctx: LightUpdateContext, delta: Float)
 }

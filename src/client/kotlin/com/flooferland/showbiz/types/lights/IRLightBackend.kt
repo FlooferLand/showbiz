@@ -9,7 +9,7 @@ import com.flooferland.showbiz.types.light.ILightEmitter
 import com.flooferland.showbiz.types.light.PointLight
 import com.flooferland.showbiz.types.light.SpotLight
 import net.fabricmc.loader.api.FabricLoader
-import net.minecraft.world.phys.Vec3
+import org.joml.Vector3f
 import org.qualet.irl.light.LightMath
 import org.qualet.irl.light.LightRegistry
 import java.nio.file.Files
@@ -20,7 +20,7 @@ internal object IRLightBackend : BaseLightBackend(ModClientLights.BackendType.IR
     private const val COOKIE_TEXTURE = "/assets/${Showbiz.MOD_ID}/textures/spotlight_cookie.png"
 
     /** For some reason IRLight lights are slightly too far back */
-    private val spotOffset get() = -0.25
+    private val spotOffset get() = -0.25f
 
     override fun load() {
         try {
@@ -42,10 +42,11 @@ internal object IRLightBackend : BaseLightBackend(ModClientLights.BackendType.IR
         val ownerId = OwnerId.ofLight(emitter) ?: return
 
         val pos = getPos(emitter, light) ?: return
+        val color = light.color.toLinear()
 
         LightRegistry.registerPoint(
-            pos.x.toFloat(), pos.y.toFloat(), pos.z.toFloat(),
-            light.color.r.toFloat(), light.color.g.toFloat(), light.color.b.toFloat(),
+            pos.x, pos.y, pos.z,
+            color.r, color.g, color.b,
             light.intensity,
             light.radius,
             false, false,
@@ -63,13 +64,13 @@ internal object IRLightBackend : BaseLightBackend(ModClientLights.BackendType.IR
         val cookie = IRLights.getCookie()
         val angle = light.angle * 2f
         val cone = LightMath.cone(angle, angle * 0.9f)
-        val dir = light.dir
-        val pos = getPos(emitter, light)?.add(dir.scale(spotOffset)) ?: return
-        val (r, g, b) = light.color.toLinear()
+        val dir = getDirection(emitter, light) ?: return
+        val pos = getPos(emitter, light)?.add(dir.mul(spotOffset)) ?: return
+        val color = light.color.toLinear()
         LightRegistry.registerSpot(
-            pos.x.toFloat(), pos.y.toFloat(), pos.z.toFloat(),
-            dir.x.toFloat(), dir.y.toFloat(), dir.z.toFloat(),
-            r, g, b,
+            pos.x, pos.y, pos.z,
+            dir.x, dir.y, dir.z,
+            color.r, color.g, color.b,
             light.intensity,
             light.range * 0.8f,
             cone.cosOuter, cone.cosInner,
@@ -90,24 +91,24 @@ internal object IRLightBackend : BaseLightBackend(ModClientLights.BackendType.IR
         if (!light.enabled || level == null) return
         val ownerId = OwnerId.ofLight(emitter) ?: return
 
-        val dir = light.dir.normalize()
-        val pos = getPos(emitter, light)?.add(dir.scale(spotOffset)) ?: return
+        val dir = getDirection(emitter, light)?.normalize() ?: return
+        val pos = getPos(emitter, light)?.add(dir.mul(spotOffset)) ?: return
 
         // Right/up vectors
-        val ref = if (abs(dir.y) > 0.99) Vec3(0.0, 0.0, 1.0) else Vec3(0.0, 1.0, 0.0)
+        val ref = if (abs(dir.y) > 0.99) Vector3f(0f, 0f, 1f) else Vector3f(0f, 1f, 0f)
         val right = dir.cross(ref).normalize()
         val up = right.cross(dir).normalize()
 
         // Adding more spotlights for larger sizes since it looks like a spot otherwise
         var angle = 140f
-        val w = light.size.x * 0.3
-        val h = light.size.y * 0.3
-        val corners = mutableListOf<Vec3>()
+        val w = light.size.x * 0.3f
+        val h = light.size.y * 0.3f
+        val corners = mutableListOf<Vector3f>()
         if (light.size.length() > 2f) {
-            corners += pos.add(right.scale(w)).add(up.scale(h)) // Top right
-            corners += pos.subtract(right.scale(w)).add(up.scale(h)) // Top left
-            corners += pos.add(right.scale(w)).subtract(up.scale(h)) // Bottom right
-            corners += pos.subtract(right.scale(w)).subtract(up.scale(h)) // Bottom left
+            corners += pos.add(right.mul(w)).add(up.mul(h)) // Top right
+            corners += pos.sub(right.mul(w)).add(up.mul(h)) // Top left
+            corners += pos.add(right.mul(w)).sub(up.mul(h)) // Bottom right
+            corners += pos.sub(right.mul(w)).sub(up.mul(h)) // Bottom left
         } else {
             angle += 10f
             corners += pos
@@ -117,16 +118,16 @@ internal object IRLightBackend : BaseLightBackend(ModClientLights.BackendType.IR
         val range = (light.range - (angle / 50f)).coerceAtLeast(1f)
         val intensity = light.intensity / corners.size.toFloat()
         val cone = LightMath.cone(angle, angle * 0.98f)
-        val (r, g, b) = light.color.toLinear()
+        val color = light.color.toLinear()
 
         // Adding spotlights
         val id = ownerId.grabId()
         for ((i, corner) in corners.withIndex()) {
             val cornerId = id + i.toLong()
             LightRegistry.registerSpot(
-                corner.x.toFloat(), corner.y.toFloat(), corner.z.toFloat(),
-                dir.x.toFloat(), dir.y.toFloat(), dir.z.toFloat(),
-                r, g, b,
+                corner.x, corner.y, corner.z,
+                dir.x, dir.y, dir.z,
+                color.r, color.g, color.b,
                 intensity,
                 range,
                 cone.cosOuter, cone.cosInner,

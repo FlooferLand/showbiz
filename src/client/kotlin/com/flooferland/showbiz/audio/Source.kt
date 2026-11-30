@@ -79,23 +79,23 @@ class Source(val friendlyFormat: FriendlyAudioFormat, var position: Vec3? = null
 
         // Checking chunk order
         if (lastReceivedChunkId >= 0) {
-            if (packet.id <= lastReceivedChunkId) {
-                Showbiz.log.warn("Ignoring stale audio chunk (${packet.id} <= $lastReceivedChunkId)")
+            if (packet.chunkId <= lastReceivedChunkId) {
+                Showbiz.log.warn("Ignoring stale audio chunk (${packet.chunkId} <= $lastReceivedChunkId)")
                 return
             }
-            if (packet.id != lastReceivedChunkId + 1) {
-                Showbiz.log.warn("Audio chunk gap ($lastReceivedChunkId -> ${packet.id}). Clearing queued chunks")
+            if (packet.chunkId != lastReceivedChunkId + 1) {
+                Showbiz.log.warn("Audio chunk gap ($lastReceivedChunkId -> ${packet.chunkId}). Clearing queued chunks")
                 clearQueuedBuffers()
             }
         }
-        if (packet.id != lastReceivedChunkId + 1) {
+        if (packet.chunkId != lastReceivedChunkId + 1) {
             handleALBasic { alSourceStop(source) }
         }
         if (paused) {
-            lastReceivedChunkId = packet.id
+            lastReceivedChunkId = packet.chunkId
             return
         }
-        lastReceivedChunkId = packet.id
+        lastReceivedChunkId = packet.chunkId
 
         // Cleaning buffers
         val processedCount = handleAL { alGetSourcei(source, AL_BUFFERS_PROCESSED) }

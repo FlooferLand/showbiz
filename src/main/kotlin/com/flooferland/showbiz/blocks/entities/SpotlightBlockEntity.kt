@@ -13,6 +13,7 @@ import com.flooferland.showbiz.types.connection.PortDirection
 import com.flooferland.showbiz.types.connection.data.PackedShowData
 import com.flooferland.showbiz.types.light.ILightEmitter
 import com.flooferland.showbiz.types.light.LightManager
+import com.flooferland.showbiz.types.light.LightUpdateContext
 import com.flooferland.showbiz.types.light.SpotLight
 import com.flooferland.showbiz.types.math.Color4
 import com.flooferland.showbiz.types.math.Kelvin
@@ -35,6 +36,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.redstone.Redstone
+import net.minecraft.world.phys.Vec3
 import software.bernie.geckolib.animatable.GeoBlockEntity
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache
 import software.bernie.geckolib.animation.AnimatableManager
@@ -64,8 +66,8 @@ class SpotlightBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(
     var brightness: Float = 1.0f
 
     private var lit: Boolean = false
-    var clientStartPos = blockPos.center!!
-    var clientEndPos = blockPos.center!!
+    var clientStartPos = Vec3.ZERO!!
+    var clientEndPos = Vec3.ZERO!!
 
     val geckoCache = GeckoLibUtil.createInstanceCache(this)!!
 
@@ -78,7 +80,7 @@ class SpotlightBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(
         }
     }
 
-    override fun clientUpdateLights(delta: Float) {
+    override fun clientUpdateLights(ctx: LightUpdateContext, delta: Float) {
         val kelvinColor = Kelvin.toColor(kelvin)
         val power = if (redstoneSignal > Redstone.SIGNAL_NONE) redstoneSignal / Redstone.SIGNAL_MAX.toFloat() else 1f
 
@@ -94,7 +96,7 @@ class SpotlightBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(
         light?.shadows = shadows
         light?.intensity = clientValue
         light?.color = Color4.fromPacked(kelvinColor)
-        light?.localPos = clientEndPos.subtract(blockPos.center)
+        light?.localPos = clientEndPos.subtract(ctx.blockPos.center)
         light?.dir = clientEndPos.subtract(clientStartPos).normalize()
     }
 

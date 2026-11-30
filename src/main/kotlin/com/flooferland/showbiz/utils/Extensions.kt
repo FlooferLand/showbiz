@@ -3,6 +3,7 @@ package com.flooferland.showbiz.utils
 import com.flooferland.showbiz.Permissions
 import com.flooferland.showbiz.Permissions.Companion.mayInteractAt
 import com.flooferland.showbiz.items.WandItem
+import dev.ryanhcode.sable.companion.math.Pose3dc
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -249,6 +250,14 @@ object Extensions {
     //region Vec3
     fun Vec3.divide(factor: Double) = Vec3(x / factor, y / factor, z / factor)
     fun Vec3.voxelSnap(step: Double = 16.0) = Vec3(voxelSnap(x, step), voxelSnap(y, step), voxelSnap(z, step))
+    fun Vec3.closestBlockPos() = BlockPos(x.toInt(), y.toInt(), z.toInt())
+    //endregion
+
+    //region Sable
+    fun Pose3dc.transformPosition(pos: BlockPos): BlockPos {
+        val transformed = transformPosition(Vec3(pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble()))
+        return transformed.closestBlockPos()
+    }
     //endregion
 
     // region Number conversion funkiness

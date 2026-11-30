@@ -20,6 +20,7 @@ import com.flooferland.showbiz.types.connection.PortDirection
 import com.flooferland.showbiz.types.connection.data.PackedShowData
 import com.flooferland.showbiz.types.light.ILightEmitter
 import com.flooferland.showbiz.types.light.LightManager
+import com.flooferland.showbiz.types.light.LightUpdateContext
 import com.flooferland.showbiz.types.light.PointLight
 import com.flooferland.showbiz.types.math.Color4
 import com.flooferland.showbiz.utils.Extensions.getIntOrNull
@@ -126,7 +127,7 @@ class BotEntity(level: Level, botComp: BotComponent? = null) : BasePropEntity(Mo
         }
     }
 
-    override fun clientUpdateLights(delta: Float) {
+    override fun clientUpdateLights(ctx: LightUpdateContext, delta: Float) {
         when (botId.toString()) {
             "showbiz:gas_pump" -> {
                 pointLight?.enabled = show.data.mapping == BitChartStore.RAE_ID && show.data.signal.frameHas(241)

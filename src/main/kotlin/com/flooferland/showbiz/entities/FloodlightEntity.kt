@@ -19,6 +19,7 @@ import com.flooferland.showbiz.types.connection.PortDirection
 import com.flooferland.showbiz.types.connection.data.PackedShowData
 import com.flooferland.showbiz.types.light.ILightEmitter
 import com.flooferland.showbiz.types.light.LightManager
+import com.flooferland.showbiz.types.light.LightUpdateContext
 import com.flooferland.showbiz.types.light.SpotLight
 import com.flooferland.showbiz.types.math.Color4
 import com.flooferland.showbiz.utils.Extensions.getBooleanOrNull
@@ -85,8 +86,8 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
     var turn = comp.turn.copy()
 
     private var lit: Boolean = false
-    var clientStartPos = position()!!
-    var clientEndPos = position()!!
+    var clientStartPos = Vec3.ZERO!!
+    var clientEndPos = Vec3.ZERO!!
 
     init {
         updateYaw(turn.x)
@@ -101,7 +102,7 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
         redstoneSignal = level()?.getSignal(blockPosition().above(), Direction.UP) ?: 0
     }
 
-    override fun clientUpdateLights(delta: Float) {
+    override fun clientUpdateLights(ctx: LightUpdateContext, delta: Float) {
         val power = if (redstoneSignal > Redstone.SIGNAL_NONE) redstoneSignal / Redstone.SIGNAL_MAX.toFloat() else 1f
 
         val target = (if (isLit) power else 0f) * brightness
@@ -116,7 +117,7 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
         light?.shadows = shadows
         light?.intensity = clientValue
         light?.color = Color4.fromPacked(color)
-        light?.localPos = clientEndPos.subtract(position())
+        light?.localPos = clientEndPos.subtract(ctx.pos)
         light?.dir = clientEndPos.subtract(clientStartPos).normalize()
     }
 

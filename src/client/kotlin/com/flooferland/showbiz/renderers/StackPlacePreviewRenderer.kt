@@ -5,6 +5,7 @@ import com.flooferland.showbiz.utils.Extensions.getHeldItem
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
+import dev.ryanhcode.sable.companion.SableCompanion
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.LevelRenderer
 import net.minecraft.client.renderer.MultiBufferSource
@@ -13,6 +14,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.phys.BlockHitResult
+import org.joml.Vector3d
 import kotlin.math.roundToInt
 
 object StackPlacePreviewRenderer {
@@ -30,19 +32,17 @@ object StackPlacePreviewRenderer {
             return
         }
         val heldItem = heldStack.item as? IStackPlacePreview ?: return
-
         val hitResult = mc.hitResult as? BlockHitResult ?: return
-        val blockPos = hitResult.blockPos ?: return
 
         var entity = cachedEntity
         if (entity == null || heldStack != lastStack)
             entity = heldItem.getEntity(level, heldStack)
         if (entity == null) return
-        heldItem.placeEntity(entity, hitResult.location,  player)
+        heldItem.placeEntity(entity, hitResult.location, player)
         cachedEntity = entity
 
-        val voxelX = ((entity.x - blockPos.x) * 16.0).roundToInt().coerceIn(0, 16)
-        val voxelZ = ((entity.z - blockPos.z) * 16.0).roundToInt().coerceIn(0, 16)
+        val voxelX = ((entity.x - hitResult.blockPos.x) * 16.0).roundToInt().coerceIn(0, 16)
+        val voxelZ = ((entity.z - hitResult.blockPos.z) * 16.0).roundToInt().coerceIn(0, 16)
         player.displayClientMessage(
             Component.literal("x:$voxelX z:$voxelZ rot:${entity.yRot % 180}"),
             true
@@ -61,15 +61,18 @@ object StackPlacePreviewRenderer {
             }
         }
 
+        val subLevel = SableCompanion.INSTANCE.getContainingClient(Vector3d(entity.position().toVector3f()))
+        val pos = subLevel?.renderPose()?.transformPosition(entity.position()) ?: entity.position()
+        val yaw = subLevel?.renderPose()?.orientation()?.y()?.toFloat() ?: 0f
         poseStack.pushPose()
-        poseStack.translate(entity.x, entity.y, entity.z)
+        poseStack.translate(pos.x, pos.y, pos.z)
         try {
             mc.entityRenderDispatcher.render(
                 entity,
                 0.0, 0.0, 0.0,
-                0f,
+                yaw,
                 partialTicks, poseStack, transBuffer,
-                LevelRenderer.getLightColor(level, blockPos.above())
+                LevelRenderer.getLightColor(level, hitResult.blockPos.above())
             )
         } finally {
             poseStack.popPose()
