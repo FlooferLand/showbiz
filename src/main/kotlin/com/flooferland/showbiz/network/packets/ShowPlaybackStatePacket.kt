@@ -1,12 +1,12 @@
 package com.flooferland.showbiz.network.packets
 
-import net.minecraft.core.*
-import net.minecraft.network.*
-import net.minecraft.network.codec.*
-import net.minecraft.network.protocol.common.custom.*
 import com.flooferland.showbiz.utils.rl
+import net.minecraft.core.BlockPos
+import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.network.codec.StreamCodec
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 
-class ShowPlaybackStatePacket(val blockPos: BlockPos, val playing: Boolean, val paused: Boolean, val seek: Double) : CustomPacketPayload {
+class ShowPlaybackStatePacket(val blockPos: BlockPos, val playing: Boolean, val paused: Boolean, val seek: Double, val loudness: Float) : CustomPacketPayload {
     override fun type() = type
 
     companion object {
@@ -16,18 +16,21 @@ class ShowPlaybackStatePacket(val blockPos: BlockPos, val playing: Boolean, val 
                 buf.writeBlockPos(state.blockPos)
                 buf.writeBoolean(state.playing)
                 buf.writeBoolean(state.paused)
-                buf.writeFloat(state.seek.toFloat())
+                buf.writeDouble(state.seek)
+                buf.writeFloat(state.loudness)
             },
             { buf ->
                 val blockPos = buf.readBlockPos()
                 val playing = buf.readBoolean()
                 val paused = buf.readBoolean()
-                val seek = buf.readFloat()
+                val seek = buf.readDouble()
+                val loudness = buf.readFloat()
                 ShowPlaybackStatePacket(
                     blockPos = blockPos,
                     playing = playing,
                     paused = paused,
-                    seek = seek.toDouble()
+                    seek = seek,
+                    loudness = loudness
                 )
             }
         )!!

@@ -7,11 +7,11 @@ import com.flooferland.showbiz.types.IUnsafeCompoundable
 import com.flooferland.showbiz.types.OwnerId
 import com.flooferland.showbiz.utils.Extensions.getCompoundOrNull
 import com.flooferland.showbiz.utils.Extensions.getLongArrayOrNull
+import com.flooferland.showbiz.utils.Extensions.getPlayersTracking
 import com.flooferland.showbiz.utils.Extensions.getUUIDOrNull
 import com.flooferland.showbiz.utils.Extensions.markDirtyNotifyAll
 import com.flooferland.showbiz.utils.Extensions.removeIfPresent
 import io.netty.buffer.Unpooled
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.core.BlockPos
 import net.minecraft.nbt.CompoundTag
@@ -178,8 +178,8 @@ data class ConnectionPort<T: ConnectionData<T>>(val owner: IConnectable, val id:
     }
 
     fun playersAffected(level: ServerLevel, target: IConnectable): Collection<ServerPlayer> = when (target) {
-        is BlockEntity -> PlayerLookup.tracking(level, target.blockPos)
-        is Entity -> PlayerLookup.tracking(target)
+        is BlockEntity -> level.getPlayersTracking(target)
+        is Entity -> level.getPlayersTracking(target)
         else -> emptyList()
     }
 }

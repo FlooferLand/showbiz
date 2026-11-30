@@ -3,6 +3,7 @@ package com.flooferland.showbiz.utils
 import com.flooferland.showbiz.Permissions
 import com.flooferland.showbiz.Permissions.Companion.mayInteractAt
 import com.flooferland.showbiz.items.WandItem
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponentPatch
@@ -18,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.util.FastColor
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.ItemInteractionResult
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BlockItem
@@ -61,6 +63,7 @@ object Extensions {
 
     /** Calls setChanged and sendBlockUpdated */
     fun BlockEntity.markDirtyNotifyAll() {
+        // if (this::class.simpleName?.contains("ReelToReel") == true) println(Throwable().stackTraceToString())
         setChanged()
         level?.sendBlockUpdated(this.blockPos, blockState, blockState, Block.UPDATE_ALL)
     }
@@ -110,6 +113,9 @@ object Extensions {
     //region Level
     fun Level.getEntity(uuid: UUID) = (this as? ServerLevel)?.getEntity(uuid) ?: MainClientBridge.getEntityByUuid(this, uuid)
     fun Level.getNearbyPlayers(area: AABB) = this.players().filter { area.contains(it.position()) }
+    fun ServerLevel.getPlayersTracking(pos: BlockPos) = PlayerLookup.tracking(this, pos)!!
+    fun ServerLevel.getPlayersTracking(entity: Entity) = PlayerLookup.tracking(entity)!!
+    fun ServerLevel.getPlayersTracking(entity: BlockEntity) = PlayerLookup.tracking(entity)!!
     //endregion
 
     //region GeckoLib

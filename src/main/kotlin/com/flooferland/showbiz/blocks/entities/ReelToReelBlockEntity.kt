@@ -24,11 +24,10 @@ import com.flooferland.showbiz.utils.AudioUtils
 import com.flooferland.showbiz.utils.Extensions.applyChange
 import com.flooferland.showbiz.utils.Extensions.getBooleanOrNull
 import com.flooferland.showbiz.utils.Extensions.getDoubleOrNull
-import com.flooferland.showbiz.utils.Extensions.getFloatOrNull
 import com.flooferland.showbiz.utils.Extensions.getNearbyPlayers
+import com.flooferland.showbiz.utils.Extensions.getPlayersTracking
 import com.flooferland.showbiz.utils.Extensions.markDirtyNotifyAll
 import com.flooferland.showbiz.utils.Extensions.notifyPermissionError
-import com.flooferland.showbiz.utils.Extensions.removeIfPresent
 import com.flooferland.showbiz.utils.Extensions.secsToTicks
 import com.flooferland.showbiz.utils.Extensions.toShortString
 import com.flooferland.showbiz.utils.Extensions.toTicks
@@ -50,6 +49,7 @@ import net.minecraft.world.WorldlyContainer
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.AABB
@@ -70,6 +70,7 @@ import kotlin.time.Duration.Companion.seconds
  * - Hoppers should be able to pull reels out when a show isn't playing, and when a show has just finished
  * - Should emit a redstone signal specifically out of its side directions while a show is playing (not top/bottom)
  * - Should allow for programming shows when it receives data through it's `show` input
+ * - Should display a working real-time VU meter
  */
 class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(ModBlocks.ReelToReel.entityType!!, pos, blockState), IConnectable, WorldlyContainer, IModelPartInteractable {
     override val connectionManager = ConnectionManager(this)
@@ -140,20 +141,21 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
         addPart("seek_backward", Vec3(-0.22, 0.13, -0.2), Vec3(0.2, 0.2, 0.15))
         addPart("seek_forward", Vec3(-0.05, 0.13, -0.2), Vec3(0.2, 0.2, 0.15))
     }
+    private var shouldUpdateState = false
+    private var shouldUpdateNbt = false
     private var audioBytesWritten = 0
-    private var stateDirty = false
     private var inputItem: ItemStack = ItemStack.EMPTY
     val ambient = AmbientEventPlayer(this, ModSounds.AmbientArtifact) {
         every(10.minutes to 6.hours)
         trigger { (isCave() || isSpookerNear()) && !showData.isLoaded && !playing }
         update {
             seek += 0.1
-            stateDirty = true
+            setDirty(updateNbt = true)
             getSpookers().forEach { it.strangeEvent = 2.secsToTicks().toInt() }
         }
         end {
             seek = 0.0
-            stateDirty = true
+            setDirty(updateNbt = true)
             getSpookers().forEach { it.strangeEvent = 0 }
         }
     }
@@ -162,9 +164,8 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
         val level = level ?: return
         modelPartInstance.tick(level, blockPos, blockState)
         ambient.tick()
-        if (stateDirty) {
+        if (shouldUpdateState || shouldUpdateNbt) {
             updateState()
-            stateDirty = false
         }
 
         // Unloading inactive shows
@@ -276,9 +277,9 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
                     targetBytes,
                     targetBytes + windowBytes
                 )
-                if (abs(nextLoudness - loudness) > 0.03f) {
+                if (abs(nextLoudness - loudness) > 0.05f) {
                     loudness = nextLoudness
-                    stateDirty = true
+                    setDirty(updateNbt = false)
                 }
             }
 
@@ -390,7 +391,7 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
         show.send(PackedShowData(playing, signal, showData.mapping))
         audio.sendTrigger(if (playing) PackedAudioData.Action.None else PackedAudioData.Action.Stop)
         resetInactivity()
-        stateDirty = true
+        setDirty(updateNbt = true)
         lastPlaybackNanos = 0
     }
     fun setPaused(paused: Boolean) {
@@ -408,7 +409,7 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
         show.send(PackedShowData(playing, signal, showData.mapping))
         audio.sendTrigger(if (paused) PackedAudioData.Action.Pause else PackedAudioData.Action.Unpause)
         resetInactivity()
-        stateDirty = true
+        setDirty(updateNbt = true)
         lastPlaybackNanos = 0
     }
     fun seekTo(seconds: Double) {
@@ -425,7 +426,7 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
         showData.video?.seek(seek.seconds)
         audio.sendTrigger(PackedAudioData.Action.Stop)
         resetInactivity()
-        stateDirty = true
+        setDirty(updateNbt = true)
     }
 
     /**
@@ -463,31 +464,42 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
             it.close()
         }
         showData.video = null
-        stateDirty = true
+        setDirty(updateNbt = true)
     }
     /** Client-side only !! */
     fun clientApplyPlaybackState(packet: ShowPlaybackStatePacket) {
         playing = packet.playing
         paused = packet.paused
         seek = packet.seek
+        loudness = packet.loudness
         lastPlaybackNanos = 0L
     }
     // endregion
 
-    fun updateState() {
-        // Visual and redstone
-        val state = blockState.setValue(PLAYING, playing && !paused)
-        level?.setBlockAndUpdate(blockPos, state)
-        level?.updateNeighborsAt(blockPos, state.block)
-        resetInactivity()
-        markDirtyNotifyAll()
+    fun setDirty(updateNbt: Boolean) {
+        shouldUpdateState = true
+        if (updateNbt)
+            shouldUpdateNbt = true
+    }
 
-        // TODO: Find only near players
-        val serverLevel = level as? ServerLevel ?: return
-        for (player in serverLevel.players()) {
-            val state = ShowPlaybackStatePacket(blockPos, playing = playing, paused = paused, seek = seek)
+    fun updateState() {
+        resetInactivity()
+        val level = level as? ServerLevel ?: return
+
+        // Updating the NBT
+        if (shouldUpdateNbt) {
+            val state = blockState.setValue(PLAYING, playing && !paused)
+            setChanged()
+            level.sendBlockUpdated(blockPos, blockState, state, Block.UPDATE_ALL)
+            level.setBlockAndUpdate(blockPos, state)
+            shouldUpdateNbt = false
+        }
+
+        for (player in level.getPlayersTracking(this)) {
+            val state = ShowPlaybackStatePacket(blockPos, playing = playing, paused = paused, seek = seek, loudness = loudness)
             ServerPlayNetworking.send(player, state)
         }
+        shouldUpdateState = false
     }
 
     fun resetInactivity() {
@@ -565,16 +577,12 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
     override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(tag, registries)
 
-        // Removing legacy tags
-        tag.removeIfPresent("signal_frame")
-
         // Saving other stuff
         tag.putBoolean("playing", playing)
         tag.putBoolean("paused", paused)
         tag.putBoolean("recording", recording)
         tag.putBoolean("finished", hasFinished)
         tag.putDouble("seek", seek)
-        tag.putFloat("loudness", loudness)
         connectionManager.save(tag)
         showData.saveNBT(tag)
 
@@ -596,7 +604,6 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
         recording = tag.getBooleanOrNull("recording") ?: false
         hasFinished = tag.getBooleanOrNull("finished") ?: false
         seek = tag.getDoubleOrNull("seek") ?: 0.0
-        loudness = tag.getFloatOrNull("loudness") ?: 0f
         connectionManager.load(tag)
         showData.loadNBT(tag)
 
@@ -640,7 +647,7 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
             block(data)
             resetInactivity()
             markDirtyNotifyAll()
-            stateDirty = true
+            setDirty(updateNbt = true)
         }
     }
 
@@ -688,7 +695,6 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
                 }
             }
         }
-        markDirtyNotifyAll()
     }
     override fun stillValid(player: Player): Boolean =
         Container.stillValidBlockEntity(this, player)
