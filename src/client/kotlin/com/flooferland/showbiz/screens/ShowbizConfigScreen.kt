@@ -40,6 +40,7 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
                     ModConfig.Light::class -> categoryAddWidgets("Light", config.light)
                     ModConfig.Permissions::class -> categoryAddWidgets("Permissions", config.permissions)
                     ModConfig.Addons::class -> categoryAddWidgets("Addons", config.addons)
+                    ModConfig.Debug::class -> categoryAddWidgets("Debug", config.debug)
                     ModConfig.Other::class -> categoryAddWidgets("Other", config.other)
                 }
             }
@@ -49,7 +50,7 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
 
         // Logo
         val logoText = Component.literal("Showbiz").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)
-        val logo = StringWidget(20, (font.lineHeight / 2) + 4, font.width(logoText), font.lineHeight, logoText, font)
+        val logo = StringWidget(10, (font.lineHeight / 2) + 2, font.width(logoText), font.lineHeight, logoText, font)
         addRenderableWidget(logo)
 
         // Categories and widgets
@@ -62,7 +63,7 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
             if (selectedCategory == null) selectedCategory = categoryName
 
             // Category button
-            val categoryWidth = font.width("    $categoryName    ")
+            val categoryWidth = font.width(categoryName) + 15
             val categoryButton = Button.builder(Component.literal(categoryName))
                 { b ->
                     selectedCategory = categoryName
@@ -75,7 +76,7 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
                     }
                     backendName?.visible = categoryName.lowercase() == "light"
                 }
-                .pos(20 + xAcc, 0)
+                .pos(10 + xAcc, 0)
                 .size(categoryWidth, 20)
                 .build()
             categoryButton.active = (categoryName != selectedCategory)

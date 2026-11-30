@@ -7,8 +7,8 @@ import com.flooferland.showbiz.types.connection.ServerConnections
 import com.flooferland.showbiz.types.connection.ServerConnections.CLIENT_UPDATE_INTERVAL
 import com.flooferland.showbiz.types.connection.ServerConnections.MAX_VIEW_DISTANCE_SQR
 import com.flooferland.showbiz.types.connection.ServerConnections.Point
+import com.flooferland.showbiz.types.updateindicator.DevUpdateIndicator
 import com.flooferland.showbiz.types.updateindicator.IDevUpdateIndicator
-import com.flooferland.showbiz.utils.ShowbizEnv
 import io.netty.buffer.Unpooled
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
@@ -42,10 +42,10 @@ object ClientConnections {
             port.data.decode(buf)
             buf.release()
 
-            if (ShowbizEnv.isDev()) {
+            if (DevUpdateIndicator.isEnabled()) {
                 val owner = port.owner
                 if (level.isClientSide && owner is IDevUpdateIndicator) {
-                    owner.devUpdateIndicator.connection()
+                    owner.devUpdateIndicator.connection(packet.data)
                 }
             }
         }

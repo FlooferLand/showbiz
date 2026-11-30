@@ -38,6 +38,7 @@ data class ModConfig(
     val light: Light = Light(),
     val permissions: Permissions = Permissions(),
     val addons: Addons = Addons(),
+    val debug: Debug = Debug(),
     val other: Other = Other()
 ) : Cloneable {
     @Serializable
@@ -73,6 +74,11 @@ data class ModConfig(
     @Serializable
     data class Addons(
         var showNoticeScreen: Boolean = true
+    )
+
+    @Serializable
+    data class Debug(
+        var packetIndicators: Boolean = false
     )
 
     @Serializable

@@ -3,6 +3,8 @@ package com.flooferland.showbiz.utils
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.Minecraft
 import net.minecraft.client.resources.model.BakedModel
+import net.minecraft.core.BlockPos
+import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
 import org.joml.Matrix4f
 import org.joml.Vector4f
@@ -10,6 +12,9 @@ import software.bernie.geckolib.animation.AnimationProcessor
 import software.bernie.geckolib.cache.`object`.GeoBone
 
 object ClientExtensions {
+    val Minecraft.crosshairPickBlock: BlockPos?
+        get() = (hitResult as? BlockHitResult)?.blockPos
+
     /**
      * Safe way to interface with pose stacks, always pops after pushing even on exceptions. <br/>
      * Should generally not be used as any exceptions could cause render instability
@@ -19,7 +24,6 @@ object ClientExtensions {
         try { block() }
         finally { popPose() }
     }
-
     fun PoseStack.translateVoxel(x: Double, y: Double, z: Double) {
         translate(voxelSnap(x), voxelSnap(y), voxelSnap(z))
     }

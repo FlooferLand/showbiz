@@ -2,6 +2,7 @@ package com.flooferland.showbiz.renderers
 
 import com.flooferland.showbiz.blocks.CurtainBlock
 import com.flooferland.showbiz.blocks.entities.CurtainBlockEntity
+import com.flooferland.showbiz.utils.ClientExtensions.crosshairPickBlock
 import com.flooferland.showbiz.utils.DrawUtils
 import com.flooferland.showbiz.utils.rl
 import com.flooferland.showbiz.utils.voxelSnap
@@ -20,7 +21,6 @@ import net.minecraft.network.chat.Component
 import net.minecraft.util.CommonColors
 import net.minecraft.util.FastColor
 import net.minecraft.world.phys.AABB
-import net.minecraft.world.phys.BlockHitResult
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.sin
@@ -229,8 +229,7 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
             val level = mc.level ?: return
             val blockEntity = run {
                 if (mc.player?.isCrouching != true) return@run null
-                val hitResult = mc.hitResult ?: return@run null
-                val blockPos = (hitResult as? BlockHitResult)?.blockPos ?: return@run null
+                val blockPos = mc.crosshairPickBlock ?: return@run null
                 level.getBlockEntity(blockPos) as? CurtainBlockEntity ?: return@run null
             }
             if (blockEntity == null) {

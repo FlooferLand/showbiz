@@ -87,5 +87,6 @@
     "config.prop.permissions.writeReels": "Who can record to show reels",
     "config.prop.permissions.editServerShowBridge": "Who can edit the server's Show Bridge (serial port access)",
     "config.prop.addons.showNoticeScreen": "Show the notice screen more (you can't escape it)",
+    "config.prop.debug.packetIndicators": "Show packet size indicators (requires rejoin)",
     "config.prop.other.checkForUpdates": "Enable the update checker"
 }

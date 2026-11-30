@@ -66,7 +66,6 @@ object DrawUtils {
     @Suppress("DuplicatedCode")
     fun drawBox(poseStack: PoseStack, consumer: VertexConsumer, box: AABB, configure: (style: BoxStyle) -> Unit) {
         val style = BoxStyle().also(configure)
-        val matrix = poseStack.last().pose()
         val alpha = style.color?.let { FastColor.ARGB32.alpha(it).toFloat() / 255f }
 
         val minX = box.minX.toFloat()
@@ -94,7 +93,7 @@ object DrawUtils {
                 val brightness = normal.let { it.x * it.x * 0.6f + it.z * it.z * 0.8f + it.y * it.y * (if (it.y > 0f) 1.0f else 0.5f) }
                 color = FastColor.ARGB32.multiply(color, FastColor.ARGB32.colorFromFloat(1f, brightness, brightness, brightness))
             }
-            consumer.addVertex(matrix, x, y, z)
+            consumer.addVertex(poseStack.last(), x, y, z)
                 .setColor(color)
                 .setUv(u, v)
                 .setLight(style.packedLight)
@@ -241,6 +240,8 @@ object DrawUtils {
             RenderSystem.disableDepthTest()
             RenderSystem.depthMask(false)
         }
+
+        // TODO: Should I remove this and let whatever called end the batch?
         buffer.endBatch()
 
         RenderSystem.depthMask(true)

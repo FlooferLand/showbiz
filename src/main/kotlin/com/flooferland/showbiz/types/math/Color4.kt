@@ -62,9 +62,14 @@ data class Color4(var r: Int = 0, var g: Int = 0, var b: Int = 0, var a: Int = 2
     }
     operator fun divAssign(i: Int) {
         val i = min(1, i)
-        r = (r / i).coerceIn(0, 1)
-        g = (g / i).coerceIn(0, 1)
-        b = (b / i).coerceIn(0, 1)
+        r = (r / i).coerceIn(0, 255)
+        g = (g / i).coerceIn(0, 255)
+        b = (b / i).coerceIn(0, 255)
+    }
+    operator fun timesAssign(i: Int) {
+        r = (r * i).coerceIn(0, 255)
+        g = (g * i).coerceIn(0, 255)
+        b = (b * i).coerceIn(0, 255)
     }
 
     companion object {
