@@ -44,12 +44,12 @@ class BotSelectScreen(val selectMenu: BotSelectMenu, inventory: Inventory, title
 
     fun refresh() {
         clearWidgets()
-        val searchBarHeight = 20
-        val maxWidth = (width * 0.9).toInt()
-        val maxHeight = (height * 0.9).toInt() - searchBarHeight
+        val searchBarHeight = 15
+        val maxWidth = (width * 0.98).toInt()
+        val maxHeight = (height * 0.93).toInt() - searchBarHeight
 
         // Bot preview
-        val botPreview = BotPreviewWidget((width - maxWidth) / 2, (height - maxHeight) / 2, 150, 150)
+        val botPreview = BotPreviewWidget((width - maxWidth) / 2, (height - maxHeight) / 2, 200, (height * 0.4).toInt())
         botPreview.botId = selectedBot
         botPreview.botVariant = selectedVariant
         botPreview.bots = bots

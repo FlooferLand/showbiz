@@ -13,6 +13,7 @@ import com.mojang.blaze3d.platform.Lighting
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
+import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractWidget
@@ -22,6 +23,9 @@ import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.client.sounds.SoundManager
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.Style
+import net.minecraft.util.CommonColors
+import net.minecraft.util.FormattedCharSequence
 import software.bernie.geckolib.cache.`object`.BakedGeoModel
 import software.bernie.geckolib.renderer.GeoRenderer
 
@@ -44,7 +48,7 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
         override fun updateAnimatedTextureFrame(animatable: BotPreviewAnimatable?) {}
     }
 
-    fun renderBot(guiGraphics: GuiGraphics, width: Int, height: Int, mouseX: Int, mouseY: Int, partialTick: Float) {
+    fun renderBot(bot: AddonBotEntry?, guiGraphics: GuiGraphics, width: Int, height: Int, mouseX: Int, mouseY: Int, partialTick: Float) {
         if (botId == null) return
         val delta = ShowbizClient.getDeltaTime()
         val model = previewBotModel
@@ -55,28 +59,30 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
 
         guiGraphics.enableScissor(x, y, x + width, y + height)
         guiGraphics.fill(x, y, x + width, y + height, 0x88000000.toInt())
-        guiGraphics.renderOutline(x, y, width, height, 0xFFFFFFFF.toInt())
 
         if (isHovered) {
             val rotateDir = if (mouseX < x + (width / 2)) -1f else 1f
             rotation += (rotateDir * 4f) * delta
             if (rotateDir < 0f) {
-                guiGraphics.fill(x, y, x + 2, y + height, 0xFFFFFFFF.toInt())
+                guiGraphics.fill(x, y, x + 2, y + height, CommonColors.WHITE)
             } else {
-                guiGraphics.fill((x + width) - 2, y, x + width, y + height, 0xFFFFFFFF.toInt())
+                guiGraphics.fill((x + width) - 2, y, x + width, y + height, CommonColors.WHITE)
             }
         } else {
             rotation = 0f
         }
 
+        // val bounds = model.getBounds()
+        // val scale = scale * (bounds?.let { 2f - (((it.x + it.y) / 2f) * 0.2f) } ?: 1f)
+
         val depth = 100.0
-        val heightOffset = 0.2f * height
+        val heightOffset = bot?.oldScale?.let { if (it) -15 else null } ?: -25
         val poseStack = guiGraphics.pose()
         poseStack.pushAndPop {
-            translate(x.toDouble() + (width / 2), y.toDouble() + (height) - heightOffset + 10, depth)
+            translate(x.toDouble() + (width / 2), y.toDouble() + height + heightOffset + 10, depth)
             scale(scale, -scale, scale)
             mulPose(Axis.XP.rotationDegrees(15f))
-            mulPose(Axis.YP.rotationDegrees(180f + 45f + rotation))
+            mulPose(Axis.YP.rotationDegrees(180f + 25f + rotation))
 
             Lighting.setupFor3DItems()
             val texture = model.getTextureResource(animatable)
@@ -96,30 +102,62 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
 
     override fun renderWidget(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         val font = Minecraft.getInstance()?.font ?: return
+        val bot = bots[botId]
 
-        var yOffset = y + height + 30
-        bots[botId]?.let { botEntry ->
-            val title = Component.literal(botEntry.name)
-            font.split(title, width).forEach { line ->
-                guiGraphics.drawCenteredString(font, line, x + (width / 2), yOffset, 0xFFFFFFFF.toInt())
+        // Very scuffed place to render bot information because it's not even inside the bounds of the widget but fuck you
+        // - Floof
+
+        val color = CommonColors.WHITE
+        val maxWidth = width - 12
+        val headerColor = 0xFFBABABA.toInt()
+        val headerSep = 2
+        val lineSep = 4
+        var yOffset = y + height + 5
+        if (bot != null) {
+            // Title
+            val title = Component.literal(bot.name)
+            font.split(title, maxWidth).forEach { line ->
+                guiGraphics.drawString(font, line, x, yOffset, color)
                 yOffset += font.lineHeight
             }
 
-            yOffset += font.lineHeight
-            guiGraphics.drawCenteredString(font, "Authors", x + (width / 2), yOffset, 0xFFBABABA.toInt())
-            yOffset += font.lineHeight
+            // Description
+            if (bot.description.isNotEmpty()) {
+                yOffset += font.lineHeight + headerSep
+                guiGraphics.drawString(font, "Description", x, yOffset, headerColor)
+                yOffset += font.lineHeight + headerSep
+                for (line in bot.description.trim().lines()) {
+                    val text = Component.literal(line.trimStart())
+                    for (text in font.split(text, maxWidth)) {
+                        guiGraphics.drawString(font, text, x, yOffset, color)
+                        yOffset += font.lineHeight
+                    }
+                    yOffset += lineSep
+                }
+            }
 
-            botEntry.authors.forEach { author ->
-                guiGraphics.drawCenteredString(font, author, x + (width / 2), yOffset, 0xFFFFFFFF.toInt())
-                yOffset += font.lineHeight
+            // Authors
+            yOffset += font.lineHeight + headerSep
+            guiGraphics.drawString(font, "Authors", x, yOffset, headerColor)
+            yOffset += font.lineHeight + headerSep
+            bot.authors.forEach { author ->
+                val text = Component.literal("- ").withStyle(ChatFormatting.GRAY)
+                    .append(Component.literal(author).withStyle(ChatFormatting.WHITE))
+                for ((i, line) in font.split(text, maxWidth).withIndex()) {
+                    val line = if (i > 0) FormattedCharSequence.composite(FormattedCharSequence.forward("  ", Style.EMPTY), line) else line
+                    guiGraphics.drawString(font, line, x, yOffset, color)
+                    yOffset += font.lineHeight
+                }
+                yOffset += lineSep
             }
         }
 
-        val result = runCatching { renderBot(guiGraphics, width, height, mouseX, mouseY, partialTick) }
+        val result = runCatching { renderBot(bot, guiGraphics, width, height, mouseX, mouseY, partialTick) }
         result.onFailure {
             resetRender(guiGraphics)
             Showbiz.log.error("Failed to render bot in preview", it)
         }
+        guiGraphics.renderOutline(x-1, y-1, width+2, height+2, CommonColors.WHITE)
     }
 
     override fun playDownSound(handler: SoundManager) {

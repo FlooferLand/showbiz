@@ -10,6 +10,7 @@ import com.flooferland.showbiz.utils.rl
 import com.flooferland.showbiz.utils.rlCustom
 import net.minecraft.client.Minecraft
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.phys.Vec2
 import software.bernie.geckolib.animatable.GeoAnimatable
 import software.bernie.geckolib.animation.Animation
 import software.bernie.geckolib.cache.`object`.BakedGeoModel
@@ -108,6 +109,14 @@ open class BaseBotModel<T> : GeoModel<T>() where T: GeoAnimatable, T: IBot {
             BotErrors.add(BotError.MissingAnimation().withBot(animatable).withContext("Couldn't find animation '$name' in '$res'"))
             null
         }
+    }
+
+    fun getBounds(): Vec2? {
+        val model = currentModel?.bakedModel ?: return null
+        return Vec2(
+            model.properties.visibleBoundsWidth?.toFloat() ?: return null,
+            model.properties.visibleBoundsHeight?.toFloat() ?: return null
+        )
     }
 
     fun isStrangeEvent(animatable: T, checkDistance: Boolean = false): Boolean {

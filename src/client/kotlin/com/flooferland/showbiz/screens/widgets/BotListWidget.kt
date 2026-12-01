@@ -63,7 +63,7 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
         scrollAmount = 0.0
 
         val grouped = bots.entries.sortedBy { it.key.namespace }.groupBy { it.key.namespace }
-        selectedBot?.let { visibleCategories.add(it.namespace) }
+        selectedBot?.let { visibleCategories += it.namespace }
 
         // Setting all visible if you have no addons
         if (grouped.keys.all { it == MOD_ID }) visibleCategories = grouped.keys.toMutableSet()
@@ -72,11 +72,13 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
         grouped.forEach { (namespace, botEntries) ->
             val category = BotEntry(category = namespace) { _, _ ->
                 if (namespace !in visibleCategories) {
-                    visibleCategories.add(namespace)
+                    visibleCategories += namespace
                 } else {
-                    visibleCategories.remove(namespace)
+                    visibleCategories -= namespace
                 }
+                val scroll = scrollAmount
                 setBots(bots)
+                scrollAmount = scroll
             }
             addEntry(category)
             if (namespace in visibleCategories) botEntries.sortedBy { it.value.name }.forEach { (botId, bot) ->

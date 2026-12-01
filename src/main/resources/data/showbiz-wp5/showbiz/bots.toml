@@ -1,41 +1,59 @@
 [beach_bear]
 name = "Beach Bear"
 authors = ["Creative Engineering", "xion_no.i", "FlooferLand"]
-accepts.rockafire = true
-accepts.fnaf1 = false
+description = """
+    Goofy zany guitar-playing surfer bear, and the coolest bear of the group.
+    Beach Bear was voiced by Aaron Fechter.
+"""
 
 [dingo_starr]
 name = "Dingo Starr"
 authors = ["Creative Engineering", "xion_no.i", "FlooferLand"]
-accepts.rockafire = true
-accepts.fnaf1 = false
+description = """
+    Chill puppy dog that plays the drums.
+    A parody of Beatles' drummer Ringo Starr.
+    Dingo was voiced by Johnny Moonlite.
+"""
 
 [fats_gorilla]
-name = "Fats Gorilla"
+name = "Fats Abdomino"
 authors = ["Creative Engineering", "xion_no.i", "FlooferLand"]
-accepts.rockafire = true
-accepts.fnaf1 = false
+description = """
+    Piano-playing gorilla based on the legendary music artist Fats Domino, one of the pioneers of rock and roll music.
+    This character is also known as Fats Gorilla.
+    Fats Abdomino was voiced by Burt Wilson.
+"""
 
 [piano]
 name = "Fats' Piano"
 authors = ["Creative Engineering", "Monsterwaill"]
-accepts.rockafire = true
-accepts.fnaf1 = false
+description = """
+    Back in my day we didn't have tune machines.
+"""
 
 [queenie]
 name = "Queenie the Fox"
 authors = ["Creative Engineering", "xion_no.i", "FlooferLand"]
-accepts.rockafire = true
-accepts.fnaf1 = false
+description = """
+    Also known as Little Queenie, she is one of the lead vocalists, having a mid-range beautifully haunting voice.
+    She was later replaced by corporate as they had an obsession with mice.
+    Queenie was voiced by Denise "DJ" Cahil.
+"""
 
 [mini_mozzarella]
 name = "Mini Mozzarella"
 authors = ["Creative Engineering", "xion_no.i", "FlooferLand"]
-accepts.rockafire = true
-accepts.fnaf1 = false
+description = """
+    Replaced Queenie due to SPP corporate demands.
+    She is one of the lead vocalists, having a squeaky high-pitch mouse voice.
+    Mini was voiced by Brenda Gretchel.
+"""
 
 [wolfman]
 name = "Wolfman"
 authors = ["Creative Engineering", "xion_no.i", "FlooferLand"]
-accepts.rockafire = true
-accepts.fnaf1 = false
+description = """
+    The announcer and one of the lead vocalists of the band, having a deep growly voice.
+    Parody of Wolfman Jack (Robert Weston Smith).
+    Wolfman was voiced by Joe Montione.
+"""
