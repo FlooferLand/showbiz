@@ -200,7 +200,7 @@ object Extensions {
 
     //region Component
     operator fun Component.plus(other: Component) = copy().append(other)!!
-    operator fun Component.plus(other: String) = copy().append(other)!!
+    operator fun Component.plus(other: String) = copy().append(other.literal)!!
     operator fun MutableComponent.plusAssign(other: Component) {
         this.append(other)
     }
@@ -219,14 +219,17 @@ object Extensions {
     val MutableComponent.green get() = withStyle(ChatFormatting.GREEN)!!
     val MutableComponent.blue get() = withStyle(ChatFormatting.BLUE)!!
     val MutableComponent.yellow get() = withStyle(ChatFormatting.YELLOW)!!
-    val String.literal: MutableComponent get() = Component.literal(this).white
+    val String.literal: MutableComponent get() {
+        val text = this.replace("\t", "    ")
+        return Component.literal(text).white
+    }
     fun String.literalParens(): MutableComponent {
         val comp = Component.empty()!!
         var insideParen = false
         for (char in this) {
             if (char == '(') insideParen = true
             val color = if (insideParen) 0xFFCCCCCC.toInt() else 0xFFFFFFFF.toInt()
-            comp.append(Component.literal(char.toString()).withColor(color))
+            comp += char.toString().literal.withColor(color)
             if (char == ')') insideParen = false
         }
         return comp

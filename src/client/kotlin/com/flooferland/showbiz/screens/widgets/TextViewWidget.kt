@@ -13,7 +13,7 @@ class TextViewWidget(x: Int = 0, y: Int = 0, width: Int, height: Int, val itemHe
     val font get() = minecraft.font!!
 
     data class Line(val header: Component, val content: Component)
-    data class Tab(val name: Component, val badge: Component, val lines: Collection<Line>)
+    data class Tab(val name: Component, val badge: Component?, val lines: Collection<Line>)
 
     private var tabs = mutableListOf<Tab>()
 
@@ -30,8 +30,8 @@ class TextViewWidget(x: Int = 0, y: Int = 0, width: Int, height: Int, val itemHe
         val listTop = 32
         val listHeight = height - 60
 
-        val nameWidthMax = tabs.maxOfOrNull { font.width(it.name) } ?: 0
-        val badgeWidthMax = tabs.maxOfOrNull { font.width(it.badge) } ?: 0
+        val nameWidthMax = tabs.maxOfOrNull { tab -> font.width(tab.name) } ?: 0
+        val badgeWidthMax = tabs.maxOfOrNull { tab -> tab.badge?.let { font.width(it) } ?: 0 } ?: 0
         val totalWidth = nameWidthMax + badgeWidthMax + 25
         val noticeX = totalWidth + 20
         val noticeWidth = width - noticeX - 10
@@ -55,7 +55,7 @@ class TextViewWidget(x: Int = 0, y: Int = 0, width: Int, height: Int, val itemHe
         tabs.firstOrNull()?.let { setTab(it) }
     }
 
-    fun addTab(id: Component, badge: Component, lines: Collection<Line>) {
+    fun addTab(id: Component, badge: Component?, lines: Collection<Line>) {
         tabs += Tab(id, badge, lines)
     }
 

@@ -4,9 +4,11 @@ import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.Showbiz.MOD_ID
 import com.flooferland.showbiz.ShowbizClient
 import com.flooferland.showbiz.addons.data.AddonBotEntry
+import com.flooferland.showbiz.screens.BotInspectScreen
 import com.flooferland.showbiz.types.BitChartStore
 import com.flooferland.showbiz.types.IBot
 import com.flooferland.showbiz.types.ResourceId
+import com.flooferland.showbiz.utils.Extensions.literal
 import com.flooferland.showbiz.utils.Extensions.literalParens
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
@@ -96,14 +98,23 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
 
     inner class BotEntry(val botId: ResourceId? = null, val bot: AddonBotEntry? = null, val category: String? = null, val click: OnChange) : Entry<BotEntry>() {
         val name = bot?.name
-        val authorString = bot?.authors?.joinToString(", ")
         val nameComp = name?.literalParens() ?: Component.empty()!!
+
+        val viewInsideButton = Button.builder(Component.literal("👁"))
+            {
+                val minecraft = minecraft ?: return@builder
+                val botId = botId ?: return@builder
+                minecraft.setScreen(BotInspectScreen(botId, minecraft.screen))
+            }
+            .tooltip(Tooltip.create("View contents".literal))
+            .size(15, 15)
+            .build()!!
 
         val variantButton: CycleButton<String> = CycleButton.builder<String>() { Component.literal(it) }
             .withValues(botId?.let { ShowbizClient.bots[it]?.variants?.keys } ?: setOf(selectedVariant))
             .withInitialValue(selectedVariant)
             .displayOnlyValue()
-            .withTooltip { Tooltip.create(Component.literal("Variant")) }
+            .withTooltip { Tooltip.create("Variant".literal) }
             .create(Component.empty()) { _, variant ->
                 selectedVariant = variant
                 click(selectedBot, selectedVariant)
@@ -149,9 +160,18 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
             val variants = botId?.let { ShowbizClient.bots[it]?.variants?.keys } ?: setOf(IBot.DEFAULT_VARIANT)
             val showVariant = selected && variants.size > 1
             val variantWidth = if (showVariant) variants.maxOf { font.width(it) + 20 } else 0
+            val viewInsideWidth = if (selected) viewInsideButton.width else 0
 
-            button.setPosition(left, top)
-            button.setSize(width - variantWidth, itemHeight)
+            var xOffset = left
+
+            if (selected) {
+                viewInsideButton.setPosition(xOffset, top)
+                viewInsideButton.setSize(itemHeight, itemHeight)
+                xOffset += viewInsideButton.width
+            }
+
+            button.setPosition(xOffset, top)
+            button.setSize(width - variantWidth - viewInsideWidth, itemHeight)
             button.tooltip = Tooltip.create(
                 Component.literal("${botId?.namespace}:").withStyle(ChatFormatting.GRAY)
                     .append(Component.literal("${botId?.path}").withStyle(ChatFormatting.WHITE))
@@ -162,22 +182,22 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
                         Component.literal(" (hidden)").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)
                     ) else it
                 }
+            xOffset += button.width
 
             if (showVariant) {
-                variantButton.setPosition(button.right, top)
+                variantButton.setPosition(xOffset, top)
                 variantButton.setSize(variantWidth, itemHeight)
             } else if (variants.size > 1) {
                 val text = Component.literal("+${variants.size - 1}")
                 val textWidth = font.width(text)
-                guiGraphics.drawString(font, text, button.right - textWidth - 4, top + (button.height / 2) - (font.lineHeight / 2), CommonColors.WHITE)
+                guiGraphics.drawString(font, text, xOffset - textWidth - 4, top + (button.height / 2) - (font.lineHeight / 2), CommonColors.WHITE)
             }
             button.active = !selected
+
             if (bot != null && botId != null) {
                 button.render(guiGraphics, mouseX, mouseY, partialTick)
+                if (selected) viewInsideButton.render(guiGraphics, mouseX, mouseY, partialTick)
                 if (showVariant) variantButton.render(guiGraphics, mouseX, mouseY, partialTick)
-                if (selected && !button.isHoveredOrFocused) {
-                    guiGraphics.renderOutline(button.x - 1, button.y - 1, button.width + 1, button.height + 1, 0xDDFFFFFF.toInt())
-                }
                 if (button.isHoveredOrFocused) onHover(botId)
             }
 
@@ -203,7 +223,7 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
                 click(selectedBot, selectedVariant)
                 return true
             }
-            return listOf(this.button, this.variantButton).any { it.mouseClicked(mouseX, mouseY, button) }
+            return listOf(this.button, this.viewInsideButton, this.variantButton).any { it.mouseClicked(mouseX, mouseY, button) }
         }
 
         override fun children() = if (selectedBot == botId) listOf(button, variantButton) else listOf(button)

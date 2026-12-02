@@ -71,7 +71,8 @@ class AddonNoticeScreen(val parent: Screen? = null) : Screen(Component.literal("
     }
 
     override fun onClose() {
-        minecraft?.setScreen(parent)
+        if (parent != null) minecraft?.setScreen(parent)
+        else super.onClose()
     }
 
     fun makeBadge(errors: Int, warnings: Int): Component =
