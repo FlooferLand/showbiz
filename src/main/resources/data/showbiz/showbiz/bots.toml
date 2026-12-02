@@ -92,7 +92,8 @@ old_scale = true
 name = "Choo Choo"
 authors = ["Creative Engineering", "xion_no.i"]
 description = """
-    "I love Choo Choo bro.. Choo Choo is amazing" - Monsterwaill
+    The cutest little critter in the band!
+    Choo Choo may not have any major role in the show, but he's still stolen our hearts
 """
 
 [sun]
@@ -120,10 +121,11 @@ authors = ["Creative Engineering", "Monsterwaill"]
 
 [conner]
 name = "Conner The Cow"
-description = "The game will release someday we promise (release date year 2077)"
 authors = ["Saloon Devs", "YEEEEEEEEE HAWWWWWWWWW"]
+description = "The game will release someday we promise (release date year 2077)"
 old_scale = true
 
 [singing_clergyman]
 name = "The Singing Clergyman"
 authors = ["Trevor Henderson", "xion_no.i"]
+description = "§c§kholy moly"

@@ -30,6 +30,7 @@ enum class ModSounds {
     HonkBye("honk_bye"),
     DoorOpen("door_open"),
     DoorClose("door_close"),
+    YouSpinMe("you_spin_me", length = 13.seconds),
     AmbientArtifact("artifact", folder = "ambient", length = 25.seconds)
     ;
 

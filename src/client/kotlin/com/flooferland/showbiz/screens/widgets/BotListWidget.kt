@@ -63,7 +63,6 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
 
     public fun setBots(bots: Map<ResourceId, AddonBotEntry>) {
         clearEntries()
-        scrollAmount = 0.0
 
         val grouped = bots.entries.sortedBy { it.key.namespace }.groupBy { it.key.namespace }
         selectedBot?.let { visibleCategories += it.namespace }
@@ -79,9 +78,7 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
                 } else {
                     visibleCategories -= namespace
                 }
-                val scroll = scrollAmount
                 setBots(bots)
-                scrollAmount = scroll
             }
             addEntry(category)
             if (namespace in visibleCategories) botEntries.sortedBy { it.value.name }.forEach { (botId, bot) ->
@@ -90,6 +87,7 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
                     selectedBot = botId
                     selectedVariant = variant
                     onChange(botId, variant)
+                    setBots(bots)
                 }
                 addEntry(entry)
             }
