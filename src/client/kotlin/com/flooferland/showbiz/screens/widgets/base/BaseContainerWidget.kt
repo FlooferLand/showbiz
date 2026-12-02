@@ -5,6 +5,10 @@ import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.network.chat.Component
 
+/**
+ * Minecraft has no nice containers.. Not any ones that don't depend on some sort of layout (ex: specifically being horizontal)
+ * This is just a clean class for doing all that acting as an empty container
+ */
 open class BaseContainerWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget(x, y, width, height, Component.empty()) {
     private val children = mutableListOf<AbstractWidget>()
     private fun canInteract() = active && visible
@@ -21,7 +25,7 @@ open class BaseContainerWidget(x: Int, y: Int, width: Int, height: Int) : Abstra
     //region Overrides for children
     override fun isMouseOver(mouseX: Double, mouseY: Double): Boolean {
         if (!canInteract()) return false
-        return children.any { it.isMouseOver(mouseX, mouseY) }
+        return children.any { it.isMouseOver(mouseX, mouseY) }.also { println("children.any isMouseOver: $it") }
     }
 
     override fun mouseMoved(mouseX: Double, mouseY: Double) {
@@ -42,7 +46,8 @@ open class BaseContainerWidget(x: Int, y: Int, width: Int, height: Int) : Abstra
     }
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
         if (!canInteract()) return false
-        return children.any { it.mouseScrolled(mouseX, mouseY, scrollX, scrollY) }
+        val selected = children.firstOrNull() { it.isMouseOver(mouseX, mouseY) } ?: return false
+        return selected.mouseScrolled(mouseX, mouseY, scrollX, scrollY)
     }
 
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
@@ -60,6 +65,9 @@ open class BaseContainerWidget(x: Int, y: Int, width: Int, height: Int) : Abstra
 
     override fun isFocused(): Boolean {
         return super.isFocused() || children.any { it.isFocused }
+    }
+    override fun isHoveredOrFocused(): Boolean {
+        return super.isHoveredOrFocused() || children.any { it.isHoveredOrFocused }
     }
     //endregion
 

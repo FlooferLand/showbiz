@@ -1,16 +1,6 @@
 package com.flooferland.showbiz.screens.widgets
 
-import com.flooferland.showbiz.addons.AddonNotice
-import com.flooferland.showbiz.addons.AddonNotices
 import com.flooferland.showbiz.screens.widgets.base.BaseContainerWidget
-import com.flooferland.showbiz.utils.Extensions.darkGray
-import com.flooferland.showbiz.utils.Extensions.gray
-import com.flooferland.showbiz.utils.Extensions.lighterGray
-import com.flooferland.showbiz.utils.Extensions.literal
-import com.flooferland.showbiz.utils.Extensions.plus
-import com.flooferland.showbiz.utils.Extensions.plusAssign
-import com.flooferland.showbiz.utils.Extensions.red
-import com.flooferland.showbiz.utils.Extensions.yellow
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.ObjectSelectionList
@@ -22,12 +12,13 @@ class TextViewWidget(x: Int = 0, y: Int = 0, width: Int, height: Int, val itemHe
     val minecraft get() = Minecraft.getInstance()!!
     val font get() = minecraft.font!!
 
-    data class Line(val id: String, val badge: Component)
+    data class Line(val header: Component, val content: Component)
+    data class Tab(val name: Component, val badge: Component, val lines: Collection<Line>)
 
-    private var lines = mutableListOf<Line>()
+    private var tabs = mutableListOf<Tab>()
 
     lateinit private var tabList: SelectionList
-    lateinit private var textList: SelectionList
+    lateinit private var contentList: SelectionList
 
     var wrapWidth = 0
 
@@ -39,68 +30,47 @@ class TextViewWidget(x: Int = 0, y: Int = 0, width: Int, height: Int, val itemHe
         val listTop = 32
         val listHeight = height - 60
 
-        val nameWidthMax = lines.maxOfOrNull { font.width(it.id) } ?: 0
-        val badgeWidthMax = lines.maxOfOrNull { font.width(it.badge) } ?: 0
-        val addonWidth = nameWidthMax + badgeWidthMax + 25
-        val noticeX = addonWidth + 20
+        val nameWidthMax = tabs.maxOfOrNull { font.width(it.name) } ?: 0
+        val badgeWidthMax = tabs.maxOfOrNull { font.width(it.badge) } ?: 0
+        val totalWidth = nameWidthMax + badgeWidthMax + 25
+        val noticeX = totalWidth + 20
         val noticeWidth = width - noticeX - 10
         wrapWidth = noticeWidth - 30
 
-        // Addon name list
-        tabList = SelectionList(minecraft, addonWidth, listHeight, listTop, font.lineHeight + 5)
-        tabList.place(10, listTop, addonWidth, listHeight)
-        for (line in lines) {
-            val row = TabWidget(line.id, line.badge) { setTab(line.id) }
+        // Tab list
+        tabList = SelectionList(minecraft, totalWidth, listHeight, listTop, font.lineHeight + 5)
+        tabList.place(10, listTop, totalWidth, listHeight)
+        for (tab in tabs) {
+            val row = TabWidget(tab.name, tab.badge) { setTab(tab) }
             tabList.addRow(row)
-            if (line.id == lines.firstOrNull()?.id) tabList.selected = row
+            if (tab.name == tabs.firstOrNull()?.name) tabList.selected = row
         }
         addWidget(tabList)
 
-        // Notice list
-        textList = SelectionList(minecraft, noticeWidth, listHeight, listTop, font.lineHeight + 2)
-        textList.place(noticeX, listTop, noticeWidth, listHeight)
-        addWidget(textList)
+        // Content list
+        contentList = SelectionList(minecraft, noticeWidth, listHeight, listTop, font.lineHeight + 2)
+        contentList.place(noticeX, listTop, noticeWidth, listHeight)
+        addWidget(contentList)
 
-        // addonIds.firstOrNull()?.let { setTab(it) }
+        tabs.firstOrNull()?.let { setTab(it) }
     }
 
-    fun addLine(id: String, badge: Component) {
-        lines += Line(id, badge)
+    fun addTab(id: Component, badge: Component, lines: Collection<Line>) {
+        tabs += Tab(id, badge, lines)
     }
 
-    fun setTab(id: String) {
-        textList.clearRows()
-        textList.scrollAmount = 0.0
-        for ((i, notice) in AddonNotices.getAddon(id).withIndex()) {
+    fun setTab(tab: Tab) {
+        contentList.clearRows()
+        contentList.scrollAmount = 0.0
+        for ((i, entry) in tab.lines.withIndex()) {
             val backgroundColor = if (i % 2 == 0) 0x66000000 else 0x66404040
-            val labelText = when (notice.severity) {
-                AddonNotice.Severity.Info -> "Info".literal.lighterGray
-                AddonNotice.Severity.Warning -> "Warning".literal.yellow
-                AddonNotice.Severity.Error -> "Error".literal.red
-            }
-            val side = when (notice.side) {
-                AddonNotice.Side.Assets -> "resource pack"
-                AddonNotice.Side.Data -> "data pack"
-            }.let { " - $it".literal.darkGray }
-
-            val label = labelText + side
-            notice.title?.let { label += " : $it".literal.gray }
-
-            val text = notice.text.copy()
-            notice.throwable?.let { throwable ->
-                val message = throwable.localizedMessage ?: throwable.message ?: ""
-                val trace = throwable.stackTrace.take(5).joinToString("\n") { "\tat $it" }
-                val body = if ('\n' in message || ':' in message) message else "$message\n$trace".trim()
-                val errorText = "${throwable.javaClass.simpleName}: $body"
-                text += "\n${errorText}\n".literal.red
-            }
 
             // Adding lines
-            textList.addRow(LineWidget(label.visualOrderText, backgroundColor, 4, true, text))
-            font.split(text, wrapWidth).forEach { line ->
-                textList.addRow(LineWidget(line, backgroundColor, 12, false, text))
+            contentList.addRow(LineWidget(entry.header.visualOrderText, backgroundColor, 4, true, entry.content))
+            font.split(entry.content, wrapWidth).forEach { line ->
+                contentList.addRow(LineWidget(line, backgroundColor, 12, false, entry.content))
             }
-            textList.addRow(LineWidget(FormattedCharSequence.EMPTY, backgroundColor, 0, false, text))
+            contentList.addRow(LineWidget(FormattedCharSequence.EMPTY, backgroundColor, 0, false, entry.content))
         }
     }
 
@@ -108,6 +78,12 @@ class TextViewWidget(x: Int = 0, y: Int = 0, width: Int, height: Int, val itemHe
         override fun getRowWidth() = width - 8
         override fun getRowLeft() = x + 5
         override fun getScrollbarPosition() = x + width - 6
+
+        override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
+            val speed = 5.0
+            scrollAmount -= scrollY * (itemHeight.toDouble() / 2.0) * speed
+            return true
+        }
 
         fun place(x: Int, y: Int, width: Int, height: Int) {
             updateSizeAndPosition(width, height, y)
@@ -122,13 +98,13 @@ class TextViewWidget(x: Int = 0, y: Int = 0, width: Int, height: Int, val itemHe
         override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean = false
     }
 
-    private inner class TabWidget(val text: String, val badgeText: Component? = null, val onSelect: () -> Unit) : EntryWidget() {
-        override fun getNarration() = Component.literal(text)!!
+    private inner class TabWidget(val text: Component, val badgeText: Component? = null, val onSelect: () -> Unit) : EntryWidget() {
+        override fun getNarration() = text
         override fun render(graphics: GuiGraphics, index: Int, top: Int, left: Int, width: Int, height: Int, mouseX: Int, mouseY: Int, hovering: Boolean, partialTick: Float) {
             if (!visible || !active) return
 
             val y = top + (height - font.lineHeight) / 2
-            val text = Component.literal(text)
+            val text = text.copy()
 
             val color = if (hovering) 0xFFFFA0 else CommonColors.WHITE
             graphics.drawString(font, text, left + 4, y, color, false)
@@ -150,7 +126,7 @@ class TextViewWidget(x: Int = 0, y: Int = 0, width: Int, height: Int, val itemHe
             val fillTop = top - 4
             graphics.fill(left, fillTop, left + width, top + height, backgroundColor)
             if (topBorder) graphics.fill(left, fillTop, left + width, fillTop + 1, 0x66FFFFFF)
-            graphics.drawString(font, line, left + indent, top + (height - font.lineHeight) / 2, CommonColors.WHITE, false)
+            graphics.drawString(font, line, left + indent, top + (height - font.lineHeight) / 2, CommonColors.WHITE, true)
         }
     }
 }

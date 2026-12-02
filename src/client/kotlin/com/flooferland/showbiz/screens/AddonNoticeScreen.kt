@@ -3,8 +3,12 @@ package com.flooferland.showbiz.screens
 import com.flooferland.showbiz.addons.AddonNotice
 import com.flooferland.showbiz.addons.AddonNotices
 import com.flooferland.showbiz.screens.widgets.TextViewWidget
+import com.flooferland.showbiz.utils.Extensions.darkGray
+import com.flooferland.showbiz.utils.Extensions.gray
+import com.flooferland.showbiz.utils.Extensions.lighterGray
 import com.flooferland.showbiz.utils.Extensions.literal
 import com.flooferland.showbiz.utils.Extensions.plus
+import com.flooferland.showbiz.utils.Extensions.plusAssign
 import com.flooferland.showbiz.utils.Extensions.red
 import com.flooferland.showbiz.utils.Extensions.yellow
 import net.minecraft.client.gui.GuiGraphics
@@ -27,7 +31,34 @@ class AddonNoticeScreen(val parent: Screen? = null) : Screen(Component.literal("
             val notices = AddonNotices.getAddon(id)
             val errors = notices.count { it.severity == AddonNotice.Severity.Error }
             val warnings = notices.count { it.severity == AddonNotice.Severity.Warning }
-            viewWidget.addLine(id, makeBadge(errors, warnings))
+            val lines = notices.map { notice ->
+                val labelText = when (notice.severity) {
+                    AddonNotice.Severity.Info -> "Info".literal.lighterGray
+                    AddonNotice.Severity.Warning -> "Warning".literal.yellow
+                    AddonNotice.Severity.Error -> "Error".literal.red
+                }
+                val side = when (notice.side) {
+                    AddonNotice.Side.Assets -> "resource pack"
+                    AddonNotice.Side.Data -> "data pack"
+                }.let { " - $it".literal.darkGray }
+
+                val label = labelText + side
+                notice.title?.let { label += " : $it".literal.gray }
+
+                val text = notice.text.copy()
+                notice.throwable?.let { throwable ->
+                    val message = throwable.localizedMessage ?: throwable.message ?: ""
+                    val trace = throwable.stackTrace.take(5).joinToString("\n") { "\tat $it" }
+                    val body = if ('\n' in message || ':' in message) message else "$message\n$trace".trim()
+                    val errorText = "${throwable.javaClass.simpleName}: $body"
+                    text += "\n${errorText}\n".literal.red
+                }
+                TextViewWidget.Line(
+                    header = label,
+                    content = text
+                )
+            }
+            viewWidget.addTab(id.literal, makeBadge(errors, warnings), lines)
         }
         viewWidget.refresh()
 
