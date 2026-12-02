@@ -49,34 +49,34 @@ class BotSelectScreen(val selectMenu: BotSelectMenu, inventory: Inventory, title
         val maxHeight = (height * 0.93).toInt() - searchBarHeight
 
         // Bot preview
-        val botPreview = BotPreviewWidget((width - maxWidth) / 2, (height - maxHeight) / 2, 200, (height * 0.4).toInt())
-        botPreview.botId = selectedBot
-        botPreview.botVariant = selectedVariant
-        botPreview.bots = bots
-        addRenderableWidget(botPreview)
+        val preview = BotPreviewWidget((width - maxWidth) / 2, (height - maxHeight) / 2, 200, (height * 0.4).toInt())
+        preview.botId = selectedBot
+        preview.botVariant = selectedVariant
+        preview.bots = bots
+        addRenderableWidget(preview)
 
         // Bot listing
-        val botListWidget = BotListWidget(
-            botPreview.right + 4, (height - maxHeight) / 2, maxWidth - botPreview.width, maxHeight
+        val list = BotListWidget(
+            preview.right + 4, (height - maxHeight) / 2, maxWidth - preview.width, maxHeight
         )
-        botListWidget.selectedBot = selectedBot
-        botListWidget.selectedVariant = selectedVariant
-        botListWidget.onHover = {  }
-        botListWidget.onChange = { botId, variant ->
+        list.selectedBot = selectedBot
+        list.selectedVariant = selectedVariant
+        list.onHover = {  }
+        list.onChange = { botId, variant ->
             selectedBot = botId
             selectedVariant = variant
-            botPreview.botId = botId
-            botPreview.botVariant = variant
+            preview.botId = botId
+            preview.botVariant = variant
         }
-        botListWidget.setBots(bots)
-        addRenderableWidget(botListWidget)
+        list.setBots(bots)
+        addRenderableWidget(list)
 
         // Title
         addRenderableWidget(
             StringWidget(
-                botListWidget.x,
-                botListWidget.y - 20,
-                botListWidget.width,
+                list.x,
+                list.y - 20,
+                list.width,
                 20,
                 Component.literal("Select a bot"),
                 font
@@ -84,25 +84,25 @@ class BotSelectScreen(val selectMenu: BotSelectMenu, inventory: Inventory, title
         )
 
         // Search bar
-        val searchBar = EditBox(font, botListWidget.x, botListWidget.y + botListWidget.height, botListWidget.width, searchBarHeight, Component.literal("Search") )
+        val searchBar = EditBox(font, list.x, list.y + list.height, list.width, searchBarHeight, Component.literal("Search") )
         searchBar.setHint(Component.literal("Search..").withStyle(ChatFormatting.DARK_GRAY))
         searchBar.setResponder { name ->
             searchText = clean(name)
-            botListWidget.showExcluded = botListWidget.excluded.any { excluded ->
+            list.showExcluded = list.excluded.any { excluded ->
                 searchText == clean(excluded.toString())
                         || searchText.equals(clean(excluded.path), ignoreCase = true)
                         || (bots[excluded]?.let { bot -> searchText.equals(clean(bot.name), ignoreCase = true) } ?: false)
             }
 
             if (searchText.isBlank()) {
-                botListWidget.visibleCategories = mutableSetOf()
-                botPreview.bots = emptyMap()
+                list.visibleCategories = mutableSetOf()
+                preview.bots = emptyMap()
             } else {
                 val filtered = bots.filter { botFilter(it) }
-                botListWidget.visibleCategories = filtered.keys.map { it.namespace }.toMutableSet()
-                botPreview.bots = filtered
+                list.visibleCategories = filtered.keys.map { it.namespace }.toMutableSet()
+                preview.bots = filtered
             }
-            botListWidget.setBots(if (searchText.isBlank()) bots else bots.filter { botFilter(it) })
+            list.setBots(if (searchText.isBlank()) bots else bots.filter { botFilter(it) })
         }
         addRenderableWidget(searchBar)
     }

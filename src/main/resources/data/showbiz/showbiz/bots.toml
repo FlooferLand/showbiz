@@ -19,7 +19,7 @@ old_scale = true
 name = "Looney Bird"
 authors = ["Creative Engineering", "LBN"]
 description = """
-    Drunk bird, and a mad scientist!
+    Gas-a-holic, local mail carrier, and a mad scientist!
     He's one of the vocalists, and Billy Bob's best friend.
     Looney Bird is voiced by Aaron Fechter.
 """
@@ -34,7 +34,7 @@ old_scale = true
 name = "Rolfe DeWolfe"
 authors = ["Creative Engineering", "LBN"]
 description = """
-    Rolfe DeWolfe and his puppet side-kick Earl Schmerle!
+    Rolfe DeWolfe and his side-kick Earl Schmerle!
     Rolfe is a full-time comedian and ventriloquist, and the least reliable member of the band.
     Rolfe and Earl are voiced by Aaron Fechter.
 """
@@ -44,7 +44,8 @@ old_scale = true
 name = "Mitzi Mozzarella"
 authors = ["Creative Engineering", "LBN", "FizzGoose"]
 description = """
-    The kind-hearted cheerleader of the band.
+    A kind-hearted cheerleader and a MASSIVE fan of Michael Jackson.
+    She is the lead vocalist of the band.
     Mitzi is voiced by Shalisa James.
 """
 old_scale = true
@@ -54,8 +55,7 @@ name = "Dook LaRue"
 authors = ["Creative Engineering", "xion_no.i"]
 description = """
     Universally-beloved space dog, and the band's drummer.
-    A parody of Beatles' drummer Ringo Starr.
-    Dook is voiced by Duke Chauppetta.
+    Dook is voiced by Duke Chauppetta and Brandon Shepherd.
 """
 old_scale = true
 
@@ -73,18 +73,27 @@ name = "Beach Bear"
 authors = ["Creative Engineering", "xion_no.i", "FlooferLand"]
 description = """
     Chill laid-back guitar-playing surfer bear.
-    Beach Bear is voiced by Rick Bailey.
+    Just don't show him a sidewalk surfboard, or he may get upset!
+    Beach Bear is voiced by Rick Bailey and Aaron Fechter.
 """
 old_scale = true
 
 [uncle_klunk]
 name = "Uncle Klunk (W.I.P, innacurate)"
 description = """
-    Guest star and talk show host.
-    Model's hand movements are innacurate.
+    The funniest robot science ever made!
+    Host of his very own talk show in which he frequently chats with his manager on-air, happily spending hours speaking with callers on the phone!
+    He's beautiful and is $PLAYER_NAME's Uncle!
 """
 authors = ["Creative Engineering", "xion_no.i", "FlooferLand"]
 old_scale = true
+
+[choo_choo]
+name = "Choo Choo"
+authors = ["Creative Engineering", "xion_no.i"]
+description = """
+    "I love Choo Choo bro.. Choo Choo is amazing" - Monsterwaill
+"""
 
 [sun]
 name = "Sun (W.I.P)"
@@ -101,10 +110,6 @@ authors = ["Creative Engineering", "CastIronSkillet"]
 name = "Prop - Fatz' Organ"
 authors = ["Creative Engineering", "xion_no.i"]
 old_scale = true
-
-[choo_choo]
-name = "Prop - Choo Choo"
-authors = ["Creative Engineering", "xion_no.i"]
 
 [gas_pump]
 name = "Prop - Gas Pump"

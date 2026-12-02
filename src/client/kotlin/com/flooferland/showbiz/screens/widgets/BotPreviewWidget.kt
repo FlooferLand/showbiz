@@ -9,11 +9,15 @@ import com.flooferland.showbiz.types.BotPreviewAnimatable
 import com.flooferland.showbiz.types.IBot
 import com.flooferland.showbiz.types.ResourceId
 import com.flooferland.showbiz.utils.ClientExtensions.pushAndPop
+import com.flooferland.showbiz.utils.Extensions.gray
+import com.flooferland.showbiz.utils.Extensions.literal
+import com.flooferland.showbiz.utils.Extensions.literalParens
+import com.flooferland.showbiz.utils.Extensions.plus
+import com.flooferland.showbiz.utils.Extensions.white
 import com.mojang.blaze3d.platform.Lighting
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
-import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractWidget
@@ -110,23 +114,29 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
         val color = CommonColors.WHITE
         val maxWidth = width - 12
         val headerColor = 0xFFBABABA.toInt()
-        val headerSep = 2
-        val lineSep = 4
+        val headerStartSep = 2
+        val headerEndSep = font.lineHeight / 2
+        val lineSep = 2
         var yOffset = y + height + 5
         if (bot != null) {
             // Title
-            val title = Component.literal(bot.name)
+            val title = bot.name.literalParens()
             font.split(title, maxWidth).forEach { line ->
                 guiGraphics.drawString(font, line, x, yOffset, color)
-                yOffset += font.lineHeight
+                yOffset += headerEndSep
             }
 
             // Description
             if (bot.description.isNotEmpty()) {
-                yOffset += font.lineHeight + headerSep
+                val playerName = Minecraft.getInstance()?.player?.gameProfile?.name
+
+                yOffset += font.lineHeight + headerStartSep
                 guiGraphics.drawString(font, "Description", x, yOffset, headerColor)
-                yOffset += font.lineHeight + headerSep
+                yOffset += font.lineHeight + headerStartSep
                 for (line in bot.description.trim().lines()) {
+                    // For Uncle Klunk
+                    val line = line.replace($$"$PLAYER_NAME", playerName ?: "everyone")
+
                     val text = Component.literal(line.trimStart())
                     for (text in font.split(text, maxWidth)) {
                         guiGraphics.drawString(font, text, x, yOffset, color)
@@ -134,15 +144,14 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
                     }
                     yOffset += lineSep
                 }
+                yOffset += headerEndSep
             }
 
             // Authors
-            yOffset += font.lineHeight + headerSep
             guiGraphics.drawString(font, "Authors", x, yOffset, headerColor)
-            yOffset += font.lineHeight + headerSep
+            yOffset += font.lineHeight + headerStartSep
             bot.authors.forEach { author ->
-                val text = Component.literal("- ").withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(author).withStyle(ChatFormatting.WHITE))
+                val text = "- ".literal.gray + author.literal.white
                 for ((i, line) in font.split(text, maxWidth).withIndex()) {
                     val line = if (i > 0) FormattedCharSequence.composite(FormattedCharSequence.forward("  ", Style.EMPTY), line) else line
                     guiGraphics.drawString(font, line, x, yOffset, color)

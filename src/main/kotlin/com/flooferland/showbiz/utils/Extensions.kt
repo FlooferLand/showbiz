@@ -5,6 +5,7 @@ import com.flooferland.showbiz.Permissions.Companion.mayInteractAt
 import com.flooferland.showbiz.items.WandItem
 import dev.ryanhcode.sable.companion.math.Pose3dc
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup
+import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponentPatch
@@ -17,6 +18,7 @@ import net.minecraft.network.chat.MutableComponent
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.util.CommonColors
 import net.minecraft.util.FastColor
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.ItemInteractionResult
@@ -197,6 +199,39 @@ object Extensions {
     }
 
     //region Component
+    operator fun Component.plus(other: Component) = copy().append(other)!!
+    operator fun Component.plus(other: String) = copy().append(other)!!
+    operator fun MutableComponent.plusAssign(other: Component) {
+        this.append(other)
+    }
+    operator fun MutableComponent.plusAssign(other: String) {
+        this.append(other.literal)
+    }
+    val MutableComponent.bold get() = withStyle(ChatFormatting.BOLD)!!
+    val MutableComponent.italic get() = withStyle(ChatFormatting.ITALIC)!!
+    val MutableComponent.reset get() = withStyle(ChatFormatting.RESET)!!
+    val MutableComponent.white get() = withStyle(ChatFormatting.WHITE)!!
+    val MutableComponent.black get() = withStyle(ChatFormatting.BLACK)!!
+    val MutableComponent.gray get() = withStyle(ChatFormatting.GRAY)!!
+    val MutableComponent.lighterGray get() = withColor(CommonColors.LIGHTER_GRAY)!!
+    val MutableComponent.darkGray get() = withStyle(ChatFormatting.DARK_GRAY)!!
+    val MutableComponent.red get() = withStyle(ChatFormatting.RED)!!
+    val MutableComponent.green get() = withStyle(ChatFormatting.GREEN)!!
+    val MutableComponent.blue get() = withStyle(ChatFormatting.BLUE)!!
+    val MutableComponent.yellow get() = withStyle(ChatFormatting.YELLOW)!!
+    val String.literal: MutableComponent get() = Component.literal(this).white
+    fun String.literalParens(): MutableComponent {
+        val comp = Component.empty()!!
+        var insideParen = false
+        for (char in this) {
+            if (char == '(') insideParen = true
+            val color = if (insideParen) 0xFFCCCCCC.toInt() else 0xFFFFFFFF.toInt()
+            comp.append(Component.literal(char.toString()).withColor(color))
+            if (char == ')') insideParen = false
+        }
+        return comp
+    }
+
     fun MutableComponent.hover(text: String) = hover(Component.literal(text))
     fun MutableComponent.hover(comp: Component) =
         withStyle { it.withHoverEvent(HoverEvent(HoverEvent.Action.SHOW_TEXT, comp)) }!!

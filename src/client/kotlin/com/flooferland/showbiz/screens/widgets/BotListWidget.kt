@@ -7,6 +7,7 @@ import com.flooferland.showbiz.addons.data.AddonBotEntry
 import com.flooferland.showbiz.types.BitChartStore
 import com.flooferland.showbiz.types.IBot
 import com.flooferland.showbiz.types.ResourceId
+import com.flooferland.showbiz.utils.Extensions.literalParens
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
@@ -96,17 +97,7 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
     inner class BotEntry(val botId: ResourceId? = null, val bot: AddonBotEntry? = null, val category: String? = null, val click: OnChange) : Entry<BotEntry>() {
         val name = bot?.name
         val authorString = bot?.authors?.joinToString(", ")
-        val nameComp = run {
-            val comp = Component.empty()!!
-            var insideParen = false
-            for (char in name ?: "") {
-                if (char == '(') insideParen = true
-                val color = if (insideParen) 0xFFDDDDDD.toInt() else 0xFFFFFFFF.toInt()
-                comp.append(Component.literal(char.toString()).withColor(color))
-                if (char == ')') insideParen = false
-            }
-            comp
-        }
+        val nameComp = name?.literalParens() ?: Component.empty()!!
 
         val variantButton: CycleButton<String> = CycleButton.builder<String>() { Component.literal(it) }
             .withValues(botId?.let { ShowbizClient.bots[it]?.variants?.keys } ?: setOf(selectedVariant))
