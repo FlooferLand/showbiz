@@ -79,7 +79,7 @@ sealed class OwnerId() {
     class EntityId(val entityUuid: UUID, var entityLocalId: Int? = null) : OwnerId() {
         override fun grabId() = entityUuid.mostSignificantBits
         override fun grabSubLevel(level: Level): SubLevelAccess? =
-            SableCompanion.INSTANCE.getContaining(grabEntity(level))
+            SableCompanion.INSTANCE.getContaining(grabEntity(level) ?: return null)
         override fun grabConnectable(level: Level) = grabEntity(level) as? IConnectable
         override fun grabLightEmitter(level: Level) = grabEntity(level) as? ILightEmitter
         override fun grabModelPart(level: Level) = grabEntity(level) as? IModelPartInteractable

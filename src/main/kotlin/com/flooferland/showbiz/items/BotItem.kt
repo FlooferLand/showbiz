@@ -29,23 +29,21 @@ class BotItem(id: ResourceLocation, properties: Properties) : FancyItem(id, prop
         return BotEntity(level, botComp)
     }
 
-    override fun useOn(context: UseOnContext): InteractionResult {
-        val level = context.level ?: return InteractionResult.SUCCESS
-        val player = context.player ?: return InteractionResult.PASS
-        val pos = context.clickedPos.above()
-        val stack = context.itemInHand
+    override fun useOn(ctx: UseOnContext): InteractionResult {
+        val level = ctx.level ?: return InteractionResult.SUCCESS
+        val player = ctx.player ?: return InteractionResult.PASS
+        val pos = ctx.clickedPos
+        val stack = ctx.itemInHand
         if (!player.mayPlaceAt(level, pos, stack)) return InteractionResult.FAIL
 
-        val placeState = level.getBlockState(pos)
-        val canPlaceOnBlock = placeState.isAir || !placeState.isCollisionShapeFullBlock(level, pos)
-        if (canPlaceOnBlock && context.hand == InteractionHand.MAIN_HAND) {
+        if (canPlaceAt(ctx) && ctx.hand == InteractionHand.MAIN_HAND) {
             val botComp = stack.get(ModComponents.Bot.type) ?: BotComponent(firstBotIdOrDefault())
             if (level is ServerLevel) {
                 val entity = BotEntity(level, botComp)
-                placeEntity(entity, context.clickLocation, player)
+                placeEntity(entity, ctx)
                 level.addFreshEntity(entity)
             }
-            player.setItemInHand(context.hand, ItemStack.EMPTY)
+            player.setItemInHand(ctx.hand, ItemStack.EMPTY)
         }
         return InteractionResult.SUCCESS
     }

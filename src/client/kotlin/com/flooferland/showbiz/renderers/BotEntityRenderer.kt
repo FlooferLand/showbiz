@@ -5,7 +5,6 @@ import com.flooferland.showbiz.entities.BotEntity
 import com.flooferland.showbiz.models.BotModel
 import com.flooferland.showbiz.renderers.base.GeoFixedEntityRenderer
 import com.flooferland.showbiz.renderers.layers.BetterAutoGlowingGeoLayer
-import com.flooferland.showbiz.types.BotError
 import com.flooferland.showbiz.types.BotErrors
 import com.flooferland.showbiz.utils.DrawUtils
 import com.mojang.blaze3d.vertex.PoseStack
@@ -30,12 +29,7 @@ class BotEntityRenderer(ctx: EntityRendererProvider.Context) : GeoFixedEntityRen
     @Suppress("UnstableApiUsage")
     override fun render(entity: BotEntity, entityYaw: Float, partialTick: Float, poseStack: PoseStack, bufferSource: MultiBufferSource, packedLight: Int) {
         glow.shouldRender = (geoModel as? BotModel)?.hasGlowTexture(entity) ?: false
-
-        try {
-            super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight)
-        } catch (throwable: Throwable) {
-            BotErrors.add(BotError.RenderException().withBot(animatable).withContext(throwable))
-        }
+        super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight)
     }
 
     companion object {

@@ -11,11 +11,9 @@ import com.flooferland.showbiz.utils.rl
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.InteractionResult
-import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
-import net.minecraft.world.phys.Vec3
 import org.apache.commons.lang3.mutable.MutableObject
 import software.bernie.geckolib.animatable.GeoItem
 import software.bernie.geckolib.animatable.SingletonGeoAnimatable
@@ -41,32 +39,23 @@ class PropItem(id: ResourceLocation, properties: Properties) : FancyItem(id, pro
 
     override fun getEntity(level: Level, stack: ItemStack) = PropEntity(level, stack)
 
-    override fun useOn(context: UseOnContext): InteractionResult {
-        val level = context.level ?: return InteractionResult.SUCCESS
-        val player = context.player ?: return InteractionResult.PASS
+    override fun useOn(ctx: UseOnContext): InteractionResult {
+        val level = ctx.level ?: return InteractionResult.SUCCESS
+        val player = ctx.player ?: return InteractionResult.PASS
         if (level.isClientSide) return InteractionResult.SUCCESS
 
-        val pos = context.clickedPos.above()
-        val stack = context.itemInHand
+        val pos = ctx.clickedPos.above()
+        val stack = ctx.itemInHand
         if (!player.mayPlaceAt(level, pos, stack)) return InteractionResult.FAIL
 
-        val placeState = level.getBlockState(pos)
-        val canPlaceOnBlock = placeState.isAir || !placeState.isCollisionShapeFullBlock(level, pos)
-        if (canPlaceOnBlock) {
-            place(level, player, stack, context.clickLocation)
+        if (canPlaceAt(ctx)) {
+            val entity = PropEntity(level, stack)
+            placeEntity(entity, ctx)
+            entity.playPlaceSound(player)
+            level.addFreshEntity(entity)
+            stack.shrink(1)
         }
         return InteractionResult.SUCCESS
-    }
-
-    fun place(level: Level, player: Player, stack: ItemStack, pos: Vec3) {
-        if (!player.mayBuild()) return
-        if (stack.isEmpty) return
-
-        val entity = PropEntity(level, stack)
-        placeEntity(entity, pos, player)
-        entity.playPlaceSound(player)
-        level.addFreshEntity(entity)
-        stack.shrink(1)
     }
 
     override fun getDefaultInstance() =

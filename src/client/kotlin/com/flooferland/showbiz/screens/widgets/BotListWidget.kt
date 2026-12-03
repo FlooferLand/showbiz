@@ -61,6 +61,11 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
         return x + width - 5
     }
 
+    override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
+        scrollAmount -= scrollY * (itemHeight.toDouble() / 2.0) * 2.5
+        return true
+    }
+
     public fun setBots(bots: Map<ResourceId, AddonBotEntry>) {
         clearEntries()
 

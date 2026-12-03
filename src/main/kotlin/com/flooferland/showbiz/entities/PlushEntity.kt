@@ -3,7 +3,6 @@ package com.flooferland.showbiz.entities
 import com.flooferland.showbiz.Permissions.Companion.mayBuildAt
 import com.flooferland.showbiz.Permissions.Companion.mayHurt
 import com.flooferland.showbiz.Permissions.Companion.mayInteractWith
-import com.flooferland.showbiz.items.PlushItem
 import com.flooferland.showbiz.registry.ModComponents
 import com.flooferland.showbiz.registry.ModEntities
 import com.flooferland.showbiz.registry.ModItems
@@ -83,14 +82,6 @@ class PlushEntity(level: Level, defaultItem: ItemStack) : Entity(ModEntities.Plu
     override fun interactAt(player: Player, vec: Vec3, hand: InteractionHand): InteractionResult {
         val player = player as? ServerPlayer ?: return InteractionResult.SUCCESS
         if (!player.mayInteractWith(this)) return InteractionResult.FAIL
-
-        // Stacking plushies
-        val stack = player.getItemInHand(hand).copyWithCount(1)
-        val item = stack.item
-        if (item is PlushItem && hand == InteractionHand.MAIN_HAND) {
-            item.place(level(), player, stack, position().add(vec))
-            return InteractionResult.SUCCESS
-        }
 
         // Grabbing the plushie
         if (player.isCrouching)

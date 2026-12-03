@@ -14,6 +14,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.phys.BlockHitResult
+import org.joml.Quaternionf
 import org.joml.Vector3d
 import kotlin.math.roundToInt
 
@@ -33,12 +34,14 @@ object StackPlacePreviewRenderer {
         }
         val heldItem = heldStack.item as? IStackPlacePreview ?: return
         val hitResult = mc.hitResult as? BlockHitResult ?: return
+        if (!heldItem.canPlaceAt(level, hitResult)) return
 
-        var entity = cachedEntity
-        if (entity == null || heldStack != lastStack)
-            entity = heldItem.getEntity(level, heldStack)
-        if (entity == null) return
-        heldItem.placeEntity(entity, hitResult.location, player)
+        val entity = cachedEntity.let { entity ->
+            if (entity == null || heldStack != lastStack)
+                return@let heldItem.getEntity(level, heldStack)
+            entity
+        } ?: return
+        heldItem.placeEntity(entity, player, hitResult)
         cachedEntity = entity
 
         val voxelX = ((entity.x - hitResult.blockPos.x) * 16.0).roundToInt().coerceIn(0, 16)
@@ -67,6 +70,9 @@ object StackPlacePreviewRenderer {
         poseStack.pushPose()
         poseStack.translate(pos.x, pos.y, pos.z)
         try {
+            subLevel?.renderPose()?.orientation()?.let { orientation ->
+                poseStack.mulPose(Quaternionf(orientation))
+            }
             mc.entityRenderDispatcher.render(
                 entity,
                 0.0, 0.0, 0.0,
