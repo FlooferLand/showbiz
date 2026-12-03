@@ -33,6 +33,8 @@ import net.minecraft.util.CommonColors
 import net.minecraft.util.FormattedCharSequence
 import software.bernie.geckolib.cache.`object`.BakedGeoModel
 import software.bernie.geckolib.renderer.GeoRenderer
+import kotlin.math.sin
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -201,6 +203,7 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
         val soundManager = Minecraft.getInstance().soundManager
         val diff = (System.currentTimeMillis() - spinStart).milliseconds
         when {
+            // Stopping
             spinStart == 0L && spinSound != null -> run {
                 val spinSound = spinSound ?: return
                 if (soundManager.isActive(spinSound)) {
@@ -209,14 +212,37 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
                 this.spinSound = null
                 return
             }
-            diff > 5.seconds && spinStart != 0L && spinSound == null -> {
+            // Starting
+            diff > spinMeStart && spinStart != 0L && spinSound == null -> {
                 val spinSound = SimpleSoundInstance.forUI(ModSounds.YouSpinMe.event, 1.0f, 0.3f)
                 soundManager.play(spinSound)
                 this.spinSound = spinSound
+            }
+            // Render
+            diff > spinMeStart && spinStart != 0L && spinSound != null -> run {
+                val time = diff - spinMeStart
+                val (_, text) = spinMeLyrics.entries.firstOrNull { (t, _) -> t > time } ?: return@run
+                val wobble = sin(System.currentTimeMillis().toDouble() * 0.014) * 1.5
+                guiGraphics.drawCenteredString(font, text, right / 2, bottom - font.lineHeight - 4 + wobble.toInt(), CommonColors.WHITE)
             }
         }
     }
 
     override fun playDownSound(handler: SoundManager) {
+    }
+
+    companion object {
+        val spinMeStart = 5.seconds
+        val spinMeLyrics: Map<Duration, String> get() {
+            val lyrics = mapOf(
+                0.seconds to "",
+                2.2.seconds to "You spin me right 'round",
+                3.8.seconds to "Baby, right 'round",
+                4.6.seconds to "Like a record, baby",
+                6.7.seconds to "Right 'round, 'round, 'round",
+                7.seconds to "",
+            )
+            return lyrics + lyrics.mapKeys { it.key + lyrics.keys.last() }
+        }
     }
 }
