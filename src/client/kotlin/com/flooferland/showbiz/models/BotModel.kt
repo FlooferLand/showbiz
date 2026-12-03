@@ -15,6 +15,7 @@ import com.flooferland.showbiz.models.CymbalModel.Companion.updateState
 import com.flooferland.showbiz.models.CymbalModel.CymbalState
 import com.flooferland.showbiz.show.BitId
 import com.flooferland.showbiz.show.SignalFrame
+import com.flooferland.showbiz.types.BotPreviewAnimatable
 import com.flooferland.showbiz.types.ClientCollidePartInstance
 import com.flooferland.showbiz.types.GeoWorkaroundRenderHook
 import com.flooferland.showbiz.types.IBot
@@ -27,6 +28,7 @@ import com.flooferland.showbiz.types.physics.DynBone
 import com.flooferland.showbiz.types.pneumatic.PneumaticValve
 import com.flooferland.showbiz.utils.ClientExtensions.getBoneCaseInsensitive
 import com.mojang.blaze3d.Blaze3D
+import dev.ryanhcode.sable.companion.SableCompanion
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.core.registries.BuiltInRegistries
@@ -37,6 +39,7 @@ import net.minecraft.util.Mth
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.level.block.entity.BlockEntity
 import org.joml.Quaternionf
+import org.joml.Vector3d
 import org.joml.Vector3f
 import software.bernie.geckolib.animatable.GeoAnimatable
 import software.bernie.geckolib.animatable.stateless.StatelessAnimationController
@@ -50,6 +53,7 @@ import software.bernie.geckolib.util.ClientUtil
 import java.util.*
 import kotlin.math.PI
 import kotlin.math.sin
+import kotlin.random.Random
 
 /** Responsible for fancy animation */
 class BotModel<T> : BaseBotModel<T>() where T : IBot, T: GeoAnimatable {
@@ -153,6 +157,16 @@ class BotModel<T> : BaseBotModel<T>() where T : IBot, T: GeoAnimatable {
 
         val alpha = (storage.cylinderClock * supply.rate).toFloat()
 
+        // Figuring out the Sable velocity
+        val velocity = animatable.botOwnerId?.let { ownerId ->
+            val level = animatable.botLevel as? ClientLevel ?: return@let null
+            if (animatable is BotPreviewAnimatable) return@let null
+
+            val pos = animatable.botPos ?: return@let null
+            val subLevel = ownerId.grabSubLevel(level) ?: return@let null
+            SableCompanion.INSTANCE.getVelocity(level, subLevel, Vector3d(pos.x, pos.y, pos.z))
+        }
+
         // Every cylinder a step at a time, then the floppy parts off the pose that step puts the bones in
         repeat(steps) {
             for ((bit, data) in bitmapBits) {
@@ -175,15 +189,24 @@ class BotModel<T> : BaseBotModel<T>() where T : IBot, T: GeoAnimatable {
 
                 // TODO: Figure out if we should allow setting the dual pressure stuff per bit
                 //val dualBit = cylinder.dualPressureBit ?: supply.dualPressureBit
-                // val dualScale = if (dualBit != 0 && frame.frameHas(dualBit)) cylinder.dualPressureScale ?: supply.dualPressureScale else 1f
+                //val dualScale = if (dualBit != 0 && frame.frameHas(dualBit)) cylinder.dualPressureScale ?: supply.dualPressureScale else 1f
                 val dualBit = supply.dualPressureBit
                 val dualScale = if (dualBit != 0 && frame.frameHas(dualBit)) supply.dualPressureScale else 1f
                 valve.step(frame.frameHas(bit), held, 60f / supply.rate, supply.psi, dualScale, PneumaticValve.Params.from(data))
                 if (hits != null && valve.hit > 0f) playHit(animatable, hits, bit, valve.hit, valve.pos >= 1f)
             }
+
             if (storage.dynBones.isNotEmpty()) {
                 poseBits(bitmapBits, storage, model) { it.pos }
-                for (dynBone in storage.dynBones) dynBone.step(animationProcessor::getBone, 1f / supply.rate, true)
+                val airForce = velocity?.let {
+                    Vector3f(it.x.toFloat(), it.y.toFloat(), it.z.toFloat())
+                        .mul(-0.001f)
+                        .mul(Random.nextDouble(0.6, 1.0).toFloat())
+                }
+                for (dynBone in storage.dynBones) {
+                    dynBone.setExternalPush(airForce ?: Vector3f())
+                    dynBone.step(animationProcessor::getBone, 1f / supply.rate, airForce == null)
+                }
             }
         }
 
@@ -225,9 +248,14 @@ class BotModel<T> : BaseBotModel<T>() where T : IBot, T: GeoAnimatable {
             }
         }
 
+        // Posing bits and other stuff
         poseBits(bitmapBits, storage, model) { it.drawn(alpha) }
         poseEasterEgg(animatable, delta)
-        for (dynBone in storage.dynBones) dynBone.draw(animationProcessor::getBone, alpha)
+
+        // Physics
+        for (dynBone in storage.dynBones) {
+            dynBone.draw(animationProcessor::getBone, alpha)
+        }
 
         // Stopping fur from rendering
         val player = Minecraft.getInstance().player
@@ -241,7 +269,7 @@ class BotModel<T> : BaseBotModel<T>() where T : IBot, T: GeoAnimatable {
             }
         }
 
-        // Rotating the actual entity head for spectator mode
+        // Rotating the entity head for spectator mode
         // Does NOT work in spectator mode because Minecraft hides the entity for some reason
         if (animatable is BotEntity) run {
             val headBone = headBoneNames.firstNotNullOfOrNull { animationProcessor.getBoneCaseInsensitive(it) } ?: return@run
@@ -284,10 +312,13 @@ class BotModel<T> : BaseBotModel<T>() where T : IBot, T: GeoAnimatable {
         }
 
         // Resetting physics bones
-        for (dynBone in storage.dynBones) for (name in dynBone.boneNames) {
-            val bone = animationProcessor.getBone(name) ?: continue
-            val initRot = model.initBoneRotations[bone.name] ?: Vec3fc()
-            bone.rotX = initRot.x; bone.rotY = initRot.y; bone.rotZ = initRot.z
+        for (dynBone in storage.dynBones) {
+            dynBone.setExternalPush(Vector3f())
+            for (name in dynBone.boneNames) {
+                val bone = animationProcessor.getBone(name) ?: continue
+                val initRot = model.initBoneRotations[bone.name] ?: Vec3fc()
+                bone.rotX = initRot.x; bone.rotY = initRot.y; bone.rotZ = initRot.z
+            }
         }
 
         // Actually positioning the bones

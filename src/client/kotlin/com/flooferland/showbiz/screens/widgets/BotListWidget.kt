@@ -208,7 +208,7 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
                 if (bot.accepts.fnaf1) supported.append(Component.literal("f").withColor(Showbiz.charts.getColorId(BitChartStore.FAZ_ID)))
 
                 val (w, h) = Pair(font.width(supported), font.lineHeight / 2)
-                val (x, y) = Pair(button.x - 15, button.y + (button.height * 0.25).roundToInt())
+                val (x, y) = Pair(left - 15, button.y + (button.height * 0.25).roundToInt())
                 if ((mouseX > x - w && mouseX < x + w) && (mouseY > y - w && mouseY < y + h)) {
                     guiGraphics.renderTooltip(font, Component.literal("Supported formats"), mouseX, mouseY)
                 }

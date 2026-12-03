@@ -54,6 +54,8 @@ sealed class OwnerId() {
         // Sable modifies how Minecraft internally handles positions so it's fine to use block positions for IDs
         // (Sable positions start at like 10000 on the X and Y)
         override fun grabId() = blockPos.asLong()
+
+        // TODO: For some reason getSubLevel returns false for staged bots?
         override fun grabSubLevel(level: Level): SubLevelAccess? =
             SableCompanion.INSTANCE.getContaining(level, blockPos)
         override fun grabConnectable(level: Level) =

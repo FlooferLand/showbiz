@@ -27,6 +27,7 @@ class DynBone(@JvmField val root: String, @JvmField val params: Params) {
     private var lastDev: Float = 0f
     private val turn: Quaternionf = Quaternionf()
     private val lastTurn: Quaternionf = Quaternionf()
+    private val externalPush: Vector3f = Vector3f()
 
     private val m: Matrix4f = Matrix4f()
     private val d: Vector3f = Vector3f()
@@ -107,6 +108,11 @@ class DynBone(@JvmField val root: String, @JvmField val params: Params) {
         else turnBone(bone, q.set(lastTurn).slerp(turn, alpha))
     }
 
+    // Mainly used for Sable
+    fun setExternalPush(force: Vector3f) {
+        externalPush.set(force)
+    }
+
     // A chain of links: one particle per bone's pivot, root first, then the last bone's end
     private var parts: Array<Vector3f> = emptyArray()
     private var prevs: Array<Vector3f> = emptyArray()
@@ -134,9 +140,18 @@ class DynBone(@JvmField val root: String, @JvmField val params: Params) {
         prevs[0].set(parts[0]); parts[0].set(anims[0])
         push(chain[0])
         for (i in 1..size) {
-            val vx = parts[i].x - prevs[i].x; val vy = parts[i].y - prevs[i].y; val vz = parts[i].z - prevs[i].z
+            val vx = parts[i].x - prevs[i].x
+            val vy = parts[i].y - prevs[i].y
+            val vz = parts[i].z - prevs[i].z
             prevs[i].set(parts[i])
-            parts[i].add(vx * (1f - params.damping), vy * (1f - params.damping), vz * (1f - params.damping)).add(force)
+            parts[i].add(
+                vx * (1f - params.damping),
+                vy * (1f - params.damping),
+                vz * (1f - params.damping)
+            )
+            parts[i].add(push(chain[0]).x,
+                push(chain[0]).y,
+                push(chain[0]).z)
         }
         for (i in 1..size) {
             val p = parts[i]; val up = parts[i - 1]
@@ -176,6 +191,8 @@ class DynBone(@JvmField val root: String, @JvmField val params: Params) {
 
 
     private fun samePose(bones: (String) -> GeoBone?, delta: Float): Boolean {
+        if (externalPush.x > 0.05 || externalPush.y > 0.05 || externalPush.z > 0.05) return false
+
         val top = bones(root) ?: return false
         if (watched.firstOrNull() !== top) {
             watched = boneNames.mapNotNull(bones).flatMap { generateSequence(it) { bone -> bone.parent }.toList() }.distinct()
@@ -196,11 +213,18 @@ class DynBone(@JvmField val root: String, @JvmField val params: Params) {
     }
 
     private fun push(bone: GeoBone): Vector3f {
-        if (gravity.lengthSquared() == 0f) return force.zero()
-        model(bone).getNormalizedRotation(now)
-        restTurn(bone, since).conjugate().premul(now).transform(force.set(gravity))
-        val along = force.dot(gravity) / gravity.length()
-        return force.set(gravity).mul(1f - maxOf(along, 0f) / gravity.length())
+        force.set(externalPush)
+        if (gravity.lengthSquared() != 0f) {
+            model(bone).getNormalizedRotation(now)
+            restTurn(bone, since).conjugate().premul(now).transform(d.set(gravity))
+            val along = d.dot(gravity) / gravity.length()
+            force.add(
+                gravity.x * (1f - maxOf(along, 0f) / gravity.length()),
+                gravity.y * (1f - maxOf(along, 0f) / gravity.length()),
+                gravity.z * (1f - maxOf(along, 0f) / gravity.length())
+            )
+        }
+        return force
     }
 
     private fun restTurn(bone: GeoBone, out: Quaternionf): Quaternionf {

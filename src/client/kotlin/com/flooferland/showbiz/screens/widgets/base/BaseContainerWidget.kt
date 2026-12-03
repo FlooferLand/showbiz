@@ -25,7 +25,7 @@ open class BaseContainerWidget(x: Int, y: Int, width: Int, height: Int) : Abstra
     //region Overrides for children
     override fun isMouseOver(mouseX: Double, mouseY: Double): Boolean {
         if (!canInteract()) return false
-        return children.any { it.isMouseOver(mouseX, mouseY) }.also { println("children.any isMouseOver: $it") }
+        return children.any { it.isMouseOver(mouseX, mouseY) }
     }
 
     override fun mouseMoved(mouseX: Double, mouseY: Double) {
