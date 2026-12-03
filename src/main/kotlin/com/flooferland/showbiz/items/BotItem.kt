@@ -7,8 +7,8 @@ import com.flooferland.showbiz.components.BotComponent
 import com.flooferland.showbiz.entities.BotEntity
 import com.flooferland.showbiz.items.base.FancyItem
 import com.flooferland.showbiz.registry.ModComponents
-import com.flooferland.showbiz.types.IStackPlacePreview
 import com.flooferland.showbiz.types.ResourceId
+import com.flooferland.showbiz.types.stackplace.IStackPlacement
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
 
-class BotItem(id: ResourceLocation, properties: Properties) : FancyItem(id, properties), IStackPlacePreview {
+class BotItem(id: ResourceLocation, properties: Properties) : FancyItem(id, properties), IStackPlacement {
     override fun getEntity(level: Level, stack: ItemStack): Entity? {
         val botComp = stack.getOrDefault(
             ModComponents.Bot.type,

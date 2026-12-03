@@ -22,6 +22,7 @@ import com.flooferland.showbiz.types.light.LightManager
 import com.flooferland.showbiz.types.light.LightUpdateContext
 import com.flooferland.showbiz.types.light.SpotLight
 import com.flooferland.showbiz.types.math.Color4
+import com.flooferland.showbiz.types.stackplace.IStackEntityPreview
 import com.flooferland.showbiz.utils.Extensions.getBooleanOrNull
 import com.flooferland.showbiz.utils.Extensions.getCompoundOrNull
 import com.flooferland.showbiz.utils.Extensions.getDoubleOrNull
@@ -32,6 +33,7 @@ import com.flooferland.showbiz.utils.lerp
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
@@ -51,7 +53,7 @@ import software.bernie.geckolib.util.GeckoLibUtil
 
 // TODO: The connection/entity syncing logic is shared between both BotEntity and FloodlightEntity, should prob unify them somehow
 
-class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity(ModLivingEntities.Floodlight.type, level), GeoEntity, IConnectable, ILightEmitter, EditScreenOwner<FloodlightEditPacket> {
+class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity(ModLivingEntities.Floodlight.type, level), GeoEntity, IConnectable, ILightEmitter, IStackEntityPreview, EditScreenOwner<FloodlightEditPacket> {
     constructor(level: Level) : this(level, FloodlightComponent()) {}
     val cache = GeckoLibUtil.createInstanceCache(this)!!
     override fun getAnimatableInstanceCache() = cache
@@ -94,12 +96,32 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
         refreshDimensions()
         updatePersistentData { addAdditionalSaveData(it) }
     }
+
+    fun updateState() {
+        val level = level() ?: return
+        supportAbove = Block.canSupportCenter(level, blockPosition().above(), Direction.DOWN)
+        supportBelow = Block.canSupportCenter(level, blockPosition().below(), Direction.UP)
+        redstoneSignal = (level.getSignal(blockPosition().above(), Direction.UP) + level.getSignal(blockPosition().below(), Direction.DOWN))
+            .coerceIn(Redstone.SIGNAL_MIN, Redstone.SIGNAL_MAX)
+    }
+
     override fun tick() {
         super.tick()
-        supportAbove = Block.canSupportCenter(level(), blockPosition().above(), Direction.DOWN)
-        supportBelow = Block.canSupportCenter(level(), blockPosition().below(), Direction.UP)
+
+        updateState()
         if (yRot != turn.x) updateYaw(turn.x)
-        redstoneSignal = level()?.getSignal(blockPosition().above(), Direction.UP) ?: 0
+
+        // Server
+        val level = level() as? ServerLevel ?: return
+        if (!supportAbove && !supportBelow) {
+            playBreakSound(null)
+            drop()
+            kill()
+        }
+    }
+
+    override fun tickPreview() {
+        updateState()
     }
 
     override fun clientUpdateLights(ctx: LightUpdateContext, delta: Float) {

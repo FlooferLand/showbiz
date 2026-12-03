@@ -1,7 +1,10 @@
 package com.flooferland.showbiz.renderers
 
-import com.flooferland.showbiz.types.IStackPlacePreview
+import com.flooferland.showbiz.types.stackplace.IStackEntityPreview
+import com.flooferland.showbiz.types.stackplace.IStackPlacement
 import com.flooferland.showbiz.utils.Extensions.getHeldItem
+import com.flooferland.showbiz.utils.Extensions.literal
+import com.flooferland.showbiz.utils.Extensions.red
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
@@ -25,16 +28,23 @@ object StackPlacePreviewRenderer {
     fun render(mc: Minecraft, buffer: MultiBufferSource.BufferSource, poseStack: PoseStack, partialTicks: Float) {
         val player = mc.player ?: return
         val level = mc.level ?: return
-        val heldStack = player.getHeldItem { it.item is IStackPlacePreview } ?: run {
+        val heldStack = player.getHeldItem { it.item is IStackPlacement } ?: run {
             if (!lastStack.isEmpty && player.getHeldItem { it != lastStack } != null) {
                 player.displayClientMessage(Component.empty(), true)
             }
             lastStack = ItemStack.EMPTY
             return
         }
-        val heldItem = heldStack.item as? IStackPlacePreview ?: return
+        val heldItem = heldStack.item as? IStackPlacement ?: return
         val hitResult = mc.hitResult as? BlockHitResult ?: return
-        if (!heldItem.canPlaceAt(level, hitResult)) return
+        if (!heldItem.canPlaceAt(level, hitResult)) {
+            if (!level.getBlockState(hitResult.blockPos).isAir) {
+                player.displayClientMessage("Can't place here!".literal.red, true)
+            }
+            cachedEntity = null
+            lastStack = heldStack
+            return
+        }
 
         val entity = cachedEntity.let { entity ->
             if (entity == null || heldStack != lastStack)
@@ -42,7 +52,11 @@ object StackPlacePreviewRenderer {
             entity
         } ?: return
         heldItem.placeEntity(entity, player, hitResult)
+        if (entity is IStackEntityPreview) {
+            entity.tickPreview()
+        }
         cachedEntity = entity
+        lastStack = heldStack
 
         val voxelX = ((entity.x - hitResult.blockPos.x) * 16.0).roundToInt().coerceIn(0, 16)
         val voxelZ = ((entity.z - hitResult.blockPos.z) * 16.0).roundToInt().coerceIn(0, 16)
@@ -83,6 +97,5 @@ object StackPlacePreviewRenderer {
         } finally {
             poseStack.popPose()
         }
-        lastStack = heldStack
     }
 }

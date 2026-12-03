@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.level.redstone.Redstone
 import org.joml.Quaternionf
 import org.joml.Vector3f
+import kotlin.math.abs
 
 sealed class BaseLightBackend(val type: ModClientLights.BackendType) {
     /** Called when the player switches to this backend */
@@ -67,10 +68,10 @@ sealed class BaseLightBackend(val type: ModClientLights.BackendType) {
         val direction = getDirection(emitter, light)?.negate() ?: return null
         val level = level ?: return null
 
-        val up = Vector3f(0f, 1f, 0f).let { up ->
-            // TODO: Figure out a way to get the up direction from Sable
-            up // ownerId.grabSubLevel(level)?.logicalPose()?.orientation()?.transform(direction) ?: up
-        }
+        val up = if (abs(direction.dot(Vector3f(0f, 1f, 0f))) > 0.99f)
+            Vector3f(0f, 0f, 1f)
+        else
+            Vector3f(0f, 1f, 0f)
         return Quaternionf().identity().lookAlong(direction, up)
     }
 

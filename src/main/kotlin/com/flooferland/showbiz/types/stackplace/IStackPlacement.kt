@@ -1,8 +1,9 @@
-package com.flooferland.showbiz.types
+package com.flooferland.showbiz.types.stackplace
 
 import com.flooferland.showbiz.utils.Extensions.voxelSnap
 import dev.ryanhcode.sable.companion.SableCompanion
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
@@ -18,32 +19,39 @@ import kotlin.math.cos
 import kotlin.math.round
 import kotlin.math.sin
 
-interface IStackPlacePreview {
+interface IStackPlacement {
+    data class PlacementSettings(var canHangDown: Boolean = false)
+
+    val placementSettings: PlacementSettings
+        get() = PlacementSettings()
+
     fun getEntity(level: Level, stack: ItemStack): Entity?
 
-    fun canPlaceAt(level: Level, result: BlockHitResult): Boolean {
-        return canPlaceAt(level, result.blockPos)
-    }
-    fun canPlaceAt(ctx: UseOnContext): Boolean {
-        return canPlaceAt(ctx.level, ctx.clickedPos)
-    }
-    private fun canPlaceAt(level: Level, pos: BlockPos): Boolean {
-        val placeState = level.getBlockState(pos)
-        return !placeState.isAir
+    fun canPlaceAt(level: Level, result: BlockHitResult): Boolean =
+        canPlaceAt(level, result.blockPos, result.direction)
+    fun canPlaceAt(ctx: UseOnContext): Boolean =
+        canPlaceAt(ctx.level, ctx.clickedPos, ctx.clickedFace)
+    private fun canPlaceAt(level: Level, pos: BlockPos, clickedFace: Direction): Boolean {
+        val hanging = placementSettings.canHangDown && clickedFace == Direction.DOWN
+        val state = level.getBlockState(pos)
+        return !state.isAir && (clickedFace == Direction.UP || hanging)
     }
 
-    fun placeEntity(entity: Entity, ctx: UseOnContext) {
-        placeEntity(entity, ctx.player ?: return, ctx.clickedPos, ctx.clickLocation)
-    }
-    fun placeEntity(entity: Entity, player: Player, ctx: BlockHitResult) {
-        placeEntity(entity, player, ctx.blockPos, ctx.location)
-    }
-    private fun placeEntity(entity: Entity, player: Player, blockPos: BlockPos, pos: Vec3) {
+    fun placeEntity(entity: Entity, ctx: UseOnContext): Unit =
+        placeEntity(entity, ctx.player ?: return, ctx.clickedPos, ctx.clickLocation, ctx.clickedFace)
+    fun placeEntity(entity: Entity, player: Player, ctx: BlockHitResult): Unit =
+        placeEntity(entity, player, ctx.blockPos, ctx.location, ctx.direction)
+    private fun placeEntity(entity: Entity, player: Player, blockPos: BlockPos, pos: Vec3, clickedFace: Direction) {
+        val hanging = placementSettings.canHangDown && clickedFace == Direction.DOWN
         var pos = pos.voxelSnap()
 
-        val state = entity.level().getBlockState(blockPos)
-        if (state.canBeReplaced() && !state.canOcclude()) {
-            pos = Vec3(pos.x, blockPos.bottomCenter.y, pos.z)
+        if (hanging) {
+            pos = pos.subtract(0.0, entity.bbHeight.toDouble(), 0.0)
+        } else {
+            val state = entity.level().getBlockState(blockPos)
+            if (state.canBeReplaced() && !state.canOcclude()) {
+                pos = Vec3(pos.x, blockPos.bottomCenter.y, pos.z)
+            }
         }
 
         var worldYaw = player.yRot + 180f

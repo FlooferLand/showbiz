@@ -31,12 +31,12 @@ open class BasePropEntity(entityType: EntityType<out LivingEntity>, level: Level
         val item = ItemEntity(level, pos.x, pos.y + 0.5, pos.z, itemStack)
         level.addFreshEntity(item)
     }
-    open fun playPlaceSound(player: Player) {
+    open fun playPlaceSound(player: Player?) {
         level().playSound(null, blockPosition(), SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 0.5f, 1.0f)
     }
-    open fun playBreakSound(player: Player) {
+    open fun playBreakSound(player: Player?) {
         level().playSound(null, blockPosition(), SoundEvents.ARMOR_STAND_BREAK, SoundSource.BLOCKS, 0.3f, 1.0f)
-        if (player.isCreative) {
+        if (player?.isCreative == true) {
             level().playSound(null, blockPosition(), SoundEvents.METAL_BREAK, SoundSource.BLOCKS, 0.5f, 1.0f)
         }
     }

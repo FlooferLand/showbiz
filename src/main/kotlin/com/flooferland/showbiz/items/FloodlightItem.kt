@@ -4,16 +4,23 @@ import com.flooferland.showbiz.Permissions.Companion.mayPlaceAt
 import com.flooferland.showbiz.entities.FloodlightEntity
 import com.flooferland.showbiz.items.base.FancyItem
 import com.flooferland.showbiz.registry.ModComponents
+import com.flooferland.showbiz.types.stackplace.IStackPlacement
 import net.minecraft.core.Direction
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.UseOnContext
+import net.minecraft.world.level.Level
 import kotlin.math.round
 
-class FloodlightItem(id: ResourceLocation, properties: Properties) : FancyItem(id, properties) {
+class FloodlightItem(id: ResourceLocation, properties: Properties) : FancyItem(id, properties), IStackPlacement {
+    override val placementSettings = IStackPlacement.PlacementSettings(
+        canHangDown = true
+    )
+
     override fun useOn(ctx: UseOnContext): InteractionResult {
         val level = ctx.level as? ServerLevel ?: return InteractionResult.SUCCESS
         val player = ctx.player ?: return InteractionResult.PASS
@@ -25,15 +32,21 @@ class FloodlightItem(id: ResourceLocation, properties: Properties) : FancyItem(i
         if (ctx.hand == InteractionHand.MAIN_HAND && canPlaceOnBlock) {
             val floodlight = stack.get(ModComponents.Floodlight.type) ?: return InteractionResult.PASS
             floodlight.turn.x = round(ctx.rotation * 100f) / 100f
-            val entity = FloodlightEntity(level, floodlight)
 
-            val clickedPos = if (ctx.clickedFace == Direction.DOWN) ctx.clickLocation.subtract(0.0, entity.bbHeight.toDouble(), 0.0) else ctx.clickLocation
-            entity.setPos(clickedPos)
-            entity.supportBlock = pos
-            entity.supportBlockLoc = ctx.clickLocation
-            level.addFreshEntity(entity)
-            player.setItemInHand(ctx.hand, ItemStack.EMPTY)
+            if (canPlaceAt(ctx)) {
+                val entity = FloodlightEntity(level, floodlight)
+                placeEntity(entity, ctx)
+                entity.supportBlock = pos
+                entity.supportBlockLoc = ctx.clickLocation
+                level.addFreshEntity(entity)
+                player.setItemInHand(ctx.hand, ItemStack.EMPTY)
+            }
         }
         return InteractionResult.PASS
+    }
+
+    override fun getEntity(level: Level, stack: ItemStack): Entity? {
+        val floodlight = stack.get(ModComponents.Floodlight.type) ?: return null
+        return FloodlightEntity(level, floodlight)
     }
 }

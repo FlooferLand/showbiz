@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.redstone.Redstone
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
@@ -77,7 +78,7 @@ class SpotlightBlock(props: Properties) : FacingEntityBlock(props) {
 
     fun updateState(level: Level, pos: BlockPos) {
         val entity = level.getBlockEntity(pos) as? SpotlightBlockEntity ?: return
-        val signal = level.getSignal(pos.above(), Direction.UP)
+        val signal = (level.getSignal(pos.above(), Direction.UP) + level.getSignal(pos.below(), Direction.DOWN)).coerceIn(Redstone.SIGNAL_MIN, Redstone.SIGNAL_MAX)
         val supportAbove = Block.canSupportCenter(level, pos.above(), Direction.DOWN)
         val supportBelow = Block.canSupportCenter(level, pos.below(), Direction.UP)
         if (signal != entity.redstoneSignal || supportAbove != entity.supportAbove || supportBelow != entity.supportBelow) {
