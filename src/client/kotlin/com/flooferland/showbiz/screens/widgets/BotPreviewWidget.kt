@@ -55,8 +55,10 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
         override fun updateAnimatedTextureFrame(animatable: BotPreviewAnimatable?) {}
     }
 
-    var rotation = 0f
-    var rotationTarget = 0f
+    var bots = mutableMapOf<ResourceId, AddonBotEntry>()
+
+    private var rotation = 0f
+    private var rotationTarget = 0f
 
     private var spinSound: SimpleSoundInstance? = null
     private var spinStart = 0L
@@ -137,7 +139,7 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
 
     override fun renderWidget(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         val font = Minecraft.getInstance()?.font ?: return
-        val bot = Showbiz.bots[botId]
+        val bot = bots[botId] ?: return
 
         // Very scuffed place to render bot information because it's not even inside the bounds of the widget but fuck you
         // - Floof
@@ -149,34 +151,33 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
         val blockEndSep = font.lineHeight / 2 + 2
         val lineSep = 2
         var yOffset = y + height + 5
-        if (bot != null) {
-            // Title
-            val title = bot.name.literalParens()
-            font.split(title, maxWidth).forEach { line ->
-                guiGraphics.drawString(font, line, x, yOffset, color)
-                yOffset += font.lineHeight
+
+        // Title
+        val title = bot.name.literalParens()
+        font.split(title, maxWidth).forEach { line ->
+            guiGraphics.drawString(font, line, x, yOffset, color)
+            yOffset += font.lineHeight
+        }
+        yOffset += blockEndSep
+
+        // Description
+        if (bot.description.isNotEmpty()) {
+            val playerName = Minecraft.getInstance()?.player?.gameProfile?.name
+
+            guiGraphics.drawString(font, "Description", x, yOffset, headerColor)
+            yOffset += afterHeaderSep
+            for (line in bot.description.trim().lines()) {
+                // For Uncle Klunk
+                val line = line.replace($$"$PLAYER_NAME", playerName ?: "everyone")
+
+                val text = Component.literal(line.trimStart())
+                for (text in font.split(text, maxWidth)) {
+                    guiGraphics.drawString(font, text, x, yOffset, color)
+                    yOffset += font.lineHeight
+                }
+                yOffset += lineSep
             }
             yOffset += blockEndSep
-
-            // Description
-            if (bot.description.isNotEmpty()) {
-                val playerName = Minecraft.getInstance()?.player?.gameProfile?.name
-
-                guiGraphics.drawString(font, "Description", x, yOffset, headerColor)
-                yOffset += afterHeaderSep
-                for (line in bot.description.trim().lines()) {
-                    // For Uncle Klunk
-                    val line = line.replace($$"$PLAYER_NAME", playerName ?: "everyone")
-
-                    val text = Component.literal(line.trimStart())
-                    for (text in font.split(text, maxWidth)) {
-                        guiGraphics.drawString(font, text, x, yOffset, color)
-                        yOffset += font.lineHeight
-                    }
-                    yOffset += lineSep
-                }
-                yOffset += blockEndSep
-            }
 
             // Authors
             guiGraphics.drawString(font, "Authors", x, yOffset, headerColor)

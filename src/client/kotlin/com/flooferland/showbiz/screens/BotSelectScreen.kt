@@ -66,6 +66,7 @@ class BotSelectScreen(val selectMenu: BotSelectMenu, inventory: Inventory, title
 
         // Bot preview
         val preview = BotPreviewWidget((width - maxWidth) / 2, (height - maxHeight) / 2, (width * 0.4).toInt(), 0)
+        preview.bots = bots
         preview.botId = selectedBot
         preview.botVariant = selectedVariant
         addRenderableWidget(preview)
