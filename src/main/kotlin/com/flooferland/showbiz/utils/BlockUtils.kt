@@ -1,5 +1,6 @@
 package com.flooferland.showbiz.utils
 
+import com.flooferland.showbiz.types.connection.data.PackedAudioData
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.phys.Vec3
@@ -7,7 +8,7 @@ import kotlin.math.abs
 import kotlin.math.pow
 
 object BlockUtils {
-    fun getTransmission(level: ServerLevel, from: Vec3, to: Vec3): Float {
+    fun getTransmission(level: ServerLevel, from: Vec3, to: Vec3, source: BlockPos? = null): Float {
         val direction = to.subtract(from).normalize()
         val reference = if (abs(direction.y) < 0.9)
             Vec3(0.0, 1.0, 0.0) else Vec3(1.0, 0.0, 0.0)
@@ -21,16 +22,16 @@ object BlockUtils {
             up, up.scale(-1.0)
         )
         return offsets
-            .map { offset -> 1f - getOcclusion(level, from.add(offset), to.add(offset), from) }
+            .map { offset -> 1f - getOcclusion(level, from.add(offset), to.add(offset), source) }
             .average().toFloat()
     }
 
-    fun getOcclusion(level: ServerLevel, from: Vec3, to: Vec3, originalFrom: Vec3? = null): Float {
+    fun getOcclusion(level: ServerLevel, from: Vec3, to: Vec3, source: BlockPos? = null): Float {
         val direction = to.subtract(from)
         val length = direction.length()
         if (length <= 0.0001) return 1f
 
-        val steps = (length * 8).toInt().coerceIn(1, 64)
+        val steps = (length * 3).toInt().coerceIn(1, PackedAudioData.MAX_DISTANCE.toInt())
         var blockedSamples = 0
         val speakerPos = BlockPos.containing(from)
         val listenerPos = BlockPos.containing(to)
@@ -48,12 +49,12 @@ object BlockUtils {
             }
 
             // DEBUG ONLY
-            /*if (originalFrom != null && level.getBlockEntity(BlockPos.containing(originalFrom)) is SpeakerBlockEntity) {
+            /*if (source != null && level.getBlockEntity(source) is SpeakerBlockEntity) {
                 var color = if (blocked) CommonColors.RED else CommonColors.GREEN
                 color = Color4.fromPacked(color)
                     .darken(Random.nextFloat() * 0.8f)
                     .pack()
-                DebugDraw.line(lastPosition, position, color = color)
+                DebugDraw.line(lastPosition, position, color)
             }*/
 
             if (blocked) blockedSamples++

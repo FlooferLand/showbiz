@@ -3,6 +3,7 @@ package com.flooferland.showbiz.audio
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.network.packets.PlaybackAudioChunkPacket
 import com.flooferland.showbiz.types.FriendlyAudioFormat
+import com.flooferland.showbiz.utils.Extensions.literal
 import net.minecraft.client.Minecraft
 import net.minecraft.world.phys.Vec3
 import org.lwjgl.BufferUtils
@@ -216,12 +217,16 @@ class Source(val friendlyFormat: FriendlyAudioFormat, var position: Vec3? = null
     private fun updateTransmission() {
         if (!isValidSource()) return
 
-        handleAL { alSourcef(source, AL_GAIN, transmission) }
-
-        if (!AL.getCapabilities().ALC_EXT_EFX) return
+        if (!AL.getCapabilities().ALC_EXT_EFX) {
+            handleAL { alSourcef(source, AL_GAIN, transmission) }
+            return
+        }
         if (lowPassFilter != 0) {
-            val gain = 0.08f + 0.92f * transmission
-            handleAL { alFilterf(lowPassFilter, AL_LOWPASS_GAINHF, gain) }
+            val gain = (0.1f + transmission)
+            Minecraft.getInstance().player?.displayClientMessage("Gain: ${gain}".literal, true)
+            handleAL { alFilterf(lowPassFilter, AL_LOWPASS_GAIN, gain.coerceIn(0f, 1f)) }
+            handleAL { alFilterf(lowPassFilter, AL_LOWPASS_GAINHF, gain.coerceIn(0f, 1f)) }
+            handleAL { alSourcei(source, AL_DIRECT_FILTER, lowPassFilter) }
         }
     }
     private fun clearQueuedBuffers() {

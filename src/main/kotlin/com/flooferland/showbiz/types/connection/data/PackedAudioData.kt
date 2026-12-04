@@ -1,6 +1,7 @@
 package com.flooferland.showbiz.types.connection.data
 
 import com.flooferland.showbiz.Showbiz
+import com.flooferland.showbiz.blocks.base.FacingEntityBlock
 import com.flooferland.showbiz.blocks.entities.SpeakerBlockEntity
 import com.flooferland.showbiz.network.packets.PlaybackAudioChunkPacket
 import com.flooferland.showbiz.network.packets.PlaybackAudioStatePacket
@@ -18,6 +19,7 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.phys.Vec3
 import java.util.*
+import kotlin.jvm.optionals.getOrNull
 
 fun ConnectionPort<PackedAudioData>.sendTrigger(action: Action) {
     data.tempReset()
@@ -77,20 +79,23 @@ data class PackedAudioData(
 
     /** Broadcasts the audio to all players in range */
     fun broadcastAudio(level: ServerLevel, ownerId: OwnerId) {
-        val from = ownerId.grabPos(level) ?: return
+        val blockPos = ownerId.grabBlockPos(level) ?: return
+        val blockEntity = level.getBlockEntity(blockPos) ?: return
+        val pos = ownerId.grabPos(level) ?: return
+        val facing = blockEntity.blockState.getOptionalValue(FacingEntityBlock.FACING).getOrNull()
+
         for (player in level.players()) {
-            if (!canReach(from, player)) {
-                trackedPlayers -= player.uuid
+            val uuid = player.uuid
+            if (!canReach(pos, player)) {
+                trackedPlayers -= uuid
                 continue
             }
 
-            val uuid = player.uuid
             var transmission = 1f
             if (Showbiz.config.audio.soundPhysics && (Showbiz.playerPrefs[uuid]?.config?.audio?.soundPhysics ?: false)) {
-                val speakerBlockPos = ownerId.grabBlockPos(level)
-                val to = player.eyePosition
-                if (speakerBlockPos != null && level.getBlockEntity(speakerBlockPos) is SpeakerBlockEntity) {
-                    transmission = BlockUtils.getTransmission(level, from, to)
+                if (blockEntity is SpeakerBlockEntity) {
+                    val from = facing?.let { pos.relative(it, 1.0) } ?: pos
+                    transmission = BlockUtils.getTransmission(level, from, player.eyePosition, source = blockPos)
                 }
 
                 if (transmission < MIN_TRANSMISSION) {
