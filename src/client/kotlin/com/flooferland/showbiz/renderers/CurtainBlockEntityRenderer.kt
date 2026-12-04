@@ -26,10 +26,8 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Context) : BlockEntityRenderer<CurtainBlockEntity> {
-    val curtainRenderType = RenderType.entityTranslucent(rl("textures/block/curtain_block.png"))!!
-    val curtainRenderTypeCull = RenderType.entityTranslucentCull(rl("textures/block/curtain_block.png"))!!
-    val endRenderType = RenderType.entityTranslucent(rl("textures/block/curtain_block_end.png"))!!
-    val endRenderTypeCull = RenderType.entityTranslucentCull(rl("textures/block/curtain_block_end.png"))!!
+    val curtainRenderType = RenderType.entityTranslucentCull(rl("textures/block/curtain_block.png"))!!
+    val endRenderType = RenderType.entityTranslucentCull(rl("textures/block/curtain_block_end.png"))!!
 
     fun isVisuallyOpen(pos: BlockPos, center: BlockPos, openAmount: Float, maxDist: Double): Boolean {
         val dist = maxOf(
@@ -102,6 +100,7 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
             }
             renderCurtainSection(
                 poseStack, bufferSource,
+                playerInside = false,
                 box = AABB(0.0, 0.5, 0.0, 1.0, 1.0, 1.0),
                 packedLight = packedLight,
                 blockEntity = blockEntity,
@@ -119,6 +118,9 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         // Lowered curtain
         val length = blockEntity.findLength() - 1.0
         val box = AABB(0.0, 1.0, 0.0, 1.0, (length * -1f), 1.0)
+        val camera = Minecraft.getInstance().gameRenderer.mainCamera
+        val playerInside = blockEntity.connectedCurtains.any { box.inflate(0.5).move(it).contains(camera.position) }
+
         poseStack.pushPose()
         renderCurtainSection(
             poseStack,
@@ -130,6 +132,7 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
             endColor = endColor,
             randomY = randomY,
             cuts = cuts,
+            playerInside = playerInside,
             box = box
         )
         poseStack.popPose()
@@ -143,6 +146,7 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         endColor: Int,
         randomY: Float,
         box: AABB,
+        playerInside: Boolean,
         packedOverlay: Int,
         packedLight: Int,
         cuts: DoubleArray = DoubleArray(4) { Double.MAX_VALUE },
@@ -160,9 +164,8 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         val devTestColor = CommonColors.RED.let { FastColor.ARGB32.color(150, it) }
 
         val worldBox = box.move(blockEntity.blockPos)
-        val playerInside = worldBox.inflate(0.4).contains(camera.position)
         val color = if (playerInside) FastColor.ARGB32.color(128, color) else color
-        val consumer = bufferSource.getBuffer(if (playerInside) curtainRenderType else curtainRenderTypeCull)
+        val consumer = bufferSource.getBuffer(curtainRenderType)
 
         val endHeight = 0.25
         val endBox = AABB(0.0, 0.0, 0.0, 1.0, endHeight, 1.0)
@@ -182,10 +185,10 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
                     it.packedOverlay = packedOverlay
                     it.color = tint
                     it.faces = DrawUtils.BoxStyle.Faces(
-                        south = playerInside || ys[i] < sideCuts[0],
-                        north = playerInside || ys[i] < sideCuts[1],
-                        west = playerInside || ys[i] < sideCuts[2],
-                        east = playerInside || ys[i] < sideCuts[3],
+                        south = !playerInside || ys[i] < sideCuts[0],
+                        north = !playerInside || ys[i] < sideCuts[1],
+                        west = !playerInside || ys[i] < sideCuts[2],
+                        east = !playerInside || ys[i] < sideCuts[3],
                         up = !sidesOnly && up && i == ys.size - 2,
                         down = !sidesOnly && down && i == 0
                     )
@@ -217,7 +220,8 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
             )
         }
 
-        draw(bufferSource.getBuffer(endRenderType), endBox, endColor, sidesOnly = true, sideCuts = endCuts)
+        if (!playerInside)
+            draw(bufferSource.getBuffer(endRenderType), endBox, endColor, sidesOnly = true, sideCuts = endCuts)
     }
 
     companion object {
