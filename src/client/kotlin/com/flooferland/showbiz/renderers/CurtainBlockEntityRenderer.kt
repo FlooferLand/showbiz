@@ -44,6 +44,7 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
 
     override fun render(blockEntity: CurtainBlockEntity, partialTick: Float, poseStack: PoseStack, bufferSource: MultiBufferSource, packedLight: Int, packedOverlay: Int) {
         val level = blockEntity.level as? ClientLevel ?: return
+        val player = Minecraft.getInstance().player ?: return
         val minecraft = Minecraft.getInstance() ?: return
         val fastGraphics = minecraft.options?.graphicsMode()?.get() == GraphicsStatus.FAST
 
@@ -107,9 +108,14 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         }
 
         // Lowered curtain
-        val length = blockEntity.findLength() - 1.0
-        val box = AABB(0.0, 1.0, 0.0, 1.0, (length * -1f), 1.0)
         val camera = Minecraft.getInstance().gameRenderer.mainCamera
+        val length = blockEntity.findLength() - 1.0
+        var box = AABB(0.0, 1.0, 0.0, 1.0, (length * -1f), 1.0)
+
+        val playerBounds = player.boundingBox
+        val higher = if (playerBounds.intersects(box.move(blockEntity.blockPos))) playerBounds.ysize else 0.0
+        box = box.setMinY(((length * -1f) + higher).coerceAtMost(box.maxY))
+
         val playerInside = blockEntity.connectedCurtains.any { box.inflate(0.5).move(it).contains(camera.position) }
 
         poseStack.pushPose()
@@ -152,7 +158,6 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         val bottomBox = AABB(0.0, originalBox.bottomCenter.y, 0.0, 1.0, (originalBox.bottomCenter.y - lowerOffset), 1.0)
 
         val worldBox = box.move(blockEntity.blockPos)
-        val color = if (playerInside) FastColor.ARGB32.color(128, color) else color
         val consumer = bufferSource.getBuffer(curtainRenderType)
 
         val endHeight = 0.25
@@ -210,9 +215,7 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
             )
         }
 
-        if (!playerInside) {
-            draw(bufferSource.getBuffer(endRenderType), endBox, endColor, sidesOnly = true, hiddenSides = neighbours)
-        }
+        draw(bufferSource.getBuffer(endRenderType), endBox, endColor, sidesOnly = true, hiddenSides = neighbours)
     }
 
     companion object {
