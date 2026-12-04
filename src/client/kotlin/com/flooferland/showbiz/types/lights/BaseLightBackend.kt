@@ -3,11 +3,11 @@ package com.flooferland.showbiz.types.lights
 import com.flooferland.showbiz.registry.ModClientLights
 import com.flooferland.showbiz.types.OwnerId
 import com.flooferland.showbiz.types.light.*
+import com.flooferland.showbiz.utils.Extensions.literal
 import com.flooferland.showbiz.utils.ShowbizEnv
 import dev.ryanhcode.sable.companion.ClientSubLevelAccess
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
-import net.minecraft.network.chat.Component
 import net.minecraft.world.level.redstone.Redstone
 import org.joml.Quaternionf
 import org.joml.Vector3f
@@ -36,7 +36,7 @@ sealed class BaseLightBackend(val type: ModClientLights.BackendType) {
 
     protected fun log(text: String) {
         if (ShowbizEnv.isDev())
-            Minecraft.getInstance()?.player?.displayClientMessage(Component.literal(text), true)
+            Minecraft.getInstance()?.player?.displayClientMessage(text.literal, true)
     }
 
     protected fun getPos(emitter: ILightEmitter, light: AbstractLight): Vector3f? {
@@ -49,8 +49,6 @@ sealed class BaseLightBackend(val type: ModClientLights.BackendType) {
         }
         return ownerId.grabPos(level)?.toVector3f()?.add(pos)
     }
-
-    // TODO: Fix lights not being oriented properly on a Sable sublevel
 
     protected fun getDirection(emitter: ILightEmitter, light: AbstractLight): Vector3f? {
         val ownerId = OwnerId.ofLight(emitter) ?: return null
