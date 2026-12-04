@@ -89,5 +89,6 @@
     "config.prop.permissions.editServerShowBridge": "Who can edit the server's Show Bridge (Serial port access)",
     "config.prop.addons.showNoticeScreen": "Show the notice screen more (you can't escape it)",
     "config.prop.debug.packetIndicators": "Show packet size indicators (Requires rejoin)",
+    "config.prop.debug.curtainAnimations": "Show work-in-progress curtain animations",
     "config.prop.other.checkForUpdates": "Enable the update checker"
 }

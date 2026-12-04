@@ -1,5 +1,6 @@
 package com.flooferland.showbiz.renderers
 
+import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.blocks.CurtainBlock
 import com.flooferland.showbiz.blocks.entities.CurtainBlockEntity
 import com.flooferland.showbiz.utils.ClientExtensions.crosshairPickBlock
@@ -10,7 +11,6 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import net.minecraft.client.GraphicsStatus
 import net.minecraft.client.Minecraft
-import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
@@ -28,22 +28,18 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
     val curtainRenderType = RenderType.entityTranslucentCull(rl("textures/block/curtain_block.png"))!!
     val endRenderType = RenderType.entityTranslucent(rl("textures/block/curtain_block_end.png"))!!
 
+    fun getOpenDistance(pos: BlockPos, center: BlockPos): Double = maxOf(
+        abs(pos.x - center.x),
+        maxOf(abs(pos.y - center.y), abs(pos.z - center.z))
+    ).toDouble()
+
     fun isVisuallyOpen(pos: BlockPos, center: BlockPos, openAmount: Float, maxDist: Double): Boolean {
-        val dist = maxOf(
-            abs(pos.x - center.x),
-            maxOf(abs(pos.y - center.y), abs(pos.z - center.z))
-        ).toFloat()
-        val wavePos = openAmount * (maxDist + 0.1f)
+        val dist = getOpenDistance(pos, center)
+        val wavePos = openAmount * (maxDist + 0.1)
         return wavePos > dist
     }
 
-    fun cutoff(level: ClientLevel, neighborPos: BlockPos): Double {
-        if (level.getBlockState(neighborPos).block !is CurtainBlock) return Double.MAX_VALUE
-        return (level.getBlockEntity(neighborPos) as? CurtainBlockEntity)?.bottom ?: Double.MAX_VALUE
-    }
-
     override fun render(blockEntity: CurtainBlockEntity, partialTick: Float, poseStack: PoseStack, bufferSource: MultiBufferSource, packedLight: Int, packedOverlay: Int) {
-        val level = blockEntity.level as? ClientLevel ?: return
         val player = Minecraft.getInstance().player ?: return
         val minecraft = Minecraft.getInstance() ?: return
         val fastGraphics = minecraft.options?.graphicsMode()?.get() == GraphicsStatus.FAST
@@ -60,7 +56,7 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
             isOpen = isVisuallyOpen(blockEntity.blockPos, center, blockEntity.openAmount, maxDist)
         }
 
-        val alpha = if (fastGraphics) 255 else 250
+        val alpha = 250
         val randomY = abs(sin((blockEntity.blockPos.x + blockEntity.blockPos.y + blockEntity.blockPos.z).toFloat()))
         val randomColor = FastColor.ARGB32.color(255 - (randomY * 30).toInt(), 255 - (randomY * 30).toInt(), 255 - (randomY * 30).toInt())
         val color = FastColor.ARGB32.multiply(blockEntity.color, randomColor).let { FastColor.ARGB32.color(alpha, it) }
@@ -93,7 +89,6 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
             }
             renderCurtainSection(
                 poseStack, bufferSource,
-                playerInside = false,
                 box = AABB(0.0, 0.5, 0.0, 1.0, 1.0, 1.0),
                 packedLight = packedLight,
                 blockEntity = blockEntity,
@@ -108,15 +103,18 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         }
 
         // Lowered curtain
-        val camera = Minecraft.getInstance().gameRenderer.mainCamera
         val length = blockEntity.findLength() - 1.0
         var box = AABB(0.0, 1.0, 0.0, 1.0, (length * -1f), 1.0)
 
-        val playerBounds = player.boundingBox
-        val higher = if (playerBounds.intersects(box.move(blockEntity.blockPos))) playerBounds.ysize else 0.0
-        box = box.setMinY(((length * -1f) + higher).coerceAtMost(box.maxY))
+        val playerRaise = if (player.boundingBox.intersects(box.move(blockEntity.blockPos))) player.boundingBox.ysize else 0.0
+        val openAnimation = if (Showbiz.config.debug.curtainAnimations) {
+            val openDistance = if (center != null) getOpenDistance(blockEntity.blockPos, center) else 1.0
+            voxelSnap((blockEntity.openAmount * 4f) * (maxDist - openDistance), step = 8.0)
+        } else 0.0
+        val higher = playerRaise + openAnimation
+        box = box.setMinY(((length * -1f) + higher).coerceAtMost(box.maxY - 1f))
 
-        val playerInside = blockEntity.connectedCurtains.any { box.inflate(0.5).move(it).contains(camera.position) }
+        // val playerInside = blockEntity.connectedCurtains.any { box.inflate(0.5).move(it).contains(camera.position) }
 
         poseStack.pushPose()
         renderCurtainSection(
@@ -128,7 +126,6 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
             color = color,
             endColor = endColor,
             randomY = randomY,
-            playerInside = playerInside,
             box = box
         )
         poseStack.popPose()
@@ -142,7 +139,6 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         endColor: Int,
         randomY: Float,
         box: AABB,
-        playerInside: Boolean,
         packedOverlay: Int,
         packedLight: Int,
         drawSidesOnly: Boolean = false,

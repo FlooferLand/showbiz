@@ -79,7 +79,8 @@ data class ModConfig(
 
     @Serializable
     data class Debug(
-        var packetIndicators: Boolean = false
+        var packetIndicators: Boolean = false,
+        var curtainAnimations: Boolean = false
     )
 
     @Serializable
