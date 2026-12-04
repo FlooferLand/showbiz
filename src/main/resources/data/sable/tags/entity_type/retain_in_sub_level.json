@@ -4,9 +4,6 @@
     "showbiz:bot",
     "showbiz:prop",
     "showbiz:plush",
-    "showbiz:floodlight",
-    "showbiz:model_part",
-    "showbiz:collide_part",
-    "showbiz:decor"
+    "showbiz:floodlight"
   ]
 }
