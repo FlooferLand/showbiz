@@ -7,7 +7,7 @@ import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 
-class PlaybackAudioChunkPacket(val owner: OwnerId, val chunkId: Int, val audioChunk: ByteArray, val format: FriendlyAudioFormat, val lead: Double = 0.0) : CustomPacketPayload {
+class PlaybackAudioChunkPacket(val owner: OwnerId, val chunkId: Int, val audioChunk: ByteArray, val format: FriendlyAudioFormat, val lead: Double = 0.0, val transmission: Float = 0f) : CustomPacketPayload {
     override fun type() = type
 
     val playing = audioChunk.isNotEmpty()
@@ -22,6 +22,7 @@ class PlaybackAudioChunkPacket(val owner: OwnerId, val chunkId: Int, val audioCh
                 buf.writeByteArray(chunk.audioChunk)
                 FriendlyAudioFormat.codec.encode(buf, chunk.format)
                 buf.writeDouble(chunk.lead)
+                buf.writeFloat(chunk.transmission)
             },
             { buf ->
                 val ownerId = OwnerId.decode(buf)
@@ -29,12 +30,14 @@ class PlaybackAudioChunkPacket(val owner: OwnerId, val chunkId: Int, val audioCh
                 val audioChunk = buf.readByteArray(buf.readInt())
                 val format = FriendlyAudioFormat.codec.decode(buf)
                 val lead = buf.readDouble()
+                val transmission = buf.readFloat()
                 PlaybackAudioChunkPacket(
                     owner = ownerId,
                     chunkId = chunkId,
                     audioChunk = audioChunk,
                     format = format,
-                    lead = lead
+                    lead = lead,
+                    transmission = transmission
                 )
             }
         )!!

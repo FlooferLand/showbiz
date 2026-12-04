@@ -362,7 +362,7 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
 
         // Sending the packet
         with (audio.data) {
-            mono = chunk
+            bytes = chunk
             format.sampleRate = showFormat.sampleRate.toInt()
             format.sampleBits = showFormat.sampleSizeInBits
             format.stereo = showFormat.channels == 2

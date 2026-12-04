@@ -9,6 +9,7 @@ import com.flooferland.showbiz.registry.*
 import com.flooferland.showbiz.types.*
 import com.flooferland.showbiz.types.connection.ServerConnections
 import com.flooferland.showbiz.types.entity.PlayerProgrammingData
+import com.flooferland.showbiz.utils.DebugDraw
 import com.flooferland.showbiz.utils.ShowbizEnv
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents
@@ -72,6 +73,7 @@ object Showbiz : ModInitializer {
             ServerStats.init()
             VersionMigrator.register()
             AmbientEventPlayer.register()
+            DebugDraw.register()
         }
 
         // Services

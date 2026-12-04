@@ -18,8 +18,11 @@ import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import org.joml.Vector3f
 import java.util.*
+import kotlin.math.atan2
 
 object DrawUtils {
+    private typealias StyleConfigure<T> = (style: T) -> Unit
+
     //region Box
     class BoxStyle {
         var color: Int? = null
@@ -27,6 +30,7 @@ object DrawUtils {
         var packedOverlay: Int = OverlayTexture.NO_OVERLAY
         var packedLight: Int = LightTexture.FULL_BRIGHT
         var normalShade: Boolean = false
+        var depth: Boolean = true
 
         class Faces() {
             internal var selected: EnumSet<Direction> = EnumSet.allOf(Direction::class.java)
@@ -62,9 +66,7 @@ object DrawUtils {
             }
         }
     }
-
-    @Suppress("DuplicatedCode")
-    fun drawBox(poseStack: PoseStack, consumer: VertexConsumer, box: AABB, configure: (style: BoxStyle) -> Unit) {
+    fun drawBox(poseStack: PoseStack, consumer: VertexConsumer, box: AABB, configure: StyleConfigure<BoxStyle>) {
         val style = BoxStyle().also(configure)
         val alpha = style.color?.let { FastColor.ARGB32.alpha(it).toFloat() / 255f }
 
@@ -99,6 +101,12 @@ object DrawUtils {
                 .setLight(style.packedLight)
                 .setOverlay(style.packedOverlay)
                 .setNormal(poseStack.last(), nx, ny, nz)
+        }
+
+        if (style.depth) {
+            RenderSystem.enableDepthTest()
+        } else {
+            RenderSystem.disableDepthTest()
         }
 
         // North (negative z)
@@ -147,6 +155,37 @@ object DrawUtils {
             vertex(maxX, minY, maxZ, width, depth, 0f, -1f, 0f)
             vertex(minX, minY, maxZ, 0f, depth, 0f, -1f, 0f)
         }
+
+        RenderSystem.enableDepthTest()
+    }
+    //endregion
+
+    //region Line
+    class BoxLineStyle {
+        internal var boxStyle: StyleConfigure<BoxStyle> = { }
+        var thickness: Float = 1.0f
+
+        fun boxStyle(configure: StyleConfigure<BoxStyle>) {
+            boxStyle = configure
+        }
+    }
+    fun drawBoxLine(pose: PoseStack, consumer: VertexConsumer, start: Vec3, end: Vec3, configure: StyleConfigure<BoxLineStyle> = { }) {
+        val style = BoxLineStyle().also(configure)
+
+        val delta = end.subtract(start)
+        val length = delta.length()
+        val yaw = atan2(-delta.z, delta.x).toFloat() + Mth.PI
+        val pitch = atan2(delta.horizontalDistance(), delta.y).toFloat() + Mth.HALF_PI
+
+        val thickness = 0.01125 * style.thickness
+        val box = AABB(0.0, -thickness, -thickness, length, thickness, thickness)
+
+        pose.pushPose()
+        pose.translate(start.x, start.y, start.z)
+        pose.mulPose(Axis.YP.rotation(yaw))
+        pose.mulPose(Axis.ZP.rotation(pitch))
+        DrawUtils.drawBox(pose, consumer, box, style.boxStyle)
+        pose.popPose()
     }
     //endregion
 
@@ -165,7 +204,7 @@ object DrawUtils {
         var linePad: Int = 6
     }
 
-    fun drawText(poseStack: PoseStack, worldPos: Vec3, text: Component, buffer: MultiBufferSource.BufferSource? = null, configure: (TextStyle) -> Unit = { }) {
+    fun drawText(poseStack: PoseStack, worldPos: Vec3, text: Component, buffer: MultiBufferSource.BufferSource? = null, configure: StyleConfigure<TextStyle> = { }) {
         val minecraft = Minecraft.getInstance() ?: return
         val font = minecraft.font ?: return
         val camera = minecraft.gameRenderer?.mainCamera ?: return

@@ -12,7 +12,6 @@ import com.flooferland.showbiz.utils.Extensions.getHeldItem
 import com.mojang.blaze3d.platform.GlStateManager
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.*
-import com.mojang.math.Axis
 import net.minecraft.client.*
 import net.minecraft.client.gui.*
 import net.minecraft.client.renderer.*
@@ -22,7 +21,6 @@ import net.minecraft.world.entity.*
 import net.minecraft.world.entity.player.*
 import net.minecraft.world.level.*
 import net.minecraft.world.phys.*
-import kotlin.math.atan2
 
 // TODO: Remove queuedText and make it work with normal queued rendering
 
@@ -193,11 +191,23 @@ object ConnectionRenderer {
 
     private fun queueConnection(startPos: Vec3, endPos: Vec3, outline: Boolean) {
         if (outline) deferRender(DrawLayer.Shadow) { pose, consumer ->
-            renderLine(pose, consumer, startPos, endPos, 0x66000000.toInt(), thickness = 2f)
+            DrawUtils.drawBoxLine(pose, consumer, startPos, endPos) { style ->
+                style.boxStyle {
+                    it.color = 0x66000000.toInt()
+                    it.normalShade = true
+                }
+                style.thickness = 2f
+            }
         }
         deferRender(DrawLayer.Translucent) { pose, consumer ->
             val color = FastColor.ARGB32.color(140, 100, 255, 100)
-            renderLine(pose, consumer, startPos, endPos, color, thickness = 1.0f)
+            DrawUtils.drawBoxLine(pose, consumer, startPos, endPos) { style ->
+                style.boxStyle {
+                    it.color = color
+                    it.normalShade = true
+                }
+                style.thickness = 2f
+            }
         }
     }
 
@@ -233,23 +243,6 @@ object ConnectionRenderer {
     //endregion
 
     //region Render methods
-    private fun renderLine(pose: PoseStack, consumer: BufferBuilder, startPos: Vec3, endPos: Vec3, color: Int, thickness: Float = 1.0f) {
-        val delta = endPos.subtract(startPos)
-        val length = delta.length()
-        val yaw = atan2(-delta.z, delta.x) + Mth.PI
-        val pitch = atan2(delta.horizontalDistance(), delta.y) + Mth.HALF_PI
-
-        val thickness = 0.01125 * thickness
-        pose.pushPose()
-        pose.translate(startPos.x, startPos.y, startPos.z)
-        pose.mulPose(Axis.YP.rotation(yaw.toFloat()))
-        pose.mulPose(Axis.ZP.rotation(pitch.toFloat()))
-        DrawUtils.drawBox(pose, consumer, AABB(0.0, -thickness, -thickness, length, thickness, thickness)) {
-            it.color = color
-            it.normalShade = true
-        }
-        pose.popPose()
-    }
 
     fun renderDeferred(pose: PoseStack, buffer: MultiBufferSource.BufferSource) {
         val mc = Minecraft.getInstance() ?: return

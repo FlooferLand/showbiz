@@ -32,6 +32,7 @@ object ClientWorldRender {
                 BotEntityRenderer.render(mc, buffer, poseStack)
                 ConnectionRenderer.draw(player, buffer, partialTick)
                 ConnectionRenderer.renderDeferred(poseStack, buffer)
+                DebugDrawRenderer.render(mc, buffer, poseStack)
                 DecorEntity.moveAll(ctx)
             }
         }

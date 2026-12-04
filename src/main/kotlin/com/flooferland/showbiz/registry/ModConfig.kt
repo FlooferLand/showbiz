@@ -45,7 +45,8 @@ data class ModConfig(
     data class Audio(
         var playPneumaticSounds: Boolean = true,
         var playBotEffects: Boolean = true,
-        var stereoAudio: Boolean = true
+        var stereoAudio: Boolean = true,
+        var soundPhysics: Boolean = true
     )
 
     @Serializable

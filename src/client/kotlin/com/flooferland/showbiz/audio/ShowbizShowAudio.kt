@@ -22,6 +22,7 @@ object ShowbizShowAudio {
             val source = sources.getOrPut(payload.owner) { Source(payload.format, payload.owner.grabPos(level)) }
             if (payload.playing) {
                 if (!source.isOpen()) source.open()
+                source.setTransmission(payload.transmission)
                 source.write(payload)
                 context.client().execute { Source.startPending() }
             }

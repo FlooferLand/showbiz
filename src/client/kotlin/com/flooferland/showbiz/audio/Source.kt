@@ -9,6 +9,7 @@ import org.lwjgl.BufferUtils
 import org.lwjgl.openal.AL
 import org.lwjgl.openal.AL11.*
 import org.lwjgl.openal.ALC10.alcGetCurrentContext
+import org.lwjgl.openal.EXTEfx.*
 import org.lwjgl.openal.EXTSourceRadius
 
 // TODO: Should probably avoid sending stereo audio to this cuz an extra channel means extra network bandwidth
@@ -28,10 +29,13 @@ class Source(val friendlyFormat: FriendlyAudioFormat, var position: Vec3? = null
     }
 
     val paused get() = getState() == AL_PAUSED
-    var source = 0
-    var sourceContext = 0L
-    var lastReceivedChunkId = -1
-    var queuedFrames = 0
+
+    private var source = 0
+    private var sourceContext = 0L
+    private var lastReceivedChunkId = -1
+    private var queuedFrames = 0
+    private var lowPassFilter = 0
+    private var transmission = 1f
 
     private fun getState(): Int {
         if (!isValidSource()) return -1
@@ -46,7 +50,16 @@ class Source(val friendlyFormat: FriendlyAudioFormat, var position: Vec3? = null
         sourceContext = handleAL { alcGetCurrentContext() }
         lastReceivedChunkId = -1
         queuedFrames = 0
+
+        if (AL.getCapabilities().ALC_EXT_EFX) {
+            lowPassFilter = handleAL { alGenFilters() }
+            handleAL { alFilteri(lowPassFilter, AL_FILTER_TYPE, AL_FILTER_LOWPASS) }
+            handleAL { alFilterf(lowPassFilter, AL_LOWPASS_GAIN, 1f) }
+            handleAL { alFilterf(lowPassFilter, AL_LOWPASS_GAINHF, 1f) }
+            handleAL { alSourcei(source, AL_DIRECT_FILTER, lowPassFilter) }
+        }
         updateAttenuation()
+        updateTransmission()
     }
     fun close() {
         pending.remove(this)
@@ -61,6 +74,10 @@ class Source(val friendlyFormat: FriendlyAudioFormat, var position: Vec3? = null
                 handleALBasic { alDeleteBuffers(buffers) }
             }
 
+            if (lowPassFilter != 0) {
+                handleALBasic { alDeleteFilters(lowPassFilter) }
+                lowPassFilter = 0
+            }
             handleALBasic { alSourcei(source, AL_BUFFER, 0) }
             handleALBasic { alDeleteSources(source) }
             alGetError()
@@ -84,7 +101,7 @@ class Source(val friendlyFormat: FriendlyAudioFormat, var position: Vec3? = null
                 return
             }
             if (packet.chunkId != lastReceivedChunkId + 1) {
-                Showbiz.log.warn("Audio chunk gap ($lastReceivedChunkId -> ${packet.chunkId}). Clearing queued chunks")
+                Showbiz.log.debug("Audio chunk gap ($lastReceivedChunkId -> ${packet.chunkId}). Clearing queued chunks")
                 clearQueuedBuffers()
             }
         }
@@ -161,7 +178,13 @@ class Source(val friendlyFormat: FriendlyAudioFormat, var position: Vec3? = null
             handleALBasic { alListener3f(AL_POSITION, player.x.toFloat(), player.y.toFloat(), player.z.toFloat()) }
             updatePosition()
             updateAttenuation()
+            updateTransmission()
         }
+    }
+
+    fun setTransmission(transmission: Float) {
+        this.transmission = transmission
+        updateTransmission()
     }
 
     private fun updateAttenuation() {
@@ -175,8 +198,7 @@ class Source(val friendlyFormat: FriendlyAudioFormat, var position: Vec3? = null
         handleAL { alSourcef(source, AL_MIN_GAIN, 0f) }
         handleAL { alSourcei(source, AL_LOOPING, AL_FALSE) }
 
-        val caps = handleALBasic { AL.getCapabilities() }
-        if (caps.AL_EXT_SOURCE_RADIUS)
+        if (AL.getCapabilities().AL_EXT_SOURCE_RADIUS)
             handleAL { alSourcef(source, EXTSourceRadius.AL_SOURCE_RADIUS, 4.0f) }
     }
     private fun updatePosition() {
@@ -189,6 +211,17 @@ class Source(val friendlyFormat: FriendlyAudioFormat, var position: Vec3? = null
         } else {
             handleAL { alSourcei(source, AL_SOURCE_RELATIVE, AL_TRUE) }
             handleAL { alSource3f(source, AL_POSITION, 0F, 0F, 0F) }
+        }
+    }
+    private fun updateTransmission() {
+        if (!isValidSource()) return
+
+        handleAL { alSourcef(source, AL_GAIN, transmission) }
+
+        if (!AL.getCapabilities().ALC_EXT_EFX) return
+        if (lowPassFilter != 0) {
+            val gain = 0.08f + 0.92f * transmission
+            handleAL { alFilterf(lowPassFilter, AL_LOWPASS_GAINHF, gain) }
         }
     }
     private fun clearQueuedBuffers() {
