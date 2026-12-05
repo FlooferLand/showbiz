@@ -25,6 +25,7 @@ import net.minecraft.util.FastColor
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.phys.AABB
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -104,7 +105,7 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
         if (playSound) Sounds.block(level, center).play(SoundEvents.WOOL_HIT, SoundSource.BLOCKS)
     }
 
-    fun findConnectedCurtains(ignoreGroups: Boolean = false, affectWorld: Boolean = true): Set<BlockPos> {
+    fun findConnectedCurtains(ignoreGroups: Boolean = false, updateCache: Boolean = true): Set<BlockPos> {
         val level = level ?: return emptySet()
         val connected = mutableSetOf<BlockPos>()
         val queue = ArrayDeque<BlockPos>()
@@ -127,7 +128,7 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
             }
         }
 
-        if (affectWorld) {
+        if (updateCache) {
             connectedCurtains.clear()
             connectedCurtains.addAll(connected)
         }
@@ -152,6 +153,19 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
         return MAX_LENGTH.toDouble()
     }
 
+    fun getBounds(): AABB {
+        val length = findLength() - 1.0
+        return AABB(0.0, 1.0, 0.0, 1.0, -length, 1.0)
+    }
+
+    fun getStep(): Float {
+        val center = findCenter(findConnectedCurtains()) ?: return 0f
+
+        val blocksPerTick = speed / 20f
+        val maxDist = connectedCurtains.maxOf { maxOf(abs(it.x - center.x), abs(it.y - center.y), abs(it.z - center.z)) }
+        return if (maxDist > 0) blocksPerTick / maxDist else blocksPerTick
+    }
+
     fun tick() {
         val level = level ?: return
         if (level !is ServerLevel) {
@@ -165,11 +179,7 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
     }
 
     fun updateTick(level: ServerLevel) {
-        val center = findCenter(findConnectedCurtains()) ?: return
-
-        val blocksPerTick = speed / 20f
-        val maxDist = connectedCurtains.maxOf { maxOf(abs(it.x - center.x), abs(it.y - center.y), abs(it.z - center.z)) }
-        val step = if (maxDist > 0) blocksPerTick / maxDist else blocksPerTick
+        val step = getStep()
         applyChange(true) {
             openAmount = (openAmount + if (isOpen) step else -step).coerceIn(0f, 1f)
         }
