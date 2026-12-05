@@ -1,0 +1,7 @@
+[addon]
+id = "showbiz-dev"
+name = "Showbiz Developer Stuff"
+authors = ["FlooferLand"]
+version = "$version" # Filled by build.gradle.kts
+description = "Do not touchy"
+format = 1

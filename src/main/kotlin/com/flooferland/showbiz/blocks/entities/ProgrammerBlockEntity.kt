@@ -63,8 +63,6 @@ class ProgrammerBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
         show.send()
     }
 
-    // TODO: Operators don't show for other players..
-
     override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         connectionManager.save(tag)
         tag.putUUIDArray("operators", operators.map { it.uuid })
@@ -74,7 +72,7 @@ class ProgrammerBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
         connectionManager.load(tag)
         tag.getUUIDArray("operators")?.let { ids ->
             operators.clear()
-            ids.forEach { id -> (level?.getPlayerByUUID(id))?.let { operators.add(it) } }
+            ids.forEach { id -> level?.getPlayerByUUID(id)?.let { operators.add(it) } }
         }
     }
 

@@ -41,6 +41,9 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
     )
     var showExcluded = false
 
+    fun isExcluded(botId: ResourceId?): Boolean =
+        botId?.let { excluded.contains(it) || it.namespace == "showbiz-dev" } ?: true
+
     init {
         setPosition(x, y)
     }
@@ -77,6 +80,8 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
 
         // Adding the entries
         grouped.forEach { (namespace, botEntries) ->
+            if (!showExcluded && namespace == "showbiz-dev" && selectedBot?.namespace != "showbiz-dev") return@forEach
+
             val category = BotEntry(category = namespace) { _, _ ->
                 if (namespace !in visibleCategories) {
                     visibleCategories += namespace
@@ -86,8 +91,9 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
                 setBots(bots)
             }
             addEntry(category)
+
             if (namespace in visibleCategories) botEntries.sortedBy { it.value.name }.forEach { (botId, bot) ->
-                if (!showExcluded && excluded.contains(botId) && botId != selectedBot) return@forEach
+                if (!showExcluded && isExcluded(botId) && botId != selectedBot) return@forEach
                 val entry = BotEntry(botId, bot) { botId, variant ->
                     selectedBot = botId
                     selectedVariant = variant
@@ -181,7 +187,7 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
             )
             button.message = (if (selected) Component.literal(name ?: "").withStyle(ChatFormatting.GRAY) else nameComp.copy())
                 .let {
-                    if (botId in excluded) it.append(
+                    if (isExcluded(botId)) it.append(
                         Component.literal(" (hidden)").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)
                     ) else it
                 }

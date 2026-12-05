@@ -1,0 +1,85 @@
+format = 1
+
+[cylinders.rae]
+dual_pressure_bit = 211
+dual_pressure_scale = 0.75
+
+[dynbones.torso]
+damping = 0.1
+elasticity = 0.15
+freeze_x = true
+
+[dynbones.head]
+damping = 0.1
+elasticity = 0.15
+freeze_x = false
+
+[dynbones.right_arm]
+damping = 0.075
+elasticity = 0.1
+freeze_x = false
+
+[dynbones.right_hand]
+damping = 0.05
+elasticity = 0.03
+freeze_x = false
+
+[dynbones.right_arm_lower]
+damping = 0.1
+elasticity = 0.05
+freeze_x = false
+
+[dynbones.guitar]
+damping = 0.15
+elasticity = 0.1
+freeze_x = false
+
+[dynbones.left_arm]
+damping = 0.15
+elasticity = 0.1
+freeze_x = true
+
+[dynbones.left_arm_lower]
+damping = 0.15
+elasticity = 0.1
+freeze_x = false
+
+[dynbones.left_hand]
+damping = 0.05
+elasticity = 0.1
+freeze_x = true
+
+[dynbones.right_leg]
+damping = 0.05
+elasticity = 0.05
+freeze_x = true
+
+[dynbones.right_leg_lower]
+damping = 0.05
+elasticity = 0.03
+freeze_x = true
+
+[dynbones.right_foot]
+damping = 0.05
+elasticity = 0.02
+freeze_x = true
+
+[dynbones.left_leg]
+damping = 0.05
+elasticity = 0.05
+freeze_x = true
+
+[dynbones.left_leg_lower]
+damping = 0.0375
+elasticity = 0.03
+freeze_x = true
+
+[dynbones.left_foot]
+damping = 0.05
+elasticity = 0.02
+freeze_x = true
+
+[dynbones.right_fingers]
+damping = 0.1
+elasticity = 0.05
+freeze_x = false

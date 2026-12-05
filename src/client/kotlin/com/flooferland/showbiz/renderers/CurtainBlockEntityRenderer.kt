@@ -89,7 +89,7 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         renderCurtainSection(
             poseStack,
             bufferSource,
-            blockEntity = entity,
+            entity = entity,
             packedLight = packedLight,
             packedOverlay = packedOverlay,
             color = color,
@@ -103,7 +103,7 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
     fun renderCurtainSection(
         poseStack: PoseStack,
         bufferSource: MultiBufferSource,
-        blockEntity: CurtainBlockEntity,
+        entity: CurtainBlockEntity,
         color: Int,
         endColor: Int,
         randomY: Float,
@@ -121,18 +121,18 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         val box = if (fastGraphics) box else box.expandTowards(0.0, -lowerOffset, 0.0)
         val bottomBox = AABB(0.0, originalBox.bottomCenter.y, 0.0, 1.0, (originalBox.bottomCenter.y - lowerOffset), 1.0)
 
-        val worldBox = box.move(blockEntity.blockPos)
+        val worldBox = box.move(entity.blockPos)
         val consumer = bufferSource.getBuffer(curtainRenderType)
 
         val endHeight = 0.25
         val endBox = AABB(0.0, 0.0, 0.0, 1.0, endHeight, 1.0)
             .move(0.0, -endHeight + box.bottomCenter.y + 0.005, 0.0)
-        blockEntity.bottom = box.bottomCenter.y
+        entity.bottom = box.bottomCenter.y
 
-        val level = blockEntity.level ?: return
+        val level = entity.level ?: return
         val neighbours = mutableSetOf<Direction>().also { set ->
             for (dir in listOf(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)) {
-                val pos = blockEntity.blockPos.relative(dir)
+                val pos = entity.blockPos.relative(dir)
                 if (level.getBlockState(pos)?.block is CurtainBlock) {
                     set += dir
                 }
@@ -140,9 +140,10 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         }
         val staticNeighbours = mutableSetOf<Direction>().also { set ->
             for (dir in listOf(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)) {
-                val pos = blockEntity.blockPos.relative(dir)
+                val pos = entity.blockPos.relative(dir)
                 val neighbour = level.getBlockEntity(pos) as? CurtainBlockEntity ?: continue
                 if (neighbour.openAmount != 0f && neighbour.openAmount != 1f) continue
+                if (neighbour.group != entity.group) continue
                 if (isPlayerInside(neighbour.getBounds().move(pos))) continue
                 set += dir
             }

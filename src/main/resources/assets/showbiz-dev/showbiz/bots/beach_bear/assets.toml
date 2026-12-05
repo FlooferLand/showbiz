@@ -1,0 +1,7 @@
+[variants.default]
+texture = "beach_bear"
+model = "beach_bear"
+
+[variants.hairless]
+texture = "beach_bear"
+model = "beach_bear_hairless"

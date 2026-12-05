@@ -17,6 +17,7 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.Blocks.litBlockEmission
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
@@ -117,15 +118,6 @@ enum class ModBlocks {
         modelPreset = BlockModelId.Custom,
         entity = Entity(::CurtainControllerBlockEntity, isGeckolib = false),
     ),
-    WojackBlock(
-        "wojack_block", ::Block,
-        Properties.of()
-        .strength(5f)
-        .sound(SoundType.AMETHYST)
-        .noOcclusion(),
-        modelPreset = BlockModelId.CubeAll,
-        hideFromPlayer = true
-    ),
     Spotlight(
         "spotlight", ::SpotlightBlock,
         Properties.of()
@@ -180,7 +172,26 @@ enum class ModBlocks {
         modelPreset = BlockModelId.Custom,
         entity = Entity(::ReelHolderBlockEntity, isGeckolib = true),
         hideFromPlayer = true
-    )
+    ),
+
+    // Secret
+    DanceFloorLight(
+        "dancefloor_light", ::DanceFloorLightBlock,
+        Properties.of()
+            .lightLevel(litBlockEmission(4))
+            .strength(5f),
+        modelPreset = BlockModelId.None,
+        hideFromPlayer = true
+    ),
+    WojackBlock(
+        "wojack_block", ::Block,
+        Properties.of()
+            .strength(5f)
+            .sound(SoundType.AMETHYST)
+            .noOcclusion(),
+        modelPreset = BlockModelId.CubeAll,
+        hideFromPlayer = true
+    ),
     ;
 
     val id: ResourceLocation

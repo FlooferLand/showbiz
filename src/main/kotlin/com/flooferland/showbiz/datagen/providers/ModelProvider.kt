@@ -1,19 +1,28 @@
 package com.flooferland.showbiz.datagen.providers
 
-import net.minecraft.core.*
-import net.minecraft.data.models.*
-import net.minecraft.data.models.blockstates.*
-import net.minecraft.data.models.model.*
-import net.minecraft.world.level.block.*
-import net.minecraft.world.level.block.state.properties.*
 import com.flooferland.showbiz.registry.ModBlocks
 import com.flooferland.showbiz.registry.ModDecoBlocks
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider
+import net.minecraft.core.Direction
+import net.minecraft.data.models.BlockModelGenerators
+import net.minecraft.data.models.ItemModelGenerators
+import net.minecraft.data.models.blockstates.MultiVariantGenerator
+import net.minecraft.data.models.blockstates.PropertyDispatch
+import net.minecraft.data.models.blockstates.Variant
+import net.minecraft.data.models.blockstates.VariantProperties
+import net.minecraft.data.models.model.ModelLocationUtils
+import net.minecraft.data.models.model.ModelTemplates
+import net.minecraft.data.models.model.TextureMapping
+import net.minecraft.data.models.model.TexturedModel
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.DiodeBlock
+import net.minecraft.world.level.block.state.properties.BlockStateProperties
 
 class ModelProvider(output: FabricDataOutput) : FabricModelProvider(output) {
     override fun generateBlockStateModels(generator: BlockModelGenerators) {
         makeDiode(generator, ModBlocks.ShowParser.block)
+        makeLit(generator, ModBlocks.DanceFloorLight.block)
 
         // Decoration blocks
         for (entry in ModDecoBlocks.entries) {
@@ -28,6 +37,21 @@ class ModelProvider(output: FabricDataOutput) : FabricModelProvider(output) {
         for (entry in ModDecoBlocks.entries) {
             entry.addItemModels(generator)
         }
+    }
+
+    fun makeLit(generator: BlockModelGenerators, block: Block) {
+        val base = TexturedModel.CUBE.create(block, generator.modelOutput)
+        val lit = generator.createSuffixedVariant(block, "_on", ModelTemplates.CUBE_ALL) { TextureMapping.cube(it) }
+        generator.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(block).with(
+                BlockModelGenerators.createBooleanModelDispatch(
+                    BlockStateProperties.LIT,
+                    lit,
+                    base
+                )
+            )
+        )
+
     }
 
     fun makeDiode(generator: BlockModelGenerators, block: Block) {

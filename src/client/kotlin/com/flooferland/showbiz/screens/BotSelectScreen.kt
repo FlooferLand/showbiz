@@ -107,11 +107,16 @@ class BotSelectScreen(val selectMenu: BotSelectMenu, inventory: Inventory, title
         searchBar.setResponder { name ->
             list.scrollAmount = 0.0
             searchText = clean(name)
-            list.showExcluded = list.excluded.any { excluded ->
+
+            val dev = searchText.startsWith("dev:")
+            if (dev) searchText = clean(searchText.removePrefix("dev:"))
+
+            val matchesList = list.excluded.any { excluded ->
                 searchText == clean(excluded.toString())
                         || searchText.equals(clean(excluded.path), ignoreCase = true)
                         || (bots[excluded]?.let { bot -> searchText.equals(clean(bot.name), ignoreCase = true) } ?: false)
             }
+            list.showExcluded = dev || matchesList
 
             if (searchText.isBlank()) {
                 list.visibleCategories = mutableSetOf()
