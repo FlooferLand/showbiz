@@ -183,7 +183,7 @@ object Extensions {
 
     inline fun <reified T : Tag> CompoundTag.getCollection(key: String, type: Byte): Collection<T>? {
         if (!contains(key)) return null
-        val list = getList(key, type.toInt())
+        val list = get(key) as? ListTag ?: return null
         return list.toList().filterIsInstance<T>()
     }
     inline fun <reified T : Tag> CompoundTag.putCollection(key: String, value: Collection<T>) {
