@@ -155,8 +155,6 @@ object DrawUtils {
             vertex(maxX, minY, maxZ, width, depth, 0f, -1f, 0f)
             vertex(minX, minY, maxZ, 0f, depth, 0f, -1f, 0f)
         }
-
-        RenderSystem.enableDepthTest()
     }
     //endregion
 
@@ -177,7 +175,7 @@ object DrawUtils {
         val yaw = atan2(-delta.z, delta.x).toFloat() + Mth.PI
         val pitch = atan2(delta.horizontalDistance(), delta.y).toFloat() + Mth.HALF_PI
 
-        val thickness = 0.01125 * style.thickness
+        val thickness = 0.03 * style.thickness
         val box = AABB(0.0, -thickness, -thickness, length, thickness, thickness)
 
         pose.pushPose()

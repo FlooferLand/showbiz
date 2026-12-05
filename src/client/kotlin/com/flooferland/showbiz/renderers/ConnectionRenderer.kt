@@ -102,7 +102,7 @@ object ConnectionRenderer {
 
                 val mutual = ClientConnections.links[targetId]?.contains(ownerId) == true
                 if (!(mutual && ownerId.hashCode() > targetId.hashCode())) {
-                    queueConnection(from, to, outline = false)
+                    queueConnection(from, to, outline = true)
                 }
                 queueFlow(eyePos, from, to, time)
             }
@@ -190,23 +190,26 @@ object ConnectionRenderer {
     }
 
     private fun queueConnection(startPos: Vec3, endPos: Vec3, outline: Boolean) {
+        val thickness = 0.3f
         if (outline) deferRender(DrawLayer.Shadow) { pose, consumer ->
             DrawUtils.drawBoxLine(pose, consumer, startPos, endPos) { style ->
+                style.thickness = thickness + 0.2f
                 style.boxStyle {
                     it.color = 0x66000000.toInt()
                     it.normalShade = true
+                    it.depth = false
                 }
-                style.thickness = 2f
             }
         }
         deferRender(DrawLayer.Translucent) { pose, consumer ->
             val color = FastColor.ARGB32.color(140, 100, 255, 100)
             DrawUtils.drawBoxLine(pose, consumer, startPos, endPos) { style ->
+                style.thickness = thickness
                 style.boxStyle {
                     it.color = color
                     it.normalShade = true
+                    it.depth = false
                 }
-                style.thickness = 2f
             }
         }
     }
@@ -259,14 +262,17 @@ object ConnectionRenderer {
         RenderSystem.depthMask(true)
         RenderSystem.setShader(GameRenderer::getPositionColorShader)
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f)
-        pose.pushPose()
 
+        pose.pushPose()
         val layers = queued.toList().groupBy { it.layer }.toSortedMap()
         for ((layer, draws) in layers) {
-            RenderSystem.depthMask(layer.depthWrite)
             val builder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_NORMAL)
             for (draw in draws) draw.call(pose, builder)
-            builder.build()?.let { mesh -> BufferUploader.drawWithShader(mesh) }
+            builder.build()?.let { mesh ->
+                RenderSystem.disableDepthTest()
+                RenderSystem.depthMask(layer.depthWrite)
+                BufferUploader.drawWithShader(mesh)
+            }
         }
 
         run {
@@ -276,6 +282,9 @@ object ConnectionRenderer {
                 }
             }
         }
+        RenderSystem.enableDepthTest()
+        RenderSystem.depthMask(true)
+        pose.popPose()
     }
 
     private fun deferRender(layer: DrawLayer = DrawLayer.Solid, call: QueuedDraw.Call) {
