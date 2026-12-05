@@ -178,7 +178,7 @@ enum class ModBlocks {
     DanceFloorLight(
         "dancefloor_light", ::DanceFloorLightBlock,
         Properties.of()
-            .lightLevel(litBlockEmission(4))
+            .lightLevel(litBlockEmission(6))
             .strength(5f),
         modelPreset = BlockModelId.None,
         hideFromPlayer = true

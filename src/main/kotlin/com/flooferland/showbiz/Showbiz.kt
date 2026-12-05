@@ -20,6 +20,7 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.packs.PackType
 import net.minecraft.world.InteractionResult
+import net.minecraft.world.entity.decoration.ItemFrame
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.util.*
@@ -129,6 +130,8 @@ object Showbiz : ModInitializer {
         UseEntityCallback.EVENT.register { player, level, hand, entity, result ->
             val stack = player.getItemInHand(hand)
             val item = stack.item as? WandItem ?: return@register InteractionResult.PASS
+            if (entity is ItemFrame) return@register InteractionResult.PASS
+
             if (level !is ServerLevel) return@register InteractionResult.SUCCESS
             return@register item.useOnEntity(player, level, stack, entity, result)
         }
