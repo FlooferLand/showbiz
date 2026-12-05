@@ -6,7 +6,8 @@ import com.flooferland.showbiz.types.connection.IConnectable
 import com.flooferland.showbiz.types.connection.PortDirection
 import com.flooferland.showbiz.types.connection.data.PackedShowData
 import com.flooferland.showbiz.types.entity.PlayerProgrammingData
-import com.flooferland.showbiz.utils.Extensions.getIntArrayOrNull
+import com.flooferland.showbiz.utils.Extensions.getUUIDArray
+import com.flooferland.showbiz.utils.Extensions.putUUIDArray
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
@@ -64,14 +65,14 @@ class ProgrammerBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
 
     override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         connectionManager.save(tag)
-        tag.putIntArray("operators", operators.map { it.id })
+        tag.putUUIDArray("operators", operators.map { it.uuid })
     }
 
     override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         connectionManager.load(tag)
-        (tag.getIntArrayOrNull("operators") ?: intArrayOf()).let { ids ->
+        tag.getUUIDArray("operators")?.let { ids ->
             operators.clear()
-            ids.forEach { id -> (level?.getEntity(id) as? Player)?.let { operators.add(it) } }
+            ids.forEach { id -> (level?.getPlayerByUUID(id))?.let { operators.add(it) } }
         }
     }
 

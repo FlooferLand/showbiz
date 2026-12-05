@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponentPatch
 import net.minecraft.core.component.DataComponentType
-import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.*
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
@@ -178,11 +178,24 @@ object Extensions {
     fun CompoundTag.getByteArrayOrNull(key: String) = if (contains(key)) getByteArray(key) else null
     fun CompoundTag.getLongArrayOrNull(key: String) = if (contains(key)) getLongArray(key) else null
     fun CompoundTag.getUUIDOrNull(key: String)      = if (contains(key)) getUUID(key) else null
-    inline fun <reified E : Enum<E>> CompoundTag.getEnumOrNull(key: String): E? {
-        return getIntOrNull(key)?.let { enumEntries<E>().getOrNull(it) }
+    inline fun <reified E : Enum<E>> CompoundTag.getEnumOrNull(key: String): E? = getIntOrNull(key)?.let { enumEntries<E>().getOrNull(it) }
+    inline fun <reified E : Enum<E>> CompoundTag.putEnum(key: String, value: E) = putInt(key, value.ordinal)
+
+    inline fun <reified T : Tag> CompoundTag.getCollection(key: String, type: Byte): Collection<T>? {
+        if (!contains(key)) return null
+        val list = getList(key, type.toInt())
+        return list.toList().filterIsInstance<T>()
     }
-    inline fun <reified E : Enum<E>> CompoundTag.putEnum(key: String, value: E) {
-        putInt(key, value.ordinal)
+    inline fun <reified T : Tag> CompoundTag.putCollection(key: String, value: Collection<T>) {
+        val list = ListTag().also { it.addAll(value) }
+        put(key, list)
+    }
+
+    fun CompoundTag.putUUIDArray(key: String, array: Collection<UUID>) {
+        putCollection(key, array.map { NbtUtils.createUUID(it) })
+    }
+    fun CompoundTag.getUUIDArray(key: String): Collection<UUID>? {
+        return getCollection<IntArrayTag>(key, Tag.TAG_INT_ARRAY)?.map { NbtUtils.loadUUID(it) }
     }
     //endregion
 
