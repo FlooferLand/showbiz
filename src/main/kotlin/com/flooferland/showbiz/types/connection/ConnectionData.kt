@@ -5,7 +5,7 @@ import com.flooferland.showbiz.types.OwnerId
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.phys.Vec3
 
-abstract class ConnectionData<T: ConnectionData<T>>(val typeId: String) : IPacketable {
+abstract class ConnectionData<T: ConnectionData<T>>(val typeId: String, val color: Int) : IPacketable {
     abstract fun tempReset()
 
     open fun canSendTo(ownerId: OwnerId, player: ServerPlayer): Boolean = true

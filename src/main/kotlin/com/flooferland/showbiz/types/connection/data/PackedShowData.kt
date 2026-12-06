@@ -1,16 +1,16 @@
 package com.flooferland.showbiz.types.connection.data
 
-import net.minecraft.network.*
-import net.minecraft.network.codec.*
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.show.SignalFrame
 import com.flooferland.showbiz.types.connection.ConnectionData
+import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.network.codec.ByteBufCodecs
 
 data class PackedShowData(
     var playing: Boolean = false,
     val signal: SignalFrame = SignalFrame(),
     var mapping: String? = null
-) : ConnectionData<PackedShowData>("show") {
+) : ConnectionData<PackedShowData>("show", 0x0484d1) {
     override fun encode(buf: FriendlyByteBuf) {
         signal.saveTo(buf)
         buf.writeBoolean(playing)

@@ -14,7 +14,7 @@ data class PackedVideoData(
     var height: Int = 0,
     var channels: Int = 3,
     var timestamp: Long = 0L
-) : ConnectionData<PackedVideoData>("video") {
+) : ConnectionData<PackedVideoData>("video", 0xc9b42f) {
     override fun encode(buf: FriendlyByteBuf) {
         buf.writeInt(width)
         buf.writeInt(height)

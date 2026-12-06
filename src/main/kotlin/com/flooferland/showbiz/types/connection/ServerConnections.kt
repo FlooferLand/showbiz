@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.util.CommonColors
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
@@ -142,7 +143,9 @@ object ServerConnections {
                 val otherPoints = ServerConnections.points[listenerId] ?: continue
                 val otherPoint = otherPoints.firstOrNull { it.id == portId && it.type == PointType.Input } ?: continue
                 points[fromIndex].connections.add(Connection(listenerId, otherPoint))
+                points[fromIndex].color = port.data.color
                 points[fromIndex].connected = true
+                otherPoint.color = port.data.color
                 otherPoint.connected = true
             }
         }
@@ -164,13 +167,14 @@ object ServerConnections {
             )
         }
     }
-    data class Point(val index: Int, val pointCount: Int, val id: String, val type: PointType, var connected: Boolean = false, val connections: MutableList<Connection> = mutableListOf()) {
+    data class Point(val index: Int, val pointCount: Int, val id: String, val type: PointType, var color: Int = CommonColors.WHITE, var connected: Boolean = false, val connections: MutableList<Connection> = mutableListOf()) {
         companion object {
             fun encode(buf: FriendlyByteBuf, point: Point, shallow: Boolean = false) {
                 buf.writeInt(point.index)
                 buf.writeInt(point.pointCount)
                 buf.writeUtf(point.id)
                 buf.writeEnum(point.type)
+                buf.writeInt(point.color)
                 buf.writeBoolean(point.connected)
                 if (!shallow) buf.writeCollection(point.connections, Connection::encode)
             }
@@ -179,6 +183,7 @@ object ServerConnections {
                 pointCount = buf.readInt(),
                 id = buf.readUtf(),
                 type = buf.readEnum(PointType::class.java),
+                color = buf.readInt(),
                 connected = buf.readBoolean(),
                 connections = if (!shallow) buf.readList(Connection::decode) else mutableListOf()
             )

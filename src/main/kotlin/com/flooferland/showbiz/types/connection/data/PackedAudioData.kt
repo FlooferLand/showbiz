@@ -32,7 +32,7 @@ data class PackedAudioData(
     var bytes: ByteArray = byteArrayOf(),
     var triggerAction: Action = Action.None,
     val format: FriendlyAudioFormat = FriendlyAudioFormat(),
-) : ConnectionData<PackedAudioData>("audio") {
+) : ConnectionData<PackedAudioData>("audio", 0x9e2835) {
     public var chunkId: Int = 0
     private var trackedPlayers = mutableSetOf<UUID>()
     var lead = 0.0

@@ -10,7 +10,7 @@ import net.minecraft.network.FriendlyByteBuf
 
 data class PackedControlData(
     var instruction: CompoundTag = CompoundTag(),
-) : ConnectionData<PackedControlData>("control") {
+) : ConnectionData<PackedControlData>("control", 0x3f2832) {
     override fun encode(buf: FriendlyByteBuf) {
         buf.writeNbt(instruction)
     }
