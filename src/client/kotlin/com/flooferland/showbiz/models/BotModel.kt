@@ -187,7 +187,7 @@ class BotModel<T> : BaseBotModel<T>() where T : IBot, T: GeoAnimatable {
                     continue
                 }
 
-                // TODO: Figure out if we should allow setting the dual pressure stuff per bit
+                // TODO: Add a nice way to set the dual-pressure scale per limb since DP affects some limbs differently
                 //val dualBit = cylinder.dualPressureBit ?: supply.dualPressureBit
                 //val dualScale = if (dualBit != 0 && frame.frameHas(dualBit)) cylinder.dualPressureScale ?: supply.dualPressureScale else 1f
                 val dualBit = supply.dualPressureBit

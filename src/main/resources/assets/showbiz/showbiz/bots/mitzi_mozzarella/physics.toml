@@ -27,7 +27,7 @@ fixed_step = 0.16666667
 sweep_exit = false
 
 [cylinders.rae]
-dual_pressure_bit = 211
+dual_pressure_bit = 40
 dual_pressure_scale = 0.75
 
 [dynbones.head]

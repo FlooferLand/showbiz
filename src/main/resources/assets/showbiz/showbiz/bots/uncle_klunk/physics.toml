@@ -1,5 +1,9 @@
 format = 1
 
+[cylinders.rae]
+dual_pressure_bit = 40
+dual_pressure_scale = 0.75
+
 [dynbones."Right Arm"]
 damping = 0.15
 elasticity = 0.1
