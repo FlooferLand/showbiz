@@ -439,13 +439,12 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
      * This function is kinda a workaround, I don't know what bug actually caused this to be needed in the first place
      */
     fun sendConnectionReset() {
-        show.data.signal.reset()
-        show.data.playing = false
+        show.data.tempReset()
         show.send()
 
-        video.data.bytes = byteArrayOf()
-        video.data.width = 0
-        video.data.height = 0
+        audio.sendTrigger(PackedAudioData.Action.Stop)
+
+        video.data.tempReset()
         video.data.timestamp = System.nanoTime()
         video.send()
     }

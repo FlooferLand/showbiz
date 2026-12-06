@@ -33,6 +33,8 @@ data class PackedVideoData(
 
     override fun tempReset() {
         bytes = byteArrayOf()
+        width = 0
+        height = 0
     }
 
     override fun merge(other: PackedVideoData): Boolean {
