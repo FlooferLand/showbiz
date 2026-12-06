@@ -4,6 +4,7 @@ import com.flooferland.showbiz.entities.DecorEntity
 import com.flooferland.showbiz.renderers.*
 import com.flooferland.showbiz.types.GeoWorkaroundRenderHook
 import com.mojang.blaze3d.vertex.PoseStack
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents
 import net.minecraft.client.Minecraft
@@ -21,23 +22,6 @@ object ClientWorldRender {
         val poseStack: PoseStack,
         val partialTicks: Float
     )
-
-    fun register() {
-        WorldRenderEvents.END.register { GeoWorkaroundRenderHook.inWorldPass = false }
-        WorldRenderEvents.BEFORE_ENTITIES.register { ctx ->
-            GeoWorkaroundRenderHook.inWorldPass = true
-            render(ctx, ::beforeEntities)
-        }
-        WorldRenderEvents.AFTER_ENTITIES.register { ctx ->
-            render(ctx, ::afterEntities)
-        }
-        WorldRenderEvents.AFTER_TRANSLUCENT.register { ctx ->
-            render(ctx, ::afterTranslucent)
-        }
-        WorldRenderEvents.LAST.register { ctx ->
-            render(ctx, ::last)
-        }
-    }
 
     private fun beforeEntities(ctx: RenderContext) {
 
@@ -63,6 +47,32 @@ object ClientWorldRender {
         CurtainBlockEntityRenderer.render(ctx)
         DebugDrawRenderer.render(ctx)
         DecorEntity.moveAll(ctx)
+    }
+
+    fun register() {
+        // Tracking events
+        ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register { entity, level ->
+
+        }
+        ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register { entity, level ->
+
+        }
+
+        // Render events
+        WorldRenderEvents.END.register { GeoWorkaroundRenderHook.inWorldPass = false }
+        WorldRenderEvents.BEFORE_ENTITIES.register { ctx ->
+            GeoWorkaroundRenderHook.inWorldPass = true
+            render(ctx, ::beforeEntities)
+        }
+        WorldRenderEvents.AFTER_ENTITIES.register { ctx ->
+            render(ctx, ::afterEntities)
+        }
+        WorldRenderEvents.AFTER_TRANSLUCENT.register { ctx ->
+            render(ctx, ::afterTranslucent)
+        }
+        WorldRenderEvents.LAST.register { ctx ->
+            render(ctx, ::last)
+        }
     }
 
     private inline fun render(ctx: WorldRenderContext?, action: (ctx: RenderContext) -> Unit) {
