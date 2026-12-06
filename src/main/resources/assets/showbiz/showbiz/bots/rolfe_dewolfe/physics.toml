@@ -21,8 +21,8 @@ elasticity = 0.05
 freeze_x = false
 
 [dynbones.earl_body]
-damping = 0.03
-elasticity = 0.003
+damping = 0.003
+elasticity = 0.02
 freeze_x = false
 
 [dynbones.earl_jaw]
