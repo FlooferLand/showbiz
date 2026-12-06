@@ -58,8 +58,7 @@ enum class ModBlocks {
         "speaker", ::SpeakerBlock,
         Properties.of()
             .strength(0.5f)
-            .sound(SoundType.WOOD)
-            .noOcclusion(),
+            .sound(SoundType.WOOD),
         modelPreset = BlockModelId.Custom,
         entity = Entity(::SpeakerBlockEntity, isGeckolib = false),
     ),
