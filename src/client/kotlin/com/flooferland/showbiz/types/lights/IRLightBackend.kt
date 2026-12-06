@@ -52,7 +52,7 @@ internal object IRLightBackend : BaseLightBackend(ModClientLights.BackendType.IR
             false, false,
             0f, 0f,
             0.2f, 0.3f,
-            light.shadows,
+            light.shadows && preferShadows,
             ownerId.grabId()
         )
     }
@@ -77,7 +77,7 @@ internal object IRLightBackend : BaseLightBackend(ModClientLights.BackendType.IR
             false, false,
             0.5f, 0.8f,
             0.5f, 0.5f,
-            light.shadows,
+            light.shadows && preferShadows,
             cookie.toFloat(), 0f, 1f, 0f,
             ownerId.grabId()
         )
@@ -134,7 +134,7 @@ internal object IRLightBackend : BaseLightBackend(ModClientLights.BackendType.IR
                 false, false,
                 0.2f, 0.2f,
                 0.5f, 0.0f,
-                light.shadows,
+                light.shadows && preferShadows,
                 -1f, 0f, 1f, 0f,
                 cornerId
             )

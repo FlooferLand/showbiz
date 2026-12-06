@@ -60,7 +60,8 @@ data class ModConfig(
     data class Light(
         var preferIRLights: Boolean = false,
         var preferVeil: Boolean = false,
-        var forceVanillaLighting: Boolean = false
+        var forceVanillaLighting: Boolean = false,
+        var shadows: Boolean = true
     )
 
     @Serializable

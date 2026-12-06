@@ -52,15 +52,15 @@ internal object VeilLightBackend : BaseLightBackend(ModClientLights.BackendType.
         if (level == null) return
         val inscattering = 3f
         val brightness = light.intensity * if (light.enabled) 3f else 0f
-        val occlusion = light.shadows
+        val occlusion = light.shadows && preferShadows
         val position = getPos(emitter, light) ?: return
 
         data.setColor(light.color.pack())
+        data.brightness = brightness
 
         when (light) {
             is PointLight -> if (data is PointLightData) {
                 runCatching { data.inscatteringStrength = inscattering }
-                data.brightness = brightness
                 data.radius = light.radius
                 data.setOcclusionEnabled(occlusion)
 
@@ -69,7 +69,6 @@ internal object VeilLightBackend : BaseLightBackend(ModClientLights.BackendType.
 
             is AreaLight -> if (data is AreaLightData) {
                 runCatching { data.inscatteringStrength = 0f }
-                data.brightness = brightness
                 data.distance = light.range
                 data.setSize(light.size.x.toDouble() * 0.48f, light.size.y.toDouble() * 0.48f)  // "In blocks" MY ASS
                 data.setOcclusionEnabled(occlusion)
@@ -81,7 +80,6 @@ internal object VeilLightBackend : BaseLightBackend(ModClientLights.BackendType.
             // NOTE: Spotlights only exist in modern Veil
             is SpotLight -> runCatching { if (data is foundry.veil.api.client.render.light.data.SpotLightData) {
                 data.inscatteringStrength = inscattering
-                data.brightness = brightness
                 data.distance = light.range
 
                 data.size = light.angle * Mth.DEG_TO_RAD

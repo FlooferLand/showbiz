@@ -1,5 +1,6 @@
 package com.flooferland.showbiz.types.lights
 
+import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.registry.ModClientLights
 import com.flooferland.showbiz.types.OwnerId
 import com.flooferland.showbiz.types.light.*
@@ -33,6 +34,7 @@ sealed class BaseLightBackend(val type: ModClientLights.BackendType) {
     open fun postRender(emitter: ILightEmitter, light: AbstractLight) {}
 
     val level: ClientLevel? get() = Minecraft.getInstance().level
+    val preferShadows get() = Showbiz.config.light.shadows
 
     protected fun log(text: String) {
         if (ShowbizEnv.isDev())
