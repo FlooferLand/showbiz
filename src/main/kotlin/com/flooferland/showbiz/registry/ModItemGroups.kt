@@ -27,7 +27,7 @@ enum class ModItemGroups {
         main.add(ModRecipes.DookPlush.outputProvider())
         main.add(ModRecipes.GullyDookPlush.outputProvider())
 
-        //region Deco
+        // Deco
         for (entry in ModDecoBlocks.children) {
             deco.add(entry.item.defaultInstance)
         }
@@ -37,7 +37,7 @@ enum class ModItemGroups {
         deco.add(ModRecipes.LargeRockProp.outputProvider())
         deco.add(ModRecipes.MediumRockProp.outputProvider())
         deco.add(ModRecipes.SmallRockProp.outputProvider())
-        //endregion
+        deco.add(ModRecipes.SmittysBackdrop.outputProvider())
     });
 
     enum class Section {

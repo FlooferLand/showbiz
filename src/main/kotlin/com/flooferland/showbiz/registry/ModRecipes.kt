@@ -256,6 +256,15 @@ enum class ModRecipes {
             ModItems.Prop.item.defaultInstance.apply { set(ModComponents.Prop.type, PropComponent(rl("small_rock"))) }
         }
     ),
+    SmittysBackdrop(
+        "B",
+        "C",
+        mapOf("C" to Ingredient(item="red_concrete"), "B" to Ingredient(item="redstone_lamp")),
+        id = "smittys_backdrop",
+        outputItem = {
+            ModItems.Prop.item.defaultInstance.apply { set(ModComponents.Prop.type, PropComponent(rl("smittys_backdrop"))) }
+        }
+    ),
 
     // DECORATIVE BLOCKS
     // TODO: Should automatically generate these by just specifying a material or something for each

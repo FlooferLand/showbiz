@@ -1,0 +1,32 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.unknown",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4.5,
+				"visible_bounds_offset": [0, 1.75, 0]
+			},
+			"bones": [
+				{
+					"name": "bone",
+					"pivot": [-4, 0, 4],
+					"cubes": [
+						{"origin": [13, 0, 3], "size": [10, 32, 2], "uv": [0, 53]},
+						{"origin": [-23, 42, 3], "size": [46, 2, 2], "inflate": 0.5, "uv": [0, 13]},
+						{"origin": [-10, 0, 3], "size": [23, 32, 2], "uv": [0, 18]},
+						{"origin": [-23, 32, 3], "size": [46, 10, 2], "uv": [0, 0]},
+						{"origin": [-21, 15, 2.75], "size": [8, 16, 0], "uv": [25, 62]},
+						{"origin": [-23, 0, 3], "size": [13, 32, 2], "uv": [51, 18]},
+						{"origin": [-19.75, 34.5, 2.75], "size": [6, 6, 0], "uv": [57, 62]},
+						{"origin": [14.75, 18, 2.75], "size": [7, 12, 0], "uv": [42, 62]},
+						{"origin": [-10, 33, 2.75], "size": [23, 8, 0], "uv": [25, 53]}
+					]
+				}
+			]
+		}
+	]
+}
