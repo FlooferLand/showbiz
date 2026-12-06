@@ -27,6 +27,8 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
 
     var backendName: StringWidget? = null
 
+    override fun isPauseScreen() = parent?.isPauseScreen ?: false
+
     override fun init() {
         categoryButtons.clear()
         configEntries.clear()
@@ -150,13 +152,19 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
     private inline fun <reified T: Any, V> setProp(prop: KProperty1<T, *>, propName: Component, category: T, value: V) {
         @Suppress("UNCHECKED_CAST")
         (prop as? KMutableProperty1<T, V>)?.set(category, value) ?: Showbiz.log.error("Failed to set '${propName.string}'")
+        saveAndUpdate()
     }
 
-    override fun removed() {
-        Showbiz.config = config
+    fun saveAndUpdate() {
+        Showbiz.log.debug("Updated config")
+        Showbiz.config = config.clone()
         Showbiz.config.save()
         ClientPackets.sendCapabilities()
         ModClientLights.reload()
+    }
+
+    override fun removed() {
+        saveAndUpdate()
         super.removed()
     }
 
