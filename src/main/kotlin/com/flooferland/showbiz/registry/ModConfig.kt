@@ -101,6 +101,7 @@ data class ModConfig(
     }
 
     companion object {
+        val default get() = ModConfig()
         val toml get() = Toml(
             inputConfig = TomlInputConfig(ignoreUnknownNames = true),
             outputConfig = TomlOutputConfig(ignoreDefaultValues = !ShowbizEnv.isDedicatedServer())

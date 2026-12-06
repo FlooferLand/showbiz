@@ -5,6 +5,9 @@ import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.registry.ModClientLights
 import com.flooferland.showbiz.registry.ModConfig
 import com.flooferland.showbiz.registry.PermissionSelector
+import com.flooferland.showbiz.utils.Extensions.gray
+import com.flooferland.showbiz.utils.Extensions.literal
+import com.flooferland.showbiz.utils.Extensions.literalParens
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.*
@@ -17,15 +20,23 @@ import kotlin.reflect.full.memberProperties
 typealias Category = String
 
 class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal("Showbiz Config")) {
+    val defaultConfig = ModConfig.default
     val config = Showbiz.config.clone()
 
-    data class ConfigWidget(val name: String, val widget: AbstractWidget, var nameWidget: StringWidget? = null)
     val configEntries = mutableMapOf<Category, MutableList<ConfigWidget>>()
 
     val categoryButtons = mutableListOf<Button>()
     var selectedCategory: String? = null
 
     var backendName: StringWidget? = null
+
+    data class ConfigWidget(
+        val name: String,
+        val widget: AbstractWidget,
+        var nameWidget: StringWidget? = null,
+        var defaultWidget: StringWidget? = null,
+        var defaultValue: Any? = null
+    )
 
     override fun isPauseScreen() = parent?.isPauseScreen ?: false
 
@@ -35,16 +46,12 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
         clearWidgets()
 
         runCatching {
-            for (categoryClass in ModConfig::class.nestedClasses) {
-                when (categoryClass) {
-                    ModConfig.Audio::class -> categoryAddWidgets("Audio", config.audio)
-                    ModConfig.Video::class -> categoryAddWidgets("Video", config.video)
-                    ModConfig.Light::class -> categoryAddWidgets("Light", config.light)
-                    ModConfig.Permissions::class -> categoryAddWidgets("Permissions", config.permissions)
-                    ModConfig.Addons::class -> categoryAddWidgets("Addons", config.addons)
-                    ModConfig.Debug::class -> categoryAddWidgets("Debug", config.debug)
-                    ModConfig.Other::class -> categoryAddWidgets("Other", config.other)
-                }
+            for (categoryProp in ModConfig::class.memberProperties) {
+                val category = categoryProp.get(config) ?: continue
+                val defaultCategory = categoryProp.get(defaultConfig) ?: continue
+
+                val categoryName = categoryProp.name.replaceFirstChar { it.uppercase() }
+                categoryAddWidgets(categoryName, category, defaultCategory)
             }
         }.onFailure { Showbiz.log.error("Failure adding config categories", it) }
 
@@ -65,7 +72,7 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
             if (selectedCategory == null) selectedCategory = categoryName
 
             // Category button
-            val categoryWidth = font.width(categoryName) + 15
+            val categoryWidth = font.width(categoryName) + 10
             val categoryButton = Button.builder(Component.literal(categoryName))
                 { b ->
                     selectedCategory = categoryName
@@ -73,6 +80,7 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
                     configEntries.forEach { (category, widgets) ->
                         widgets.forEach {
                             it.nameWidget?.visible = category == selectedCategory
+                            it.defaultWidget?.visible = category == selectedCategory
                             it.widget.visible = category == selectedCategory
                         }
                     }
@@ -87,24 +95,35 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
             xAcc += categoryWidth
 
             // Widgets
-            for ((widgetIndex, entry) in widgets.withIndex()) {
-                val location = widgetIndex + 1
+            var y = categoryButton.bottom + 3
+            for (entry in widgets) {
                 val (name, widget) = entry
-                val spacing = 40
-                val x = 20
-                val y = (location * spacing)
+                val x = 10
 
-                val nameHeight = (font.lineHeight * 1.7f).toInt()
-                val nameText = Component.translatable("config.prop.${categoryName.lowercase()}.$name")
+                val nameText = Component.translatable("config.prop.${categoryName.lowercase()}.$name").string.literalParens()
                 val nameWidget = StringWidget(x, y, width - x, 20, nameText, font).alignLeft()
                 nameWidget.visible = (selectedCategory == categoryName)
                 addRenderableWidget(nameWidget)
                 entry.nameWidget = nameWidget
+                y += font.lineHeight
+
+                val defaultValue = when (entry.defaultValue) {
+                    true -> "on"
+                    false -> "off"
+                    else -> entry.defaultValue.toString()
+                }
+                val defaultText = "Default: $defaultValue".literal.gray
+                val defaultWidget = StringWidget(x, y, width - x, 20, defaultText, font).alignLeft()
+                defaultWidget.visible = (selectedCategory == categoryName)
+                addRenderableWidget(defaultWidget)
+                entry.defaultWidget = defaultWidget
+                y += (font.lineHeight * 2f).toInt()
 
                 widget.x = x
-                widget.y = y + nameHeight
+                widget.y = y
                 widget.visible = (selectedCategory == categoryName)
                 addRenderableWidget(widget)
+                y += 25
             }
         }
 
@@ -120,12 +139,11 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
         }
     }
 
-    private inline fun <reified T: Any> categoryAddWidgets(categoryName: String, category: T) {
-        val props = T::class.memberProperties
-        props.forEach { prop ->
-            val categoryName = categoryName
+    private fun categoryAddWidgets(categoryName: String, category: Any, defaultCategory: Any) {
+        for (prop in category::class.memberProperties) {
             val propName = Component.literal(prop.name)
-            val propValue = prop.call(category) ?: return@forEach
+            val propValue = prop.getter.call(category) ?: continue
+            val propDefaultValue = prop.getter.call(defaultCategory)
 
             @Suppress("UNCHECKED_CAST")
             val widget = when (propValue) {
@@ -138,20 +156,33 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
                 is PermissionSelector -> CycleButton.builder<PermissionSelector> { Component.literal(it.name) }
                     .withInitialValue(propValue)
                     .withValues(PermissionSelector.entries)
-                    .create(Component.literal("Minimum")) { b, value ->
+                    .create(Component.literal("Minimum")) { _, value ->
                         setProp(prop, propName, category, value)
                     }
-                else -> { Showbiz.log.error("Prop of this type does not exist for ${propName.string}"); return@forEach }
+                else -> { Showbiz.log.error("Prop of this type does not exist for ${propName.string}"); continue }
             }
 
             val widgets = configEntries.getOrPut(categoryName) { mutableListOf() }
-            widgets.add(ConfigWidget(prop.name, widget))
+            widgets.add(ConfigWidget(prop.name, widget, defaultValue = propDefaultValue))
         }
     }
 
-    private inline fun <reified T: Any, V> setProp(prop: KProperty1<T, *>, propName: Component, category: T, value: V) {
-        @Suppress("UNCHECKED_CAST")
-        (prop as? KMutableProperty1<T, V>)?.set(category, value) ?: Showbiz.log.error("Failed to set '${propName.string}'")
+    @Suppress("UNCHECKED_CAST")
+    private fun getProp(prop: KProperty1<*, *>, propName: Component, category: Any): Any? {
+        return (prop as? KMutableProperty1<Any, Any>)?.get(category).also {
+            if (it == null) Showbiz.log.error("Failed to get '${propName.string}'")
+        }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun setProp(prop: KProperty1<*, *>, propName: Component, category: Any, value: Any) {
+        val mutableProp = prop as? KMutableProperty1<Any, Any>
+        if (mutableProp == null) {
+            Showbiz.log.error("Failed to set '${propName.string}'")
+            return
+        }
+
+        mutableProp.set(category, value)
         saveAndUpdate()
     }
 
