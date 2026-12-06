@@ -52,6 +52,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.packs.PackType
 import net.minecraft.world.InteractionResult
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
@@ -257,6 +258,7 @@ object ShowbizClient : ClientModInitializer {
         }
 
         // DARN YOU SPLIT SOURCESETS
+        MainClientBridge.getLocalPlayer = { Minecraft.getInstance()?.player as? Player }
         MainClientBridge.getEntityByUuid = { level, uuid -> (level as? ClientLevel)?.entitiesForRendering()?.firstOrNull { it.uuid == uuid } }
         MainClientBridge.reloadPacks = { packIds ->
             val minecraft = Minecraft.getInstance()

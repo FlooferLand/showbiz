@@ -8,17 +8,21 @@ import com.flooferland.showbiz.registry.ModSounds
 import com.flooferland.showbiz.types.IBot
 import com.flooferland.showbiz.types.SemVer
 import com.flooferland.showbiz.types.modelpart.ModelPartManager
+import com.flooferland.showbiz.utils.Extensions.gray
+import com.flooferland.showbiz.utils.Extensions.literal
 import com.flooferland.showbiz.utils.Extensions.markDirtyNotifyAll
 import com.flooferland.showbiz.utils.Extensions.notifyPermissionError
+import com.flooferland.showbiz.utils.Extensions.plus
+import com.flooferland.showbiz.utils.Extensions.reset
+import com.flooferland.showbiz.utils.Extensions.yellow
 import dev.ryanhcode.sable.companion.SableCompanion
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
-import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.common.ClientboundDisconnectPacket
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.level.block.entity.BlockEntity
-import java.time.Instant
+import kotlin.time.Instant
 
 /** Prevents Fabric's broken as hell packet system from silently not registering receivers on the same packet */
 object ServerPackets {
@@ -91,18 +95,16 @@ object ServerPackets {
                     return@runCatching
                 }
 
-                val clientStamp = Instant.ofEpochSecond(packet.buildStamp)
-                val serverStamp = Instant.ofEpochSecond(UpdateChecker.buildStamp)
+                val padSecs = 30
+                val clientStamp = Instant.fromEpochSeconds(packet.buildStamp)
+                val serverStamp = Instant.fromEpochSeconds(UpdateChecker.buildStamp)
 
-                if (serverStamp > clientStamp) {
-                    val reason = Component.literal("The Showbiz mod is out of date.\n\n")
-                        .append(Component.literal("Your version was built on $clientStamp\n"))
-                        .append(Component.literal("Server version was built on $serverStamp"))
+                if (serverStamp.epochSeconds > clientStamp.epochSeconds + padSecs) {
+                    val reason = "The Showbiz mod is out of date.\n\n".literal + "Your version was built on $clientStamp\n" + "Server version was built on $serverStamp"
                     player.connection.send(ClientboundDisconnectPacket(reason))
                     return@listen
-                } else if (serverStamp < clientStamp) {
-                    val text = Component.literal("Your Showbiz mod is newer than the one installed on the server")
-                        .withStyle(ChatFormatting.YELLOW)
+                } else if (serverStamp.epochSeconds + padSecs < clientStamp.epochSeconds) {
+                    val text = "Your Showbiz mod is newer than the one installed on the server".literal.yellow
                     player.displayClientMessage(text, false)
                 }
             }
@@ -122,10 +124,10 @@ object ServerPackets {
 
                 // Checking presence
                 if (!playerAddons.containsKey(addonId)) {
-                    val reason = Component.literal("Missing Showbiz addon ").append(Component.literal("$addonId v${addon.manifest.addon.version}").withStyle(ChatFormatting.YELLOW))
-                        .append(Component.literal("\n\n").withStyle(ChatFormatting.RESET))
-                        .append(Component.literal("Installed addons:\n").append("[${playerAddons.keys.sorted().joinToString(", ")}]\n\n"))
-                        .append(Component.literal("Server addons:\n").append("[${Showbiz.addons.keys.sorted().joinToString(", ")}]\n\n"))
+                    val reason = ("Missing Showbiz addon ".literal + "$addonId v${addon.manifest.addon.version}".literal.yellow)
+                        .append("\n\n".literal.reset)
+                        .append("Installed addons:\n" + "[${playerAddons.keys.sorted().joinToString(", ")}]\n\n")
+                        .append("Server addons:\n" + "[${Showbiz.addons.keys.sorted().joinToString(", ")}]\n\n")
                     if (badAddon(reason)) return@listen
                 }
 
@@ -139,7 +141,7 @@ object ServerPackets {
                 // Comparing
                 if (playerVersion.lesserThan(serverVersion) ?: false) {
                     val reason = Component.literal("Showbiz addon out of date: ")
-                        .append(Component.literal(addonId).withStyle(ChatFormatting.GRAY))
+                        .append(addonId.literal.gray)
                         .append(" (v${playerVersion})\n")
                         .append("v$serverVersion is installed on the server")
                     if (badAddon(reason)) return@listen

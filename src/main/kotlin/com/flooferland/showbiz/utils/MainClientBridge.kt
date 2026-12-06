@@ -1,6 +1,7 @@
 package com.flooferland.showbiz.utils
 
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
 import java.util.*
 
@@ -11,4 +12,5 @@ import java.util.*
 object MainClientBridge {
     var getEntityByUuid: (level: Level, uuid: UUID) -> Entity? = { level, uuid -> null }
     var reloadPacks: (Set<String>) -> Unit = {}
+    var getLocalPlayer: () -> Player? = { null }
 }
