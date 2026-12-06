@@ -1,15 +1,12 @@
 package com.flooferland.showbiz.renderers
 
 import com.flooferland.showbiz.ClientPackets
+import com.flooferland.showbiz.ClientWorldRender
 import com.flooferland.showbiz.network.packets.JukeboxLyricPacket
 import com.flooferland.showbiz.utils.DrawUtils
-import com.mojang.blaze3d.vertex.PoseStack
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.ChatFormatting
-import net.minecraft.client.multiplayer.ClientLevel
-import net.minecraft.client.player.LocalPlayer
-import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.world.level.ClipContext
@@ -22,7 +19,7 @@ object JukeboxLyricRenderer {
     val jukeboxes = mutableMapOf<BlockPos, JukeboxData>()
     val playerMaxDistSqr = 16.0f.let { it * it }
 
-    fun render(level: ClientLevel, player: LocalPlayer, buffer: MultiBufferSource.BufferSource, poseStack: PoseStack) {
+    fun render(ctx: ClientWorldRender.RenderContext) = with(ctx) {
         for ((blockPos, data) in jukeboxes) {
             val (entity, lyric) = data
             if (lyric.isEmpty()) continue

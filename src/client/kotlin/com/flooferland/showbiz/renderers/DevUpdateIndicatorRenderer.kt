@@ -1,5 +1,6 @@
 package com.flooferland.showbiz.renderers
 
+import com.flooferland.showbiz.ClientWorldRender
 import com.flooferland.showbiz.ShowbizClient
 import com.flooferland.showbiz.blocks.base.FacingEntityBlock
 import com.flooferland.showbiz.types.math.Color4l
@@ -8,12 +9,8 @@ import com.flooferland.showbiz.types.updateindicator.DevUpdateIndicator.Companio
 import com.flooferland.showbiz.utils.ClientExtensions.translateVoxel
 import com.flooferland.showbiz.utils.DrawUtils
 import com.flooferland.showbiz.utils.Extensions.bytesToFriendlySize
-import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import net.minecraft.ChatFormatting
-import net.minecraft.client.Minecraft
-import net.minecraft.client.multiplayer.ClientLevel
-import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.network.chat.Component
 import net.minecraft.world.phys.AABB
@@ -29,14 +26,13 @@ object DevUpdateIndicatorRenderer {
         return color
     }
 
-    fun render(mc: Minecraft, buffer: MultiBufferSource.BufferSource, poseStack: PoseStack) {
-        if (!DevUpdateIndicator.isEnabled()) return
+    fun render(ctx: ClientWorldRender.RenderContext) = with(ctx) {
+        if (!DevUpdateIndicator.isEnabled()) return@with
 
         val size = 0.125
 
         DevUpdateIndicator.indicators.entries.removeIf { it.key.isRemoved }
         for ((entity, indicator) in DevUpdateIndicator.indicators) {
-            val level = entity.level as? ClientLevel ?: continue
             val state = indicator.state
             val entityPos = Vec3(entity.blockPos.x.toDouble(), entity.blockPos.y.toDouble(), entity.blockPos.z.toDouble())
             val localPos = state.pos ?: continue

@@ -12,36 +12,60 @@ import net.minecraft.client.player.LocalPlayer
 import net.minecraft.client.renderer.MultiBufferSource
 
 object ClientWorldRender {
-    fun register() {
-        WorldRenderEvents.BEFORE_ENTITIES.register { GeoWorkaroundRenderHook.inWorldPass = true }
-        WorldRenderEvents.END.register { GeoWorkaroundRenderHook.inWorldPass = false }
-        WorldRenderEvents.AFTER_ENTITIES.register { ctx ->
-            render(ctx) { mc, _, _, buffer, poseStack, partialTick ->
-                StackPlacePreviewRenderer.render(mc, buffer, poseStack, partialTick)
-            }
-        }
+    data class RenderContext(
+        val ctx: WorldRenderContext,
+        val mc: Minecraft,
+        val level: ClientLevel,
+        val player:LocalPlayer,
+        val buffer: MultiBufferSource.BufferSource,
+        val poseStack: PoseStack,
+        val partialTicks: Float
+    )
 
+    fun register() {
+        WorldRenderEvents.END.register { GeoWorkaroundRenderHook.inWorldPass = false }
+        WorldRenderEvents.BEFORE_ENTITIES.register { ctx ->
+            GeoWorkaroundRenderHook.inWorldPass = true
+            render(ctx, ::beforeEntities)
+        }
+        WorldRenderEvents.AFTER_ENTITIES.register { ctx ->
+            render(ctx, ::afterEntities)
+        }
+        WorldRenderEvents.AFTER_TRANSLUCENT.register { ctx ->
+            render(ctx, ::afterTranslucent)
+        }
         WorldRenderEvents.LAST.register { ctx ->
-            render(ctx) { mc, level, player, buffer, poseStack, partialTick ->
-                DevUpdateIndicatorRenderer.render(mc, buffer, poseStack)
-                JukeboxLyricRenderer.render(level, player, buffer, poseStack)
-                CollidePartEntityRenderer.render(mc, buffer, poseStack)
-                ModelPartEntityRenderer.render(mc, buffer, poseStack)
-                CurtainBlockEntityRenderer.render(mc, buffer, poseStack)
-                ProgrammerBlockEntityRenderer.render(mc, buffer, poseStack)
-                BotEntityRenderer.render(mc, buffer, poseStack)
-                ConnectionRenderer.draw(player, buffer, partialTick)
-                ConnectionRenderer.renderDeferred(poseStack, buffer)
-                DebugDrawRenderer.render(mc, buffer, poseStack)
-                DecorEntity.moveAll(ctx)
-            }
+            render(ctx, ::last)
         }
     }
 
-    private inline fun render(
-        ctx: WorldRenderContext?,
-        action: (Minecraft, ClientLevel, LocalPlayer, MultiBufferSource.BufferSource, PoseStack, Float) -> Unit
-    ) {
+    private fun beforeEntities(ctx: RenderContext) {
+
+    }
+
+    private fun afterEntities(ctx: RenderContext) {
+        StackPlacePreviewRenderer.render(ctx)
+    }
+
+    private fun afterTranslucent(ctx: RenderContext) {
+
+    }
+
+    private fun last(ctx: RenderContext) {
+        DevUpdateIndicatorRenderer.render(ctx)
+        JukeboxLyricRenderer.render(ctx)
+        CollidePartEntityRenderer.render(ctx)
+        ModelPartEntityRenderer.render(ctx)
+        ProgrammerBlockEntityRenderer.render(ctx)
+        BotEntityRenderer.render(ctx)
+        ConnectionRenderer.draw(ctx)
+        ConnectionRenderer.renderDeferred(ctx)
+        CurtainBlockEntityRenderer.render(ctx)
+        DebugDrawRenderer.render(ctx)
+        DecorEntity.moveAll(ctx)
+    }
+
+    private inline fun render(ctx: WorldRenderContext?, action: (ctx: RenderContext) -> Unit) {
         if (ctx == null) return
         val mc = Minecraft.getInstance() ?: return
         val player = mc.player ?: return
@@ -54,7 +78,8 @@ object ClientWorldRender {
         poseStack.pushPose()
         poseStack.translate(-cam.position.x, -cam.position.y, -cam.position.z)
         try {
-            action(mc, level, player, buffer, poseStack, partialTick)
+            val renderCtx = RenderContext(ctx = ctx, mc = mc, level = level, player = player, buffer = buffer, poseStack = poseStack, partialTicks = partialTick)
+            action(renderCtx)
             buffer.endBatch()
         } catch (throwable: Throwable) {
             Showbiz.log.error("Render error", throwable)

@@ -1,22 +1,24 @@
 package com.flooferland.showbiz.entities
 
-import net.minecraft.client.multiplayer.*
-import net.minecraft.nbt.*
-import net.minecraft.network.syncher.*
-import net.minecraft.world.entity.*
-import net.minecraft.world.level.*
-import net.minecraft.world.phys.*
+import com.flooferland.showbiz.ClientWorldRender
 import com.flooferland.showbiz.registry.ModClientEntities
 import com.flooferland.showbiz.types.IBot
 import com.flooferland.showbiz.types.IBotAttachment
 import com.flooferland.showbiz.types.ResourceId
 import com.flooferland.showbiz.types.math.Vec2f
-import java.util.WeakHashMap
-import java.util.concurrent.atomic.AtomicInteger
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
+import net.minecraft.client.multiplayer.ClientLevel
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.syncher.SynchedEntityData
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.EntityDimensions
+import net.minecraft.world.entity.Pose
+import net.minecraft.world.level.Level
+import net.minecraft.world.phys.Vec3
 import software.bernie.geckolib.animatable.GeoEntity
 import software.bernie.geckolib.animation.AnimatableManager
 import software.bernie.geckolib.util.GeckoLibUtil
+import java.util.*
+import java.util.concurrent.atomic.AtomicInteger
 
 class DecorEntity(level: Level, val boneName: String? = null, val decorId: Id = Id.PomPom, val owner: IBot? = null) : Entity(ModClientEntities.Decor.type, level), GeoEntity {
     override fun isInvulnerable() = true
@@ -84,7 +86,7 @@ class DecorEntity(level: Level, val boneName: String? = null, val decorId: Id = 
          * Workaround required for shaders to work.
          * Called at the end of world rendering
          */
-        fun moveAll(ctx: WorldRenderContext) {
+        fun moveAll(ctx: ClientWorldRender.RenderContext) = with(ctx) {
             decorEntities.forEach { (botEntity, entities) ->
                 entities.forEach { it.moveTo(it.newPos) }
             }

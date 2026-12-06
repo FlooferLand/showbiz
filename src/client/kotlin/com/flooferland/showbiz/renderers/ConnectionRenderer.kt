@@ -1,5 +1,6 @@
 package com.flooferland.showbiz.renderers
 
+import com.flooferland.showbiz.ClientWorldRender
 import com.flooferland.showbiz.items.WandItem
 import com.flooferland.showbiz.registry.ModComponents
 import com.flooferland.showbiz.registry.ModItems
@@ -57,12 +58,11 @@ object ConnectionRenderer {
         typealias Call = (pose: PoseStack, consumer: BufferBuilder) -> Unit
     }
 
-    fun draw(player: Player, source: MultiBufferSource.BufferSource, partialTick: Float) {
+    fun draw(ctx: ClientWorldRender.RenderContext) = with(ctx) {
         queued.clear(); queuedText.clear()
-        if (!isHoldingWand(player)) return
-        val level = player.level() ?: return
-        if (shouldShowDetail(player)) queueRenderDetailed(player, level, partialTick) else queueRenderSimple(player, level, partialTick)
-        queueHeldConnection(player, level, partialTick)
+        if (!isHoldingWand(player)) return@with
+        if (shouldShowDetail(player)) queueRenderDetailed(player, level, partialTicks) else queueRenderSimple(player, level, partialTicks)
+        queueHeldConnection(player, level, partialTicks)
     }
 
     //region Queue draw utils stuff
@@ -247,10 +247,8 @@ object ConnectionRenderer {
 
     //region Render methods
 
-    fun renderDeferred(pose: PoseStack, buffer: MultiBufferSource.BufferSource) {
-        val mc = Minecraft.getInstance() ?: return
-
-        val tesselator = Tesselator.getInstance() ?: return
+    fun renderDeferred(ctx: ClientWorldRender.RenderContext) = with(ctx) {
+        val tesselator = Tesselator.getInstance() ?: return@with
         RenderSystem.disableDepthTest()
         RenderSystem.enableBlend()
         RenderSystem.blendFuncSeparate(
@@ -263,11 +261,11 @@ object ConnectionRenderer {
         RenderSystem.setShader(GameRenderer::getPositionColorShader)
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f)
 
-        pose.pushPose()
+        poseStack.pushPose()
         val layers = queued.toList().groupBy { it.layer }.toSortedMap()
         for ((layer, draws) in layers) {
             val builder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_NORMAL)
-            for (draw in draws) draw.call(pose, builder)
+            for (draw in draws) draw.call(poseStack, builder)
             builder.build()?.let { mesh ->
                 RenderSystem.disableDepthTest()
                 RenderSystem.depthMask(layer.depthWrite)
@@ -277,14 +275,14 @@ object ConnectionRenderer {
 
         run {
             for (text in queuedText.toList()) {
-                DrawUtils.drawText(pose, Vec3(text.x.toDouble(), text.y.toDouble(), text.z.toDouble()), text.value, buffer) {
+                DrawUtils.drawText(poseStack, Vec3(text.x.toDouble(), text.y.toDouble(), text.z.toDouble()), text.value, buffer) {
                     it.drawBackground = false
                 }
             }
         }
         RenderSystem.enableDepthTest()
         RenderSystem.depthMask(true)
-        pose.popPose()
+        poseStack.popPose()
     }
 
     private fun deferRender(layer: DrawLayer = DrawLayer.Solid, call: QueuedDraw.Call) {

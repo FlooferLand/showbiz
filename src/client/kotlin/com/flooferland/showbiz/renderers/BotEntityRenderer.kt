@@ -1,5 +1,6 @@
 package com.flooferland.showbiz.renderers
 
+import com.flooferland.showbiz.ClientWorldRender
 import com.flooferland.showbiz.ShowbizClient
 import com.flooferland.showbiz.entities.BotEntity
 import com.flooferland.showbiz.models.BotModel
@@ -9,7 +10,6 @@ import com.flooferland.showbiz.types.BotErrors
 import com.flooferland.showbiz.utils.DrawUtils
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.ChatFormatting
-import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.culling.Frustum
 import net.minecraft.client.renderer.entity.EntityRendererProvider
@@ -33,11 +33,11 @@ class BotEntityRenderer(ctx: EntityRendererProvider.Context) : GeoFixedEntityRen
     }
 
     companion object {
-        fun render(mc: Minecraft, buffer: MultiBufferSource.BufferSource, poseStack: PoseStack) {
+        fun render(ctx: ClientWorldRender.RenderContext) = with(ctx) {
             // Debug screen
             val entity = mc.crosshairPickEntity
             if (mc.debugOverlay?.showDebugScreen() == true && entity is BotEntity) {
-                val bot = ShowbizClient.bots[entity.botId] ?: return
+                val bot = ShowbizClient.bots[entity.botId] ?: return@with
                 val text = Component.empty()
                 listOf(
                     Component.literal("${entity.botId}:${entity.botVariant}"),

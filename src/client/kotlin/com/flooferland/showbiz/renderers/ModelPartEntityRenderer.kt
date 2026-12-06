@@ -1,9 +1,9 @@
 package com.flooferland.showbiz.renderers
 
+import com.flooferland.showbiz.ClientWorldRender
 import com.flooferland.showbiz.entities.ModelPartEntity
 import com.flooferland.showbiz.utils.DrawUtils
 import com.mojang.blaze3d.vertex.PoseStack
-import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.entity.EntityRenderer
 import net.minecraft.client.renderer.entity.EntityRendererProvider
@@ -16,11 +16,11 @@ class ModelPartEntityRenderer(val context: EntityRendererProvider.Context) : Ent
     companion object {
         var prevPick: Entity? = null
         var pickZoom = 0f
-        fun render(mc: Minecraft, buffer: MultiBufferSource.BufferSource, poseStack: PoseStack) {
+        fun render(ctx: ClientWorldRender.RenderContext) = with(ctx) {
             val entity = mc.crosshairPickEntity as? ModelPartEntity ?: run {
                 prevPick = null
                 pickZoom = 0f
-                return
+                return@with
             }
 
             val text = entity.getName()

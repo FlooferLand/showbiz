@@ -1,5 +1,6 @@
 package com.flooferland.showbiz.renderers
 
+import com.flooferland.showbiz.ClientWorldRender
 import com.flooferland.showbiz.blocks.CurtainBlock
 import com.flooferland.showbiz.blocks.entities.CurtainBlockEntity
 import com.flooferland.showbiz.utils.ClientExtensions.crosshairPickBlock
@@ -204,16 +205,15 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
 
         // Drawing group text
         // Rendered as in the world last render event otherwise curtains draw over it
-        fun render(mc: Minecraft, buffer: MultiBufferSource.BufferSource, poseStack: PoseStack) {
-            val level = mc.level ?: return
+        fun render(ctx: ClientWorldRender.RenderContext) = with(ctx) {
             val blockEntity = run {
-                if (mc.player?.isCrouching != true) return@run null
+                if (!player.isCrouching) return@run null
                 val blockPos = mc.crosshairPickBlock ?: return@run null
                 level.getBlockEntity(blockPos) as? CurtainBlockEntity ?: return@run null
             }
             if (blockEntity == null) {
                 zoom = 0.15f
-                return
+                return@with
             }
             if (zoom > 0f) {
                 zoom = (zoom - (mc.timer.realtimeDeltaTicks * 0.08f)).coerceAtLeast(0f)

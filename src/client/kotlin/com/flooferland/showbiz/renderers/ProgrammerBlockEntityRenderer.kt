@@ -1,5 +1,6 @@
 package com.flooferland.showbiz.renderers
 
+import com.flooferland.showbiz.ClientWorldRender
 import com.flooferland.showbiz.blocks.base.FacingEntityBlock
 import com.flooferland.showbiz.blocks.entities.ProgrammerBlockEntity
 import com.flooferland.showbiz.types.entity.PlayerProgrammingData
@@ -11,7 +12,6 @@ import com.flooferland.showbiz.utils.Extensions.plusAssign
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import net.minecraft.ChatFormatting
-import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
@@ -47,7 +47,7 @@ class ProgrammerBlockEntityRenderer(ctx: BlockEntityRendererProvider.Context) : 
     }
 
     companion object {
-        fun render(mc: Minecraft, buffer: MultiBufferSource.BufferSource, poseStack: PoseStack) {
+        fun render(ctx: ClientWorldRender.RenderContext) = with(ctx) {
 
         }
     }

@@ -1,17 +1,15 @@
 package com.flooferland.showbiz.renderers
 
+import com.flooferland.showbiz.ClientWorldRender
 import com.flooferland.showbiz.ShowbizClient
 import com.flooferland.showbiz.types.math.Color4
 import com.flooferland.showbiz.utils.DebugDraw
 import com.flooferland.showbiz.utils.DrawUtils
-import com.mojang.blaze3d.vertex.PoseStack
-import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
 
 object DebugDrawRenderer {
-    fun render(mc: Minecraft, buffer: MultiBufferSource.BufferSource, poseStack: PoseStack) {
-        if (!DebugDraw.enabled) return
+    fun render(ctx: ClientWorldRender.RenderContext) = with(ctx) {
+        if (!DebugDraw.enabled) return@with
 
         val consumer = buffer.getBuffer(RenderType.gui())
         while (DebugDraw.queued.isNotEmpty()) {

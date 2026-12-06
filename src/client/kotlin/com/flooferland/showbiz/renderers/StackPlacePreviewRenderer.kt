@@ -1,15 +1,14 @@
 package com.flooferland.showbiz.renderers
 
+import com.flooferland.showbiz.ClientWorldRender
 import com.flooferland.showbiz.types.stackplace.IStackEntityPreview
 import com.flooferland.showbiz.types.stackplace.IStackPlacement
 import com.flooferland.showbiz.utils.Extensions.getHeldItem
 import com.flooferland.showbiz.utils.Extensions.literal
 import com.flooferland.showbiz.utils.Extensions.red
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import dev.ryanhcode.sable.companion.SableCompanion
-import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.LevelRenderer
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
@@ -25,32 +24,30 @@ object StackPlacePreviewRenderer {
     private var lastStack: ItemStack = ItemStack.EMPTY
     private var cachedEntity: Entity? = null
 
-    fun render(mc: Minecraft, buffer: MultiBufferSource.BufferSource, poseStack: PoseStack, partialTicks: Float) {
-        val player = mc.player ?: return
-        val level = mc.level ?: return
+    fun render(ctx: ClientWorldRender.RenderContext) = with(ctx) {
         val heldStack = player.getHeldItem { it.item is IStackPlacement } ?: run {
             if (!lastStack.isEmpty && player.getHeldItem { it != lastStack } != null) {
                 player.displayClientMessage(Component.empty(), true)
             }
             lastStack = ItemStack.EMPTY
-            return
+            return@with
         }
-        val heldItem = heldStack.item as? IStackPlacement ?: return
-        val hitResult = mc.hitResult as? BlockHitResult ?: return
+        val heldItem = heldStack.item as? IStackPlacement ?: return@with
+        val hitResult = mc.hitResult as? BlockHitResult ?: return@with
         if (!heldItem.canPlaceAt(level, hitResult)) {
             if (!level.getBlockState(hitResult.blockPos).isAir) {
                 player.displayClientMessage("Can't place here!".literal.red, true)
             }
             cachedEntity = null
             lastStack = heldStack
-            return
+            return@with
         }
 
         val entity = cachedEntity.let { entity ->
             if (entity == null || heldStack != lastStack)
                 return@let heldItem.getEntity(level, heldStack)
             entity
-        } ?: return
+        } ?: return@with
         heldItem.placeEntity(entity, player, hitResult)
         if (entity is IStackEntityPreview) {
             entity.tickPreview()
