@@ -42,6 +42,14 @@ class SpeakerBlock(props: Properties) : FacingEntityBlock(props) {
         return shapes.getCachedOrRotate(facing)
     }
 
+    override fun getCollisionShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
+        return Shapes.block()
+    }
+
+    override fun useShapeForLightOcclusion(state: BlockState): Boolean {
+        return true
+    }
+
     override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): ItemInteractionResult? {
         return if (stack.item is BlockItem) ItemInteractionResult.FAIL else ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
     }
