@@ -9,6 +9,7 @@ import com.flooferland.showbiz.registry.ModItems
 import com.flooferland.showbiz.types.entity.PlayerProgrammingData
 import com.flooferland.showbiz.utils.Extensions.generateHorizontal
 import com.flooferland.showbiz.utils.Extensions.getCachedOrRotate
+import com.flooferland.showbiz.utils.Extensions.markDirtyNotifyAll
 import com.flooferland.showbiz.utils.Sounds
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -62,8 +63,8 @@ class ProgrammerBlock(props: Properties) : FacingEntityBlock(props), CustomBlock
     override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult): InteractionResult {
         if (player.isHolding(ModItems.Wand.item)) return InteractionResult.PASS
         val data = PlayerProgrammingData.getFromPlayer(player)
-        val blockEntity = level.getBlockEntity(pos) as? ProgrammerBlockEntity ?: return InteractionResult.FAIL
-        if (!player.mayInteractWith(blockEntity)) return InteractionResult.PASS
+        val entity = level.getBlockEntity(pos) as? ProgrammerBlockEntity ?: return InteractionResult.FAIL
+        if (!player.mayInteractWith(entity)) return InteractionResult.PASS
         if (data.active && data.blockPos != pos) {
             player.displayClientMessage(Component.literal("You're already programming!"), true)
             return InteractionResult.FAIL
@@ -72,14 +73,15 @@ class ProgrammerBlock(props: Properties) : FacingEntityBlock(props), CustomBlock
         data.active = !data.active
         if (data.active) {
             data.blockPos = pos
-            blockEntity.operators.add(player)
+            entity.operators.add(player)
             Sounds.serverPlayer(player).enter()
         } else {
             data.blockPos = null
-            blockEntity.operators.remove(player)
+            entity.operators.remove(player)
             Sounds.serverPlayer(player).exit()
         }
         data.saveToPlayer(player)
+        entity.markDirtyNotifyAll()
 
         return InteractionResult.SUCCESS
     }
