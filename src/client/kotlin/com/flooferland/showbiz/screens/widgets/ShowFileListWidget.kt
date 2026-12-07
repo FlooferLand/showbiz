@@ -1,15 +1,18 @@
 package com.flooferland.showbiz.screens.widgets
 
-import net.minecraft.*
-import net.minecraft.client.*
-import net.minecraft.client.gui.*
-import net.minecraft.client.gui.components.*
-import net.minecraft.network.chat.*
-import net.minecraft.resources.*
-import net.minecraft.util.*
 import com.flooferland.showbiz.Showbiz
+import com.flooferland.showbiz.types.BitChartStore
 import com.flooferland.showbiz.types.ShowFileInfo
+import com.flooferland.showbiz.utils.Extensions.literal
+import com.flooferland.showbiz.utils.Extensions.yellow
 import com.mojang.blaze3d.systems.RenderSystem
+import net.minecraft.ChatFormatting
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.components.*
+import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.util.CommonColors
 
 /** Lists shw files mainly for [com.flooferland.showbiz.screens.ReelManagerScreen] (or anything that requires a show file listing) */
 class ShowFileListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSelectionList<ShowFileListWidget.FileEntry>(Minecraft.getInstance(), width, height, y, 15) {
@@ -86,7 +89,7 @@ class ShowFileListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObj
             .also {
                 val color = 0xFF24D3F9.toInt()
                 it.message = Component.literal("V").withColor(color)
-                it.tooltip = Tooltip.create(Component.literal("Has a video").withColor(color))
+                it.tooltip = Tooltip.create(if (ext in BitChartStore.verityExt) "Has a verity".literal.yellow else "Has a video".literal.withColor(color))
             }
             .alignRight()!!
 

@@ -54,6 +54,8 @@ class BitChartStore {
     }
 
     companion object {
+        val verityExt = listOf("verityshw", "vshw")
+
         const val RAE_ID = "rae"
         const val WP5_ID = "wp5"
         const val FAZ_ID = "faz"
