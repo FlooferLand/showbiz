@@ -5,6 +5,7 @@ import com.flooferland.showbiz.entities.FloodlightEntity
 import com.flooferland.showbiz.items.base.FancyItem
 import com.flooferland.showbiz.registry.ModComponents
 import com.flooferland.showbiz.types.stackplace.IStackPlacement
+import com.flooferland.showbiz.utils.roundDegrees
 import net.minecraft.core.Direction
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerLevel
@@ -14,11 +15,11 @@ import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
-import kotlin.math.round
 
 class FloodlightItem(id: ResourceLocation, properties: Properties) : FancyItem(id, properties), IStackPlacement {
     override val placementSettings = IStackPlacement.PlacementSettings(
-        canHangDown = true
+        canHangDown = true,
+        faceAway = true
     )
 
     override fun useOn(ctx: UseOnContext): InteractionResult {
@@ -31,11 +32,13 @@ class FloodlightItem(id: ResourceLocation, properties: Properties) : FancyItem(i
         val canPlaceOnBlock = (ctx.clickedFace == Direction.DOWN || ctx.clickedFace == Direction.UP)
         if (ctx.hand == InteractionHand.MAIN_HAND && canPlaceOnBlock) {
             val floodlight = stack.get(ModComponents.Floodlight.type) ?: return InteractionResult.PASS
-            floodlight.turn.x = round(ctx.rotation * 100f) / 100f
+            floodlight.turn.x = roundDegrees(ctx.rotation)
 
             if (canPlaceAt(ctx)) {
                 val entity = FloodlightEntity(level, floodlight)
                 placeEntity(entity, ctx)
+                entity.turn.x = roundDegrees(entity.yRot)
+                entity.updateYaw(entity.turn.x)
                 entity.supportBlock = pos
                 entity.supportBlockLoc = ctx.clickLocation
                 level.addFreshEntity(entity)

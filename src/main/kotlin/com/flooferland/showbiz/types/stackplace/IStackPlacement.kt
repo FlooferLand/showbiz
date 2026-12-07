@@ -20,7 +20,7 @@ import kotlin.math.round
 import kotlin.math.sin
 
 interface IStackPlacement {
-    data class PlacementSettings(var canHangDown: Boolean = false)
+    data class PlacementSettings(var canHangDown: Boolean = false, var faceAway: Boolean = false)
 
     val placementSettings: PlacementSettings
         get() = PlacementSettings()
@@ -54,7 +54,8 @@ interface IStackPlacement {
             }
         }
 
-        var worldYaw = player.yRot + 180f
+        var worldYaw = player.yRot
+        if (!placementSettings.faceAway) worldYaw += 180f
         if (player.isCrouching) {
             pos = pos.voxelSnap(4.0)
             worldYaw = round(worldYaw / 45f) * 45f

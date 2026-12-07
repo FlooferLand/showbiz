@@ -97,7 +97,6 @@ class SpotlightBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(
             orientation.transformInverse(localDir)
         }
 
-        light?.enabled = clientValue >= 0f
         light?.range = 25f
         light?.angle = angle
         light?.shadows = shadows

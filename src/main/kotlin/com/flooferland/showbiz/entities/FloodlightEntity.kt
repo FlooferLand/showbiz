@@ -30,6 +30,7 @@ import com.flooferland.showbiz.utils.Extensions.getFloatOrNull
 import com.flooferland.showbiz.utils.Extensions.getIntOrNull
 import com.flooferland.showbiz.utils.Extensions.getLongOrNull
 import com.flooferland.showbiz.utils.lerp
+import com.flooferland.showbiz.utils.roundDegrees
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
@@ -91,7 +92,6 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
     var clientEndPos = Vec3.ZERO!!
 
     init {
-        updateYaw(turn.x)
         refreshDimensions()
         updatePersistentData { addAdditionalSaveData(it) }
     }
@@ -104,11 +104,14 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
             .coerceIn(Redstone.SIGNAL_MIN, Redstone.SIGNAL_MAX)
     }
 
+    override fun setLevel(level: Level) {
+        super.setLevel(level)
+        updateState()
+    }
+
     override fun tick() {
         super.tick()
-
         updateState()
-        if (yRot != turn.x) updateYaw(turn.x)
     }
 
     override fun tickPreview() {
@@ -131,7 +134,6 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
             orientation.transformInverse(localDir)
         }
 
-        light?.enabled = clientValue >= 0f
         light?.range = 25f
         light?.angle = angle
         light?.shadows = shadows
@@ -248,12 +250,14 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
     }
 
     fun updateYaw(yaw: Float) {
-        yRot = turn.x
-        yRotO = turn.x
-        yHeadRot = turn.x
-        yHeadRotO = turn.x
-        yBodyRot = turn.x
-        yBodyRotO = turn.x
+        val yaw = roundDegrees(yaw)
+        turn.x = yaw
+        yRot = yaw
+        yRotO = yaw
+        yHeadRot = yaw
+        yHeadRotO = yaw
+        yBodyRot = yaw
+        yBodyRotO = yaw
     }
 
     companion object {

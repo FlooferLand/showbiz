@@ -7,6 +7,7 @@ import com.flooferland.showbiz.utils.Extensions.count
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.resources.ResourceLocation
+import kotlin.math.round
 import kotlin.math.roundToInt
 
 
@@ -75,6 +76,12 @@ fun lerp(a: Float, b: Float, t: Float): Float {
     return a * (1.0f - t) + b * t
 }
 
+/** Forces the range -180 to 180 */
+fun roundDegrees(value: Float): Float {
+    return round(value * 100f) / 100f
+}
+
+/** Snaps a value to voxely increments */
 fun voxelSnap(value: Double, step: Double = 16.0): Double {
     val step = 1f / step
     return (value / step).roundToInt().toDouble() * step
