@@ -3,6 +3,7 @@ package com.flooferland.showbiz
 import com.flooferland.showbiz.entities.DecorEntity
 import com.flooferland.showbiz.renderers.*
 import com.flooferland.showbiz.types.GeoWorkaroundRenderHook
+import com.flooferland.showbiz.types.updateindicator.DevUpdateIndicator
 import com.mojang.blaze3d.vertex.PoseStack
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
@@ -55,7 +56,7 @@ object ClientWorldRender {
 
         }
         ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register { entity, level ->
-
+            DevUpdateIndicator.indicators.keys.remove(entity)
         }
 
         // Render events
