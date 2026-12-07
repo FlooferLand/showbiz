@@ -66,13 +66,11 @@ class SpotlightBlock(props: Properties) : FacingEntityBlock(props) {
 
     override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
         super.onPlace(state, level, pos, oldState, movedByPiston)
-        if (level.isClientSide) return
         updateState(level, pos)
     }
 
     override fun neighborChanged(state: BlockState, level: Level, pos: BlockPos, neighborBlock: Block, neighborPos: BlockPos, movedByPiston: Boolean) {
         super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston)
-        if (level.isClientSide) return
         updateState(level, pos)
     }
 

@@ -6,6 +6,7 @@ import com.flooferland.showbiz.types.stackplace.IStackPlacement
 import com.flooferland.showbiz.utils.Extensions.getHeldItem
 import com.flooferland.showbiz.utils.Extensions.literal
 import com.flooferland.showbiz.utils.Extensions.red
+import com.flooferland.showbiz.utils.roundDegrees
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.VertexConsumer
 import dev.ryanhcode.sable.companion.SableCompanion
@@ -58,7 +59,7 @@ object StackPlacePreviewRenderer {
         val voxelX = ((entity.x - hitResult.blockPos.x) * 16.0).roundToInt().coerceIn(0, 16)
         val voxelZ = ((entity.z - hitResult.blockPos.z) * 16.0).roundToInt().coerceIn(0, 16)
         player.displayClientMessage(
-            Component.literal("x:$voxelX z:$voxelZ rot:${entity.yRot % 180}"),
+            Component.literal("x:$voxelX z:$voxelZ rot:${roundDegrees(entity.yRot)}"),
             true
         )
 

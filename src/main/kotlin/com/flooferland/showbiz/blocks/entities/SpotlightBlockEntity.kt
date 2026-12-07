@@ -1,5 +1,6 @@
 package com.flooferland.showbiz.blocks.entities
 
+import com.flooferland.showbiz.blocks.SpotlightBlock
 import com.flooferland.showbiz.menus.SpotlightEditMenu
 import com.flooferland.showbiz.network.packets.editscreen.SpotlightEditPacket
 import com.flooferland.showbiz.registry.ModBlocks
@@ -65,6 +66,7 @@ class SpotlightBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(
     var kelvin: Int = 3200
     var brightness: Float = 1.0f
 
+    private var lastIsLit: Boolean = true
     private var lit: Boolean = false
     var clientStartPos = Vec3.ZERO!!
     var clientEndPos = Vec3.ZERO!!
@@ -75,8 +77,13 @@ class SpotlightBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(
     override fun getAnimatableInstanceCache(): AnimatableInstanceCache = geckoCache
 
     fun tick(level: Level, pos: BlockPos, state: BlockState) {
-        if (show.data.playing || isLit) {
+        if (lastIsLit != isLit) {
             markDirtyNotifyAll()
+            lastIsLit = isLit
+        }
+
+        if (!supportAbove && !supportBelow) {
+            (blockState?.block as? SpotlightBlock)?.updateState(level, blockPos)
         }
     }
 
@@ -151,16 +158,16 @@ class SpotlightBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(
         tag.putFloat("angle", angle)
         tag.putFloat("brightness", brightness)
         tag.putInt("kelvin", kelvin)
+
+        // Stuff that can be recalculated if its lost
+        tag.putBoolean("support_above", supportAbove)
+        tag.putBoolean("support_below", supportBelow)
     }
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
         val tag = super.getUpdateTag(registries)
         saveAdditional(tag, registries)
-
-        // Stuff that can be recalculated if its lost
         tag.putInt("redstone_signal", redstoneSignal)
-        tag.putBoolean("support_above", supportAbove)
-        tag.putBoolean("support_below", supportBelow)
         return tag
     }
 
