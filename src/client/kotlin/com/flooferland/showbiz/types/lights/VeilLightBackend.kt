@@ -51,7 +51,7 @@ internal object VeilLightBackend : BaseLightBackend(ModClientLights.BackendType.
 
     private fun veilConfigureLight(emitter: ILightEmitter, data: LightData, light: AbstractLight) {
         if (level == null) return
-        val inscattering = 3f
+        val inscattering = 2f
         val brightness = light.intensity * if (light.enabled) 3f else 0f
         val occlusion = light.shadows && preferShadows
         val position = getPos(emitter, light) ?: return
