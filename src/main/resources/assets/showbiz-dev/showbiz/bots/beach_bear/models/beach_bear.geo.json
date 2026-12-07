@@ -3,7 +3,7 @@
 	"minecraft:geometry": [
 		{
 			"description": {
-				"identifier": "geometry.unknown",
+				"identifier": "geometry.beach_bear",
 				"texture_width": 128,
 				"texture_height": 128,
 				"visible_bounds_width": 3,
@@ -525,7 +525,7 @@
 					"parent": "torso",
 					"pivot": [0, 18, -3],
 					"cubes": [
-						{"origin": [-4.5, 15, -3], "size": [9, 3, 1], "pivot": [0, 18, -3], "rotation": [-45, 0, 0], "uv": [105, 89]},
+						{"origin": [-4.5, 15, -3], "size": [9, 3, 1], "pivot": [0, 18, -3], "rotation": [-30, 0, 0], "uv": [105, 89]},
 						{"origin": [-4.5, 16.5, -3], "size": [9, 3, 1], "pivot": [0, 19.5, -3], "rotation": [-22.5, 0, 0], "uv": [105, 85]},
 						{"origin": [-4.5, 18, -3], "size": [9, 3, 1], "pivot": [0, 21, -3], "rotation": [-12.5, 0, 0], "uv": [105, 89]},
 						{"origin": [-4.5, 19.5, -3], "size": [9, 3, 1], "pivot": [0, 22.5, -3], "rotation": [-5, 0, 0], "uv": [105, 85]},
