@@ -23,6 +23,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.util.FastColor
 import net.minecraft.world.phys.AABB
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -84,7 +85,7 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
             .coerceIn(0.0, 1.0)
 
         entity.clientPlayerRaise = when {
-            entity.isOpen -> 0.0
+            entity.isOpen -> max(entity.clientPlayerRaise, 0.0)
             playerInside == null -> lerp(entity.clientPlayerRaise, 0.0, 0.1 * ShowbizClient.getDeltaTime())
             playerInside == player -> playerInside.boundingBox.ysize
             else -> lerp(entity.clientPlayerRaise, playerInside.boundingBox.ysize - 0.1, 0.4 * ShowbizClient.getDeltaTime())
@@ -145,10 +146,9 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
             for (dir in listOf(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)) {
                 val pos = entity.blockPos.relative(dir)
                 val neighbour = level.getBlockEntity(pos) as? CurtainBlockEntity ?: continue
-                if (neighbour.openAmount != entity.openAmount) continue
                 val neighbourRaise = neighbour.clientAnimRaise + neighbour.clientPlayerRaise
                 val raise = entity.clientAnimRaise + entity.clientPlayerRaise
-                if (abs(neighbourRaise - raise) > 0.03 && neighbourRaise > raise) continue
+                if (abs(neighbourRaise - raise) > 0.01 && neighbourRaise > raise) continue
                 set += dir
             }
         }
