@@ -1,16 +1,18 @@
 package com.flooferland.showbiz.renderers
 
 import com.flooferland.showbiz.ClientWorldRender
-import com.flooferland.showbiz.blocks.CurtainBlock
+import com.flooferland.showbiz.ShowbizClient
 import com.flooferland.showbiz.blocks.entities.CurtainBlockEntity
 import com.flooferland.showbiz.utils.ClientExtensions.crosshairPickBlock
 import com.flooferland.showbiz.utils.DrawUtils
+import com.flooferland.showbiz.utils.lerp
 import com.flooferland.showbiz.utils.rl
 import com.flooferland.showbiz.utils.voxelSnap
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import net.minecraft.client.GraphicsStatus
 import net.minecraft.client.Minecraft
+import net.minecraft.client.player.AbstractClientPlayer
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
@@ -34,9 +36,10 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         return sqrt(dx * dx + dz * dz)
     }
 
-    fun isPlayerInside(worldBox: AABB): Boolean {
-        val player = Minecraft.getInstance().player ?: return false
-        return !player.isSpectator && player.boundingBox.intersects(worldBox)
+    fun getPlayerInside(worldBox: AABB): AbstractClientPlayer? {
+        val minecraft = Minecraft.getInstance() ?: return null
+        val players = minecraft.level?.players() ?: return null
+        return players.firstOrNull() { !it.isSpectator && it.boundingBox.intersects(worldBox) }
     }
 
     override fun render(entity: CurtainBlockEntity, partialTick: Float, poseStack: PoseStack, bufferSource: MultiBufferSource, packedLight: Int, packedOverlay: Int) {
@@ -70,20 +73,27 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
             }
         }
 
-        // Curtain animation
+        //region Curtain animation
         val length = entity.findLength() - 1.0
         var box = entity.getBounds()
-        val playerInside = isPlayerInside(box.move(entity.blockPos))
+        val playerInside = getPlayerInside(box.move(entity.blockPos))
 
         val ignoreCenter = 0.6
         val openDistance = if (center != null) (getOpenDistance(entity.blockPos, center) - ignoreCenter).coerceAtLeast(0.0) else 0.0
         val openProgress = ((entity.openAmount * (maxDist + 2.0) - openDistance) / 2.0)
             .coerceIn(0.0, 1.0)
 
-        val playerRaise = if (!entity.isOpen && playerInside) player.boundingBox.ysize else 0.0
+        entity.clientPlayerRaise = when {
+            entity.isOpen -> 0.0
+            playerInside == null -> lerp(entity.clientPlayerRaise, 0.0, 0.1 * ShowbizClient.getDeltaTime())
+            playerInside == player -> playerInside.boundingBox.ysize
+            else -> lerp(entity.clientPlayerRaise, playerInside.boundingBox.ysize - 0.1, 0.4 * ShowbizClient.getDeltaTime())
+        }
+
         val openAnimation = voxelSnap((length + 0.5) * openProgress, step = 4.0)
-        val higher = playerRaise + openAnimation
-        box = box.setMinY((-length + higher).coerceAtMost(0.5))
+        entity.clientAnimRaise = voxelSnap(entity.clientPlayerRaise) + openAnimation
+        box = box.setMinY((-length + entity.clientAnimRaise).coerceAtMost(0.5))
+        //endregion
 
         // Rendering the curtain
         poseStack.pushPose()
@@ -134,18 +144,11 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         val neighbours = mutableSetOf<Direction>().also { set ->
             for (dir in listOf(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)) {
                 val pos = entity.blockPos.relative(dir)
-                if (level.getBlockState(pos)?.block is CurtainBlock) {
-                    set += dir
-                }
-            }
-        }
-        val staticNeighbours = mutableSetOf<Direction>().also { set ->
-            for (dir in listOf(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)) {
-                val pos = entity.blockPos.relative(dir)
                 val neighbour = level.getBlockEntity(pos) as? CurtainBlockEntity ?: continue
-                if (neighbour.openAmount != 0f && neighbour.openAmount != 1f) continue
-                if (neighbour.group != entity.group) continue
-                if (isPlayerInside(neighbour.getBounds().move(pos))) continue
+                if (neighbour.openAmount != entity.openAmount) continue
+                val neighbourRaise = neighbour.clientAnimRaise + neighbour.clientPlayerRaise
+                val raise = entity.clientAnimRaise + entity.clientPlayerRaise
+                if (abs(neighbourRaise - raise) > 0.03 && neighbourRaise > raise) continue
                 set += dir
             }
         }
@@ -181,7 +184,7 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
                 consumer,
                 originalBox,
                 color,
-                hiddenSides = staticNeighbours,
+                hiddenSides = neighbours,
                 up = !drawSidesOnly && if (cullVertical) camera.position.y >= worldBox.maxY else true,
                 down = true
             )

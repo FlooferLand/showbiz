@@ -51,6 +51,10 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
         public get
         private set
 
+    // Client
+    var clientPlayerRaise = 0.0
+    var clientAnimRaise = 0.0
+
     // Server
     var connectedCurtains = mutableSetOf<BlockPos>()
     var centerCurtain: BlockPos? = null
