@@ -22,3 +22,11 @@ damping = 0.003
 elasticity = 0.08
 freeze_x = false
 gravity = [0.005, 0.005, -0.005]
+
+[dynbones.leftcheektuft]
+damping = 0.05
+elasticity = 0.08
+
+[dynbones.rightcheektuft]
+damping = 0.05
+elasticity = 0.08

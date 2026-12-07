@@ -76,19 +76,21 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
 
         //region Curtain animation
         val length = entity.findLength() - 1.0
-        var box = entity.getBounds()
-        val playerInside = getPlayerInside(box.move(entity.blockPos))
+        var box = entity.getBounds().move(0.0, -0.0005, 0.0)
+        val worldBox = box.move(entity.blockPos)
+        val playerInside = getPlayerInside(worldBox)
 
         val ignoreCenter = 0.6
         val openDistance = if (center != null) (getOpenDistance(entity.blockPos, center) - ignoreCenter).coerceAtLeast(0.0) else 0.0
         val openProgress = ((entity.openAmount * (maxDist + 2.0) - openDistance) / 2.0)
             .coerceIn(0.0, 1.0)
 
+        val intersect = if (playerInside != null) playerInside.boundingBox.ysize - (worldBox.minY - playerInside.y) + 0.15 else 0.0
         entity.clientPlayerRaise = when {
             entity.isOpen -> max(entity.clientPlayerRaise, 0.0)
             playerInside == null -> lerp(entity.clientPlayerRaise, 0.0, 0.1 * ShowbizClient.getDeltaTime())
-            playerInside == player -> playerInside.boundingBox.ysize
-            else -> lerp(entity.clientPlayerRaise, playerInside.boundingBox.ysize - 0.1, 0.4 * ShowbizClient.getDeltaTime())
+            playerInside == player -> intersect
+            else -> lerp(entity.clientPlayerRaise, intersect, 0.4 * ShowbizClient.getDeltaTime())
         }
 
         val openAnimation = voxelSnap((length + 0.5) * openProgress, step = 4.0)
@@ -146,6 +148,8 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
             for (dir in listOf(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)) {
                 val pos = entity.blockPos.relative(dir)
                 val neighbour = level.getBlockEntity(pos) as? CurtainBlockEntity ?: continue
+                if (neighbour.findLength() < entity.findLength()) continue
+
                 val neighbourRaise = neighbour.clientAnimRaise + neighbour.clientPlayerRaise
                 val raise = entity.clientAnimRaise + entity.clientPlayerRaise
                 if (abs(neighbourRaise - raise) > 0.01 && neighbourRaise > raise) continue

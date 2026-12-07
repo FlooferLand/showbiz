@@ -100,8 +100,17 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
         val level = level() ?: return
         supportAbove = Block.canSupportCenter(level, blockPosition().above(), Direction.DOWN)
         supportBelow = Block.canSupportCenter(level, blockPosition().below(), Direction.UP)
-        redstoneSignal = (level.getSignal(blockPosition().above(), Direction.UP) + level.getSignal(blockPosition().below(), Direction.DOWN))
-            .coerceIn(Redstone.SIGNAL_MIN, Redstone.SIGNAL_MAX)
+
+        val supportingBlock = supportBlock ?: blockPosition().above()
+        if (supportAbove) {
+            redstoneSignal = level.getSignal(supportingBlock, Direction.DOWN).coerceIn(Redstone.SIGNAL_MIN, Redstone.SIGNAL_MAX)
+        } else if (supportBelow) {
+            redstoneSignal = level.getSignal(supportingBlock, Direction.UP).coerceIn(Redstone.SIGNAL_MIN, Redstone.SIGNAL_MAX)
+        }
+    }
+
+    fun setFloodPos(x: Double, y: Double, z: Double) {
+        setPos(x, y - 0.05, z)
     }
 
     override fun setLevel(level: Level) {
@@ -112,10 +121,24 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
     override fun tick() {
         super.tick()
         updateState()
+
+        // Making sure the top of the collision box is always at the bottom of the support
+        val supportBlock = supportBlock ?: return
+        if (supportAbove && level().gameTime % 20 == 0L) {
+            var x = x
+            val y = supportBlock.y - boundingBox.ysize
+            var z = z
+            supportBlockLoc?.let { supportBlockLoc ->
+                x = supportBlockLoc.x
+                z = supportBlockLoc.z
+            }
+            setFloodPos(x, y, z)
+        }
     }
 
     override fun tickPreview() {
         updateState()
+        setFloodPos(x, y, z)
     }
 
     override fun clientUpdateLights(ctx: LightUpdateContext, delta: Float) {
@@ -144,7 +167,7 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
     }
 
     override fun getDefaultDimensions(pose: Pose): EntityDimensions =
-        EntityDimensions.fixed(0.4f, 0.9f)
+        EntityDimensions.fixed(0.3f, 0.3f)
 
     override fun makeItem() = ItemStack(ModItems.Floodlight.item).also {
         it.set(ModComponents.Floodlight.type, FloodlightComponent.from(this))
