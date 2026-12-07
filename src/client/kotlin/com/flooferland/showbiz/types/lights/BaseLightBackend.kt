@@ -15,6 +15,9 @@ import org.joml.Vector3f
 import kotlin.math.abs
 
 sealed class BaseLightBackend(val type: ModClientLights.BackendType) {
+    /** Always keeps lights loaded otherwise sleeps and removes them on low brightness */
+    open val keepLights = true
+
     /** Called when the player switches to this backend */
     open fun load() {}
 

@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.rendering.v1.InvalidateRenderStateCallback
 import net.minecraft.ChatFormatting
+import net.minecraft.client.GraphicsStatus
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.network.chat.Component
@@ -117,7 +118,9 @@ object ModClientLights {
     }
 
     fun emit(level: ClientLevel, delta: Float) {
+        val fastGraphics = Minecraft.getInstance()?.options?.graphicsMode()?.get() == GraphicsStatus.FAST
         for ((emitter, light) in lights) {
+            // Updating lights
             val ownerId = OwnerId.ofLight(emitter) ?: continue
             val ctx = LightUpdateContext(
                 ownerId, level,
@@ -126,6 +129,21 @@ object ModClientLights {
             )
             emitter.clientUpdateLights(ctx, delta)
 
+            // Sleeping
+            val alpha = (light.color.a / 255f) * light.intensity.coerceAtMost(1f)
+            val threshold = if (fastGraphics) 0.05f else 0.01f
+            when {
+                alpha <= threshold && !light.currentlySleeping -> {
+                    backend.removeLight(emitter, light)
+                    light.currentlySleeping = true
+                }
+                alpha > threshold * 1.5f && light.currentlySleeping -> {
+                    backend.addLight(emitter, light)
+                    light.currentlySleeping = false
+                }
+            }
+
+            // Rendering
             backend.preRender(emitter, light)
             when (light) {
                 is PointLight -> backend.renderPointlight(emitter, light)
@@ -149,7 +167,8 @@ object ModClientLights {
             newBackend.reset()
             newBackend.load()
             backend = newBackend
-            lights.forEach { (ownerId, light) -> backend.addLight(ownerId, light) }
+            if (backend.keepLights)
+                lights.forEach { (ownerId, light) -> backend.addLight(ownerId, light) }
 
             // Backend-specific cases
             val player = Minecraft.getInstance()?.player ?: return

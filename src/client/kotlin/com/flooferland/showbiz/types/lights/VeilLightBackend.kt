@@ -13,6 +13,7 @@ import org.joml.Vector3d
 import java.util.concurrent.ConcurrentHashMap
 
 internal object VeilLightBackend : BaseLightBackend(ModClientLights.BackendType.Veil) {
+    override val keepLights = false
     val handles = ConcurrentHashMap<ILightEmitter, LightRenderHandle<*>>()
 
     init {

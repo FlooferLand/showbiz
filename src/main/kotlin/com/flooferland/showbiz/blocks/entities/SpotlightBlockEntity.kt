@@ -152,16 +152,16 @@ class SpotlightBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(
         tag.putFloat("angle", angle)
         tag.putFloat("brightness", brightness)
         tag.putInt("kelvin", kelvin)
-
-        // Stuff that can be recalculated if its lost
-        tag.putInt("redstone_signal", redstoneSignal)
-        tag.putBoolean("support_above", supportAbove)
-        tag.putBoolean("support_below", supportBelow)
     }
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
         val tag = super.getUpdateTag(registries)
         saveAdditional(tag, registries)
+
+        // Stuff that can be recalculated if its lost
+        tag.putInt("redstone_signal", redstoneSignal)
+        tag.putBoolean("support_above", supportAbove)
+        tag.putBoolean("support_below", supportBelow)
         return tag
     }
 

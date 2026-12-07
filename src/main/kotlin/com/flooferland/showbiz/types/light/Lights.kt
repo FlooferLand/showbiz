@@ -17,6 +17,8 @@ sealed class AbstractLight {
 
     var vanillaBackend = true
 
+    var currentlySleeping = false
+
     fun getLightLevel(): Int {
         val color = color.toLinear()
         val value = min(color.a.toDouble(), (color.luminance * 10.0)) * intensity.toDouble()
