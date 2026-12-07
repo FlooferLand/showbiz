@@ -4,6 +4,10 @@ import com.flooferland.showbiz.addons.data.AddonManifest
 
 object AddonId {
     private val tooGeneric = setOf("fnaf", "rae", "cec", "cei", "cyber", "cybers")
+    val officialAddons = listOf(
+        "showbiz", "showbiz-wp5", "showbiz-dev",
+        "showbiz-fnaf", "showbiz-verity"
+    )
 
     fun isTooGeneric(id: String): Boolean {
         return (id in tooGeneric) || id.length < 5
@@ -29,7 +33,7 @@ object AddonId {
             err("Addon manifest ID '$id' is too generic of an ID and might be used by another addon. Please note the ID is NOT the same as your addon's name and it has to be unique.")
         }
 
-        if (packId !in listOf("showbiz", "showbiz-fnaf") && manifest.addon.id.startsWith("showbiz-")) {
+        if (packId !in officialAddons && manifest.addon.id.startsWith("showbiz-")) {
             warn("Please don't use addon IDs starting or ending with `showbiz` as your addon might break in the future. This prefix is reserved for built-in or official addons.")
         }
         if (AddonId.mightBeTooGeneric(id)) {
