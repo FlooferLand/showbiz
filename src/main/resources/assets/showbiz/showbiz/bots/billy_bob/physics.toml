@@ -7,17 +7,14 @@ dual_pressure_scale = 0.75
 [dynbones.Torso]
 damping = 0.075
 elasticity = 0.1
-freeze_x = false
 
 [dynbones.Head]
 damping = 0.03
 elasticity = 0.1
-freeze_x = false
 
 [dynbones.ArmR]
 damping = 0.1
 elasticity = 0.1
-freeze_x = false
 
 [dynbones.Arm2R]
 damping = 0.1
@@ -27,19 +24,24 @@ freeze_x = true
 [dynbones.ArmL]
 damping = 0.15
 elasticity = 0.1
-freeze_x = false
 
 [dynbones.HandR]
 damping = 0.075
 elasticity = 0.1
-freeze_x = false
 
 [dynbones.Banjo]
 damping = 0.15
 elasticity = 0.1
-freeze_x = false
 
 [dynbones.ToesL]
 damping = 0.15
 elasticity = 0.1
 freeze_x = true
+
+[dynbones.BirthdayBird]
+damping = 0.08
+elasticity = 0.15
+
+[dynbones.BirthdayBirdHead]
+damping = 0.01
+elasticity = 0.1

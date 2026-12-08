@@ -1,2 +1,6 @@
 [variants.default]
+model = "billy_bob"
 texture = "billy_bob"
+
+[variants.birdless]
+model = "billy_bob_birdless"
