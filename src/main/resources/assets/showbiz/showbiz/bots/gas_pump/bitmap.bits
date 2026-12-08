@@ -2,6 +2,6 @@ set rae stage_lights
 
 rae 241 {
     flow accel in:50 out:50
-    scale "light" x:0.04 y:0.04 z:0.04
+    scale "light" x:0.035 y:0.035 z:0.035
     type effect
 }

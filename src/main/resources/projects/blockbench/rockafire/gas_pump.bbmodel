@@ -6,7 +6,7 @@
 	},
 	"name": "gas_pump",
 	"model_identifier": "",
-	"visible_box": [2, 4.5, 1.75],
+	"visible_box": [2, 3.5, 1.25],
 	"variable_placeholders": "",
 	"multi_file_ruleset": "",
 	"variable_placeholder_buttons": [],
@@ -14,7 +14,8 @@
 	"unhandled_root_fields": {},
 	"geckolib_modid": "",
 	"geckolib_filepath_cache": {
-		"model": "E:\\Minecraft Mods\\showbiz\\src\\main\\resources\\assets\\showbiz\\showbiz\\bots\\gas_pump\\models\\gas_pump.geo.json"
+		"model": "E:\\Minecraft Mods\\showbiz\\src\\main\\resources\\assets\\showbiz\\showbiz\\bots\\gas_pump\\models\\gas_pump.geo.json",
+		"animation": "E:\\Minecraft Mods\\showbiz\\src\\main\\resources\\assets\\showbiz\\showbiz\\bots\\gas_pump\\models\\gas_pump.animation.json"
 	},
 	"resolution": {
 		"width": 64,
@@ -119,8 +120,7 @@
 			"to": [4, 36, 3],
 			"autouv": 1,
 			"color": 1,
-			"visibility": false,
-			"inflate": 0.1,
+			"inflate": -0.1,
 			"origin": [0, 17, 0],
 			"uv_offset": [16, 34],
 			"faces": {
@@ -337,7 +337,7 @@
 			"to": [4, 36, 3],
 			"autouv": 1,
 			"color": 1,
-			"origin": [0, 32.5, 0],
+			"origin": [0, 17, 0],
 			"uv_offset": [36, 0],
 			"faces": {
 				"north": {
@@ -376,84 +376,40 @@
 			"export": true,
 			"scope": 0,
 			"allow_mirror_modeling": true,
-			"from": [-6.501, 19.25, -1],
-			"to": [-5.501, 21.25, 1],
+			"from": [-7.001, 19.25, -1],
+			"to": [-6.001, 21.25, 1],
 			"autouv": 0,
 			"color": 2,
-			"origin": [-6.501, 20.25, 0],
-			"uv_offset": [44, 36],
+			"origin": [-7.001, 20.25, 0],
+			"uv_offset": [17, 52],
 			"faces": {
 				"north": {
-					"uv": [46, 38, 47, 40],
+					"uv": [19, 54, 20, 56],
 					"texture": 0
 				},
 				"east": {
-					"uv": [44, 38, 46, 40],
+					"uv": [17, 54, 19, 56],
 					"texture": 0
 				},
 				"south": {
-					"uv": [49, 38, 50, 40],
+					"uv": [22, 54, 23, 56],
 					"texture": 0
 				},
 				"west": {
-					"uv": [47, 38, 49, 40],
+					"uv": [20, 54, 22, 56],
 					"texture": 0
 				},
 				"up": {
-					"uv": [47, 38, 46, 36],
+					"uv": [20, 54, 19, 52],
 					"texture": 0
 				},
 				"down": {
-					"uv": [48, 36, 47, 38],
+					"uv": [21, 52, 20, 54],
 					"texture": 0
 				}
 			},
 			"type": "cube",
 			"uuid": "5d3ae266-83cc-ef71-8c44-d954de2b569e"
-		},
-		{
-			"name": "cube",
-			"box_uv": true,
-			"render_order": "default",
-			"locked": false,
-			"export": true,
-			"scope": 0,
-			"allow_mirror_modeling": true,
-			"from": [-4, 29, -3],
-			"to": [4, 36, 3],
-			"autouv": 0,
-			"color": 1,
-			"inflate": -0.1,
-			"origin": [0, 32.5, 0],
-			"uv_offset": [16, 34],
-			"faces": {
-				"north": {
-					"uv": [22, 40, 30, 47],
-					"texture": 0
-				},
-				"east": {
-					"uv": [16, 40, 22, 47],
-					"texture": 0
-				},
-				"south": {
-					"uv": [36, 40, 44, 47],
-					"texture": 0
-				},
-				"west": {
-					"uv": [30, 40, 36, 47],
-					"texture": 0
-				},
-				"up": {
-					"uv": [30, 40, 22, 34],
-					"texture": 0
-				},
-				"down": {
-					"uv": [38, 34, 30, 40],
-					"texture": 0
-				}
-			},
-			"type": "cube",
-			"uuid": "9726ee60-42ec-bbea-32f7-c5d16c57f2ce"
 		}
 	],
 	"groups": [
@@ -482,7 +438,7 @@
 		},
 		{
 			"name": "light",
-			"uuid": "e78354cf-5c43-1be0-4c02-1e9a5ff82683",
+			"uuid": "e6fc8352-0c98-50a1-4bd9-5f9d2070240d",
 			"export": true,
 			"locked": false,
 			"scope": 0,
@@ -509,16 +465,15 @@
 			"uuid": "3be24fd0-92f8-1df9-e3ee-d8bc68e7bccf",
 			"isOpen": true,
 			"children": [
-				"322ab6b0-0e4f-7f55-0b60-2f17702525c5",
 				{
-					"uuid": "e78354cf-5c43-1be0-4c02-1e9a5ff82683",
+					"uuid": "e6fc8352-0c98-50a1-4bd9-5f9d2070240d",
 					"isOpen": true,
-					"children": ["9726ee60-42ec-bbea-32f7-c5d16c57f2ce"]
+					"children": ["91751639-067c-c6b7-7956-41aa665a3a89"]
 				},
 				"4d42f47b-f4e8-8ce6-3d78-3e46af6d7560",
 				"9d892e47-5177-3de4-f0db-edb4df3f44d0",
 				"118f8f52-0438-3d84-e3dc-fee5f7583fe3",
-				"91751639-067c-c6b7-7956-41aa665a3a89",
+				"322ab6b0-0e4f-7f55-0b60-2f17702525c5",
 				"62652b7e-dc2b-7c82-5357-6b540e3c0c50",
 				"598f461e-098b-1f3c-9b86-b9921ea0fbc9",
 				"d26e5dfc-9c5a-8ad0-6ec5-f7b6b2dd3d22"
@@ -542,7 +497,7 @@
 			"particle": true,
 			"use_as_default": false,
 			"layers_enabled": false,
-			"sync_to_project": "",
+			"sync_to_project": "c67a6739-6a33-37aa-873e-e062c6abff71",
 			"file_format": "png",
 			"render_mode": "default",
 			"render_sides": "auto",
@@ -577,7 +532,7 @@
 			"layers_enabled": false,
 			"sync_to_project": "",
 			"file_format": "png",
-			"render_mode": "default",
+			"render_mode": "emissive",
 			"render_sides": "auto",
 			"wrap_mode": "limited",
 			"pbr_channel": "color",
@@ -590,7 +545,7 @@
 			"visible": true,
 			"internal": true,
 			"saved": true,
-			"uuid": "811c0b37-3ee4-928b-a98d-cd70675a7e7c",
+			"uuid": "485e36c8-e32f-c013-4093-f25fc130618e",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACV0lEQVR4AexVvUoEMRDOigoKNmdhoZUg2Fn6BPZWWtnb6AP4GNrYW2ll7xOILyAINmph4TWCghyc+fKztzsXd/eMCfEy4mwy30wumW++7M6IzP+YgMwFIFgBrIDMGeArkLkA+CXIV4CvQOYM8BXIXAD8FcjuClDFMwGUkdx8VkBuHaf1sgIoI7n5rIDcOk7rZQVQRnLzWQG5dZzWywqgjOTmswKmveNt9bEC2hia9ngwBQwfzobD/o3bELNWzbGYHGMRH4wAsbwpxNv9eB3AELMR+MYGH+8WjTaGIwAlVAuFD7OYGVG0tdnFJWQIRZ6eBX+GJaDD8cuiO+SGSAlLAKRNT20xM6L7IAGGVPjOq4NgAAtHAAo0Mq+dGxhiBlSFA4NJTPlyjPXvTcBPb/vWAlCwNZoscecXJMDXwZsA5wsLHZZF2LoGj4fi+fbAuvolh5wRomdYA9Pe+LMpNp7dCfEnwLUNDlopcHb9XKxtX9QzkVNHtFdZp4GwzzAE4MymwMveLjyB8XR1T80bX3JmnU4kzwDkhCPAnP11YV4Vv9+/FiufXxptKlJnuJ+/Xef+NYX6E+DqCjCY3OL45UqgeDktR6UAEwdeGjBYCZBJU4ykdnW9CVDfbexmD2dGhZu5Khg5MIPR+ODpTiiskkPXlXHk/JF5EzC3dVIUvZ2i2DgajXKucDnWYjZP4jQOH6Z+R8Zd6xBvq3vSuDcBk26YWj4TkFpHYp+HFRCb8dT2YwWk1pHY52EFxGY8tf1YAal1JPZ5WAGxGU9tP1ZAah2JfZ5/rwBfwr4BAAD//0njpfoAAAAGSURBVAMApIfvgdNItKwAAAAASUVORK5CYII="
 		}
 	],
