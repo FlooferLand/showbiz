@@ -196,6 +196,7 @@ class BotEntity(level: Level, botComp: BotComponent? = null) : BasePropEntity(Mo
         val convertLegacyBots: (ResourceId) -> ResourceId get() = convert@ { old ->
             if (old.namespace != Showbiz.MOD_ID) return@convert old
             if (Showbiz.bots[old] != null && !old.path.startsWith("old_")) return@convert old
+            if (old.toString() == "showbiz:conner") return@convert old.withNamespace("showbiz-dev")
 
             // Converting bots to showbiz-legacy
             val new = old.withNamespace("showbiz-legacy").withPath(old.path.removePrefix("old_"))
