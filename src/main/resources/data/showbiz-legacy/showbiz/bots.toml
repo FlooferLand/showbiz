@@ -14,11 +14,11 @@ old_scale = true
 name = "Rolfe DeWolfe"
 authors = ["Creative Engineering", "LBN"]
 description = """
-    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
-
     Rolfe DeWolfe and his side-kick Earl Schmerle!
     Rolfe is a full-time comedian and ventriloquist, and the least reliable member of the band.
     Rolfe and Earl are voiced by Aaron Fechter.
+
+    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
 """
 old_scale = true
 
@@ -26,11 +26,11 @@ old_scale = true
 name = "Mitzi Mozzarella"
 authors = ["Creative Engineering", "LBN", "FizzGoose"]
 description = """
-    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
-
     A kind-hearted cheerleader and a MASSIVE fan of Michael Jackson.
     She is the lead vocalist of the band.
     Mitzi is voiced by Shalisa James.
+
+    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
 """
 old_scale = true
 
@@ -38,10 +38,10 @@ old_scale = true
 name = "Dook LaRue"
 authors = ["Creative Engineering", "xion_no.i"]
 description = """
-    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
-
     Universally-beloved space dog, and the band's drummer.
     Dook is voiced by Duke Chauppetta and Brandon Shepherd.
+
+    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
 """
 old_scale = true
 
@@ -49,10 +49,10 @@ old_scale = true
 name = "Fatz Geronimo"
 authors = ["Creative Engineering", "xion_no.i"]
 description = """
-    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
-
     The larger-than-life piano-playing gorilla based on the legendary music artist Fats Domino, one of the pioneers of rock and roll music.
     Fatz Geronimo is voiced by Burt Wilson and Shooter Jennings.
+
+    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
 """
 old_scale = true
 
@@ -60,11 +60,11 @@ old_scale = true
 name = "Uncle Klunk (W.I.P, innacurate)"
 authors = ["Creative Engineering", "xion_no.i", "FlooferLand"]
 description = """
-    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
-
     The funniest robot science ever made!
     Host of his very own talk show in which he frequently chats with his manager on-air, happily spending hours speaking with callers on the phone!
     He's beautiful and is $PLAYER_NAME's Uncle!
+
+    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
 """
 old_scale = true
 
