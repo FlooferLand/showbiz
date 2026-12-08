@@ -1,0 +1,10 @@
+[addon]
+id = "showbiz-legacy"
+name = "Showbiz Legacy"
+authors = ["FlooferLand"]
+version = "$version" # Filled by build.gradle.kts
+description = """
+    Contains all the old models.
+    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
+"""
+format = 1

@@ -2,6 +2,7 @@ package com.flooferland.showbiz.entities
 
 import com.flooferland.showbiz.Permissions
 import com.flooferland.showbiz.Permissions.Companion.mayInteractWith
+import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.components.BotComponent
 import com.flooferland.showbiz.entities.base.BasePropEntity
 import com.flooferland.showbiz.menus.BotSelectMenu
@@ -179,7 +180,9 @@ class BotEntity(level: Level, botComp: BotComponent? = null) : BasePropEntity(Mo
         connectionManager.save(tag)
     }
     override fun readAdditionalSaveData(tag: CompoundTag) {
-        botId = tag.getStringOrNull("bot_id")?.ifBlank { null }?.let { ResourceId.of(it) }
+        botId = tag.getStringOrNull("bot_id")?.ifBlank { null }?.let {
+            convertLegacyBots(ResourceId.of(it) ?: return@let null)
+        }
         botVariant = tag.getStringOrNull("bot_variant")?.ifBlank { null } ?: IBot.DEFAULT_VARIANT
         strangeEvent = tag.getIntOrNull("strange_event") ?: 0
 
@@ -190,6 +193,14 @@ class BotEntity(level: Level, botComp: BotComponent? = null) : BasePropEntity(Mo
     companion object {
         var soundHandler: IBotAttachment? = null
         var decor: IBotAttachment? = null
+        val convertLegacyBots: (ResourceId) -> ResourceId get() = convert@ { old ->
+            if (old.namespace != Showbiz.MOD_ID) return@convert old
+            if (Showbiz.bots[old] != null && !old.path.startsWith("old_")) return@convert old
+
+            // Converting bots to showbiz-legacy
+            val new = old.withNamespace("showbiz-legacy").withPath(old.path.removePrefix("old_"))
+            if (Showbiz.bots[new] != null) new else old
+        }
         val bonePrepare: CollidePartInstance.BonePrepare.(IBot) -> Unit = bonePrepare@ {
             val botId = it.botId ?: return@bonePrepare
             when {

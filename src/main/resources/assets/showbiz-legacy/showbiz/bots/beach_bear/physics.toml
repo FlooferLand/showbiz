@@ -4,82 +4,77 @@ format = 1
 dual_pressure_bit = 40
 dual_pressure_scale = 0.75
 
-[dynbones.torso]
+[dynbones."Upper Body"]
 damping = 0.1
 elasticity = 0.15
 freeze_x = true
 
-[dynbones.head]
+[dynbones.Head]
 damping = 0.1
 elasticity = 0.15
 freeze_x = false
 
-[dynbones.right_arm]
+[dynbones."Right Arm"]
 damping = 0.075
 elasticity = 0.1
 freeze_x = false
 
-[dynbones.right_hand]
+[dynbones."Right Hand"]
+damping = 0.05
+elasticity = 0.1
+freeze_x = false
+
+[dynbones."Right Lower Arm"]
+damping = 0.05
+elasticity = 0.1
+freeze_x = false
+
+[dynbones.Guitar]
+damping = 0.15
+elasticity = 0.1
+freeze_x = false
+
+[dynbones."Left Arm"]
+damping = 0.15
+elasticity = 0.1
+freeze_x = true
+
+[dynbones."Left Lower Arm"]
+damping = 0.15
+elasticity = 0.1
+freeze_x = false
+
+[dynbones."Left Hand"]
+damping = 0.15
+elasticity = 0.1
+freeze_x = true
+
+[dynbones."Right Leg"]
+damping = 0.05
+elasticity = 0.05
+freeze_x = true
+
+[dynbones."Right Lower Leg"]
 damping = 0.05
 elasticity = 0.03
-freeze_x = false
-
-[dynbones.right_arm_lower]
-damping = 0.1
-elasticity = 0.05
-freeze_x = false
-
-[dynbones.guitar]
-damping = 0.15
-elasticity = 0.1
-freeze_x = false
-
-[dynbones.left_arm]
-damping = 0.15
-elasticity = 0.1
 freeze_x = true
 
-[dynbones.left_arm_lower]
-damping = 0.15
-elasticity = 0.1
-freeze_x = false
-
-[dynbones.left_hand]
-damping = 0.05
-elasticity = 0.1
-freeze_x = true
-
-[dynbones.right_leg]
-damping = 0.05
-elasticity = 0.05
-freeze_x = true
-
-[dynbones.right_leg_lower]
-damping = 0.05
-elasticity = 0.03
-freeze_x = true
-
-[dynbones.right_foot]
+[dynbones."Right Foot"]
 damping = 0.05
 elasticity = 0.02
 freeze_x = true
 
-[dynbones.left_leg]
-damping = 0.05
+[dynbones."Left Leg"]
+damping = 0.0375
 elasticity = 0.05
 freeze_x = true
 
-[dynbones.left_leg_lower]
+[dynbones."Left Lower Leg"]
 damping = 0.0375
 elasticity = 0.03
 freeze_x = true
 
-[dynbones.left_foot]
-damping = 0.05
+[dynbones."Left Foot"]
+damping = 0.0375
 elasticity = 0.02
 freeze_x = true
-
-[dynbones.right_fingers]
-damping = 0.1
-elasticity = 0.05
-freeze_x = false

@@ -9,11 +9,6 @@ description = """
     He's the bassist and one of the vocalists, and Looney Bird's best friend.
     Billy Bob is voiced by Aaron Fechter.
 """
-[old_billy_bob]
-name = "Old Billy Bob (TEMPORARY)"
-description = "This model will be removed once we have the whole band remodeled in-scale"
-authors = ["Creative Engineering", "LBN"]
-old_scale = true
 
 [looney_bird]
 name = "Looney Bird"
@@ -23,50 +18,6 @@ description = """
     He's one of the vocalists, and Billy Bob's best friend.
     Looney Bird is voiced by Aaron Fechter.
 """
-
-[old_looney_bird]
-name = "Old Looney Bird (TEMPORARY)"
-authors = ["Creative Engineering", "FlooferLand", "FizzGoose"]
-description = "This model will be removed once we have the whole band remodeled in-scale"
-old_scale = true
-
-[rolfe_dewolfe]
-name = "Rolfe DeWolfe"
-authors = ["Creative Engineering", "LBN"]
-description = """
-    Rolfe DeWolfe and his side-kick Earl Schmerle!
-    Rolfe is a full-time comedian and ventriloquist, and the least reliable member of the band.
-    Rolfe and Earl are voiced by Aaron Fechter.
-"""
-old_scale = true
-
-[mitzi_mozzarella]
-name = "Mitzi Mozzarella"
-authors = ["Creative Engineering", "LBN", "FizzGoose"]
-description = """
-    A kind-hearted cheerleader and a MASSIVE fan of Michael Jackson.
-    She is the lead vocalist of the band.
-    Mitzi is voiced by Shalisa James.
-"""
-old_scale = true
-
-[dook_larue]
-name = "Dook LaRue"
-authors = ["Creative Engineering", "xion_no.i"]
-description = """
-    Universally-beloved space dog, and the band's drummer.
-    Dook is voiced by Duke Chauppetta and Brandon Shepherd.
-"""
-old_scale = true
-
-[fatz_geronimo]
-name = "Fatz Geronimo"
-authors = ["Creative Engineering", "xion_no.i"]
-description = """
-    The larger-than-life piano-playing gorilla based on the legendary music artist Fats Domino, one of the pioneers of rock and roll music.
-    Fatz Geronimo is voiced by Burt Wilson and Shooter Jennings.
-"""
-old_scale = true
 
 [beach_bear]
 name = "Beach Bear"
@@ -78,16 +29,6 @@ description = """
 """
 old_scale = true
 
-[uncle_klunk]
-name = "Uncle Klunk (W.I.P, innacurate)"
-description = """
-    The funniest robot science ever made!
-    Host of his very own talk show in which he frequently chats with his manager on-air, happily spending hours speaking with callers on the phone!
-    He's beautiful and is $PLAYER_NAME's Uncle!
-"""
-authors = ["Creative Engineering", "xion_no.i", "FlooferLand"]
-old_scale = true
-
 [choo_choo]
 name = "Choo Choo"
 authors = ["Creative Engineering", "xion_no.i"]
@@ -97,20 +38,19 @@ description = """
 """
 
 [sun]
-name = "Sun (W.I.P)"
+name = "Sun"
 authors = ["Creative Engineering", "Skillet"]
 
 [moon]
-name = "Moon (W.I.P)"
+name = "Moon"
 authors = ["Creative Engineering", "Skillet"]
 
 
 # Props
 
-[organ]
-name = "Prop - Fatz' Organ"
-authors = ["Creative Engineering", "xion_no.i"]
-old_scale = true
+#[organ]
+#name = "Prop - Fatz' Organ"
+#authors = ["Creative Engineering", "xion_no.i"]
 
 [gas_pump]
 name = "Prop - Gas Pump"

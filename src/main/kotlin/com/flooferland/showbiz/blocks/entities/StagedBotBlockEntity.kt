@@ -104,7 +104,7 @@ class StagedBotBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(
                 id = Showbiz.bots.keys.firstOrNull() { it.path == botId }
                 Showbiz.log.debug("Converted old bot '{}' to the new resource id '{}'", botId, id)
             }
-            this.botId = id
+            this.botId = BotEntity.convertLegacyBots(id ?: return@let)
         }
         tag.getStringOrNull("bot_variant")?.let { botVariant ->
             this.botVariant = botVariant

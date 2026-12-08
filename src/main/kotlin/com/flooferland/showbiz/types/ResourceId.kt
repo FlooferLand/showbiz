@@ -24,6 +24,10 @@ data class ResourceId(val namespace: String, val path: String) {
         return result
     }
 
+
+    fun withNamespace(namespace: String) = copy(namespace = namespace, path = path)
+    fun withPath(path: String) = copy(namespace = namespace, path = path)
+
     fun matches(other: String) = other == toString()
     fun matches(other: ResourceLocation) = other.namespace == namespace && other.path == path
 

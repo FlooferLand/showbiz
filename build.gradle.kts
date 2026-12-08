@@ -265,6 +265,7 @@ tasks.withType<ProcessResources>().configureEach {
     filesMatching("data/showbiz/showbiz.addon.toml") { expand(properties) }
     filesMatching("data/showbiz-wp5/showbiz.addon.toml") { expand(properties) }
     filesMatching("data/showbiz-dev/showbiz.addon.toml") { expand(properties) }
+    filesMatching("data/showbiz-legacy/showbiz.addon.toml") { expand(properties) }
 }
 tasks.register("giveMeTheJarFile") {
     description = "Builds the mod and opens up a file manager"
