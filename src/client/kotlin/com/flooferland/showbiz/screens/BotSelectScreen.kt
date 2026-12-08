@@ -44,7 +44,7 @@ class BotSelectScreen(val selectMenu: BotSelectMenu, inventory: Inventory, title
             || bot.key == selectedBot
 
     fun updatePreview(preview: BotPreviewWidget) {
-        val botInfo = bots[selectedBot]
+        val botInfo = preview.botId?.let { bots[it] }
         if (botInfo != null) {
             val nameHeight = font.wordWrapHeight(botInfo.name, preview.width)
             val descriptionHeight = font.wordWrapHeight(botInfo.description, preview.width)
@@ -53,7 +53,7 @@ class BotSelectScreen(val selectMenu: BotSelectMenu, inventory: Inventory, title
             val previewHeight = nameHeight + descriptionHeight + authorsHeight + (font.lineHeight * 4)
             preview.height = ((height * 0.8).toInt() - previewHeight).coerceAtLeast(40)
         } else {
-            preview.height = (height * 0.5).toInt()
+            preview.height = (height * 0.1).toInt()
         }
         preview.reset()
     }
@@ -78,7 +78,13 @@ class BotSelectScreen(val selectMenu: BotSelectMenu, inventory: Inventory, title
         )
         list.selectedBot = selectedBot
         list.selectedVariant = selectedVariant
-        list.onHover = {  }
+        list.onHover = { }
+        list.onCategoryChange = { category ->
+            if (category != preview.addonId) {
+                preview.viewCategory(category)
+                updatePreview(preview)
+            }
+        }
         list.onChange = { botId, variant ->
             selectedBot = botId
             selectedVariant = variant
@@ -110,13 +116,14 @@ class BotSelectScreen(val selectMenu: BotSelectMenu, inventory: Inventory, title
 
             val dev = searchText.startsWith("dev:")
             if (dev) searchText = clean(searchText.removePrefix("dev:"))
+            list.showDev = dev
 
             val matchesList = list.excluded.any { excluded ->
                 searchText == clean(excluded.toString())
                         || searchText.equals(clean(excluded.path), ignoreCase = true)
                         || (bots[excluded]?.let { bot -> searchText.equals(clean(bot.name), ignoreCase = true) } ?: false)
             }
-            list.showExcluded = dev || matchesList
+            list.showExcluded = matchesList
 
             if (searchText.isBlank()) {
                 list.visibleCategories = mutableSetOf()

@@ -27,7 +27,6 @@ description = """
     Just don't show him a sidewalk surfboard, or he may get upset!
     Beach Bear is voiced by Rick Bailey and Aaron Fechter.
 """
-old_scale = true
 
 [choo_choo]
 name = "Choo Choo"
@@ -58,12 +57,6 @@ authors = ["Creative Engineering", "Monsterwaill"]
 
 
 # Shhhh
-
-[conner]
-name = "Conner The Cow"
-authors = ["Saloon Devs", "YEEEEEEEEE HAWWWWWWWWW"]
-description = "The game will release someday we promise (release date year 2077)"
-old_scale = true
 
 [singing_clergyman]
 name = "The Singing Clergyman"

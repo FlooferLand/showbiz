@@ -2,6 +2,7 @@ package com.flooferland.showbiz.screens.widgets
 
 import com.flooferland.bizlib.bits.BitUtils
 import com.flooferland.showbiz.Showbiz
+import com.flooferland.showbiz.registry.ModClientSprites
 import com.flooferland.showbiz.show.BitId
 import com.flooferland.showbiz.show.toBitId
 import com.flooferland.showbiz.types.MappedBits
@@ -14,7 +15,6 @@ import net.minecraft.client.gui.narration.NarratedElementType
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
 import kotlin.math.max
 
 class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
@@ -472,12 +472,6 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
                 .withStyle(ChatFormatting.GRAY)
         )
 
-        private val sprites = WidgetSprites(
-            ResourceLocation.withDefaultNamespace("widget/button"),
-            ResourceLocation.withDefaultNamespace("widget/button_disabled"),
-            ResourceLocation.withDefaultNamespace("widget/button_highlighted")
-        )
-
         init {
             message = Component.literal(bitId.toString())
                 .withStyle(ChatFormatting.GREEN)
@@ -493,7 +487,7 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
             guiGraphics.setColor(0.4f, 0.4f, 0.4f, alpha)
             RenderSystem.enableBlend()
             RenderSystem.enableDepthTest()
-            guiGraphics.blitSprite(sprites.get(active, isHoveredOrFocused()), x, y, width, height)
+            guiGraphics.blitSprite(ModClientSprites.button.get(active, isHoveredOrFocused()), x, y, width, height)
             guiGraphics.setColor(1f, 1f, 1f, 1f)
             guiGraphics.drawString(font, message, x + 4, y + 1 + (height - font.lineHeight) / 2, 0xFFFFFFFF.toInt())
 

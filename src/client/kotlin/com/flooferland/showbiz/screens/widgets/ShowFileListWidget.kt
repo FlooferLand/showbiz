@@ -1,6 +1,7 @@
 package com.flooferland.showbiz.screens.widgets
 
 import com.flooferland.showbiz.Showbiz
+import com.flooferland.showbiz.registry.ModClientSprites
 import com.flooferland.showbiz.types.BitChartStore
 import com.flooferland.showbiz.types.ShowFileInfo
 import com.flooferland.showbiz.utils.Extensions.literal
@@ -9,9 +10,11 @@ import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.gui.components.*
+import net.minecraft.client.gui.components.Button
+import net.minecraft.client.gui.components.ContainerObjectSelectionList
+import net.minecraft.client.gui.components.StringWidget
+import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.CommonColors
 
 /** Lists shw files mainly for [com.flooferland.showbiz.screens.ReelManagerScreen] (or anything that requires a show file listing) */
@@ -49,18 +52,13 @@ class ShowFileListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObj
     }
 
     class FileButton(width: Int, height: Int, message: Component, onPress: OnPress) : Button(0, 0, width, height, message, onPress, DEFAULT_NARRATION) {
-        var sprites: WidgetSprites = WidgetSprites(
-            ResourceLocation.withDefaultNamespace("widget/button"),
-            ResourceLocation.withDefaultNamespace("widget/button_disabled"),
-            ResourceLocation.withDefaultNamespace("widget/button_highlighted")
-        )
         override fun renderWidget(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
             val minecraft = Minecraft.getInstance()
             RenderSystem.enableBlend()
             RenderSystem.enableDepthTest()
 
             guiGraphics.setColor(0.4f, 0.4f, 0.4f, 0.9f)
-            guiGraphics.blitSprite(sprites.get(active, isHoveredOrFocused()), x, y, width, height)
+            guiGraphics.blitSprite(ModClientSprites.button.get(active, isHoveredOrFocused()), x, y, width, height)
 
             guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f)
             guiGraphics.drawString(minecraft.font, message, x + 5, y + ((height - 6) / 2), CommonColors.WHITE)

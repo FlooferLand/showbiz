@@ -4,14 +4,17 @@ import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.Showbiz.MOD_ID
 import com.flooferland.showbiz.ShowbizClient
 import com.flooferland.showbiz.addons.data.AddonBotEntry
+import com.flooferland.showbiz.registry.ModClientSprites
 import com.flooferland.showbiz.screens.BotInspectScreen
 import com.flooferland.showbiz.types.BitChartStore
 import com.flooferland.showbiz.types.IBot
 import com.flooferland.showbiz.types.ResourceId
+import com.flooferland.showbiz.types.math.Color4
 import com.flooferland.showbiz.utils.Extensions.bold
 import com.flooferland.showbiz.utils.Extensions.literal
 import com.flooferland.showbiz.utils.Extensions.literalParens
 import com.flooferland.showbiz.utils.rlCustom
+import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
@@ -25,25 +28,27 @@ import net.minecraft.util.CommonColors
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.roundToInt
 
+private typealias OnCategoryChange = (category: String?) -> Unit
 private typealias OnChange = (botId: ResourceId?, variant: String) -> Unit
 
 /** Lists bots mainly for [com.flooferland.showbiz.screens.BotSelectScreen] (or anything that requires a bot selection list) */
 class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSelectionList<BotListWidget.BotEntry>(Minecraft.getInstance(), width, height, y, 18) {
     var visibleCategories = mutableSetOf<String>()
     var onHover: (botId: ResourceId?) -> Unit = {}
+    var onCategoryChange: OnCategoryChange = { _ -> }
     var onChange: OnChange = { _, _ -> }
 
     var selectedBot: ResourceId? = null
     var selectedVariant: String = IBot.DEFAULT_VARIANT
 
     val excluded = listOf(
-        ResourceId(Showbiz.MOD_ID, "conner"),
         ResourceId(Showbiz.MOD_ID, "singing_clergyman")
     )
     var showExcluded = false
+    var showDev = false
 
-    fun isExcluded(botId: ResourceId?): Boolean =
-        botId?.let { excluded.contains(it) || it.namespace == "showbiz-dev" } ?: true
+    fun isHidden(botId: ResourceId?): Boolean =
+        botId?.let { excluded.contains(it) } ?: true
 
     init {
         setPosition(x, y)
@@ -81,20 +86,22 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
 
         // Adding the entries
         grouped.forEach { (namespace, botEntries) ->
-            if (!showExcluded && namespace == "showbiz-dev" && selectedBot?.namespace != "showbiz-dev") return@forEach
+            if (!showDev && namespace == "showbiz-dev" && selectedBot?.namespace != "showbiz-dev") return@forEach
 
             val category = BotEntry(category = namespace) { _, _ ->
                 if (namespace !in visibleCategories) {
                     visibleCategories += namespace
+                    onCategoryChange(namespace)
                 } else {
                     visibleCategories -= namespace
+                    onCategoryChange(null)
                 }
                 setBots(bots)
             }
             addEntry(category)
 
             if (namespace in visibleCategories) botEntries.sortedBy { it.value.name }.forEach { (botId, bot) ->
-                if (!showExcluded && isExcluded(botId) && botId != selectedBot) return@forEach
+                if (!showExcluded && isHidden(botId) && botId != selectedBot) return@forEach
                 val entry = BotEntry(botId, bot) { botId, variant ->
                     selectedBot = botId
                     selectedVariant = variant
@@ -141,41 +148,49 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
 
         override fun render(guiGraphics: GuiGraphics, index: Int, top: Int, left: Int, width: Int, height: Int, mouseX: Int, mouseY: Int, hovering: Boolean, partialTick: Float) {
             val font = Minecraft.getInstance().font
+            val addon = ShowbizClient.addons[category]
 
             // Category button
             category?.let { category ->
-                val pad = 4
+                val pad = 5
+                val lower = 3
                 val rect = Rect2i(
                     left,
                     top + (height / 2) - pad,
                     width,
-                    font.lineHeight + (pad * 2)
+                    font.lineHeight + pad + lower
                 )
                 val open = category in visibleCategories
-                val hovered = rect.contains(mouseX, mouseY)
+                val hovered = Rect2i(rect.x, rect.y, rect.width, rect.height - lower).contains(mouseX, mouseY)
 
                 // Background
-                val bgColor = if (hovered || open) 0xEE444444.toInt() else 0xAA333333.toInt()
-                guiGraphics.fill(rect.x, rect.y, rect.x + rect.width, rect.y + rect.height, bgColor)
+                RenderSystem.enableBlend()
+                RenderSystem.setShaderColor(1f, 1f, 1f, 0.8f)
+                val bgColor = Color4.BLACK.withOpacity(if (hovered || open) 0.2f else 0.6f).pack()
+                rect.let { r ->
+                    guiGraphics.blitSprite(ModClientSprites.button.get(active, hovered), r.x, r.y, r.width, r.height)
+                    guiGraphics.fillGradient(r.x, r.y, r.x + r.width, r.y + r.height, bgColor, 0x88111111.toInt())
+                }
+                RenderSystem.setShaderColor(1f, 1f, 1f, 1f)
 
                 // Icon
                 val iconRes = rlCustom(category, "icon.png")
                 val icon = minecraft.resourceManager.getResource(iconRes).getOrNull()
                 if (icon != null) {
                     val pad = 2
-                    val size = 16 - 3
+                    val size = rect.height - (pad * 2)
                     guiGraphics.blit(iconRes, rect.x + pad, rect.y + pad, 0f, 0f, size, size, size, size)
                 }
 
                 // Outline
                 val outlineColor = if (hovered) 0xAAFFFFFF.toInt() else 0x88000000.toInt()
-                guiGraphics.renderOutline(rect.x, rect.y, rect.width, rect.height, outlineColor)
+                guiGraphics.renderOutline(rect.x, rect.y, rect.width, rect.height - if (open) 1 else 0, outlineColor)
 
                 // Name
                 val compColor = if (open) ChatFormatting.WHITE else ChatFormatting.GRAY
-                val categoryName = ShowbizClient.addons[category]?.manifest?.addon?.name ?: category
+                val categoryName = addon?.manifest?.addon?.name ?: category
                 val comp = categoryName.literal.bold.withStyle(compColor)
-                guiGraphics.drawCenteredString(font, comp, left + (width / 2), top + (height / 2), 0xfff)
+                guiGraphics.drawCenteredString(font, comp, left + (width / 2), rect.y + (font.lineHeight / 2) + if (open) 0 else 1, 0xfff)
                 return
             }
 
@@ -187,7 +202,7 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
             val viewInsideWidth = if (selected) viewInsideButton.width else 0
 
             var xOffset = left
-            val yOffset = top + 1
+            val yOffset = top
 
             if (selected) {
                 viewInsideButton.setPosition(xOffset, yOffset)
@@ -203,7 +218,7 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
             )
             button.message = (if (selected) Component.literal(name ?: "").withStyle(ChatFormatting.GRAY) else nameComp.copy())
                 .let {
-                    if (isExcluded(botId)) it.append(
+                    if (isHidden(botId)) it.append(
                         Component.literal(" (hidden)").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)
                     ) else it
                 }
@@ -246,6 +261,7 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
         override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
             if (category != null) {
                 click(selectedBot, selectedVariant)
+                playDownSound(Minecraft.getInstance().getSoundManager())
                 return true
             }
             return listOf(this.button, this.viewInsideButton, this.variantButton).any { it.mouseClicked(mouseX, mouseY, button) }

@@ -3,6 +3,7 @@ package com.flooferland.showbiz.screens.widgets
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.ShowbizClient
 import com.flooferland.showbiz.addons.data.AddonBotEntry
+import com.flooferland.showbiz.addons.data.AddonManifestData
 import com.flooferland.showbiz.models.BaseBotModel
 import com.flooferland.showbiz.registry.ModSounds
 import com.flooferland.showbiz.types.BotPreviewAnimatable
@@ -16,6 +17,7 @@ import com.flooferland.showbiz.utils.Extensions.literalParens
 import com.flooferland.showbiz.utils.Extensions.plus
 import com.flooferland.showbiz.utils.Extensions.white
 import com.flooferland.showbiz.utils.lerp
+import com.flooferland.showbiz.utils.rlCustom
 import com.mojang.blaze3d.platform.Lighting
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.PoseStack
@@ -34,6 +36,7 @@ import net.minecraft.util.CommonColors
 import net.minecraft.util.FormattedCharSequence
 import software.bernie.geckolib.cache.`object`.BakedGeoModel
 import software.bernie.geckolib.renderer.GeoRenderer
+import kotlin.jvm.optionals.getOrNull
 import kotlin.math.sin
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -42,6 +45,7 @@ import kotlin.time.Duration.Companion.seconds
 class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget(x, y, width, height, Component.empty()) {
     override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
 
+    var addonId: String? = null
     var botId: ResourceId? = null
     var botVariant: String = IBot.DEFAULT_VARIANT
     var scale = 50f
@@ -139,9 +143,15 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
         guiGraphics.disableScissor()
     }
 
+    fun viewCategory(category: String?) {
+        botId = null
+        addonId = category
+    }
+
     override fun renderWidget(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         val font = Minecraft.getInstance()?.font ?: return
-        val bot = bots[botId] ?: return
+        val bot = bots[botId]
+        val thing = DisplayInfo.from(bot ?: addonId?.let { ShowbizClient.addons[it]?.manifest?.addon }) ?: return
 
         // Very scuffed place to render bot information because it's not even inside the bounds of the widget but fuck you
         // - Floof
@@ -155,7 +165,7 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
         var yOffset = y + height + 5
 
         // Title
-        val title = bot.name.literalParens()
+        val title = thing.name.literalParens()
         font.split(title, maxWidth).forEach { line ->
             guiGraphics.drawString(font, line, x, yOffset, color)
             yOffset += font.lineHeight
@@ -163,12 +173,12 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
         yOffset += blockEndSep
 
         // Description
-        if (bot.description.isNotEmpty()) {
+        if (thing.description.isNotEmpty()) {
             val playerName = Minecraft.getInstance()?.player?.gameProfile?.name
 
             guiGraphics.drawString(font, "Description", x, yOffset, headerColor)
             yOffset += afterHeaderSep
-            for (line in bot.description.trim().lines()) {
+            for (line in thing.description.trim().lines()) {
                 // For Uncle Klunk
                 val line = line.replace($$"$PLAYER_NAME", playerName ?: "everyone")
 
@@ -184,7 +194,7 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
             // Authors
             guiGraphics.drawString(font, "Authors", x, yOffset, headerColor)
             yOffset += afterHeaderSep
-            bot.authors.forEach { author ->
+            thing.authors.forEach { author ->
                 val text = "- ".literal.gray + author.literal.white
                 for ((i, line) in font.split(text, maxWidth).withIndex()) {
                     val line = if (i > 0) FormattedCharSequence.composite(FormattedCharSequence.forward("  ", Style.EMPTY), line) else line
@@ -195,15 +205,25 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
             }
         }
 
-        // Rendering the bot
-        val result = runCatching { renderBot(bot, guiGraphics, width, height, mouseX, mouseY, partialTick) }
-        result.onFailure {
-            resetRender(guiGraphics)
-            Showbiz.log.error("Failed to render bot in preview", it)
+        // Rendering the addon / bot
+        if (bot == null && addonId != null) {
+            val iconRes = rlCustom(addonId!!, "icon.png")
+            val icon = Minecraft.getInstance().resourceManager.getResource(iconRes).getOrNull()
+            if (icon != null) {
+                val pad = 2
+                val size = height
+                guiGraphics.blit(iconRes, x + pad, y + pad, 0f, 0f, size, size, size, size)
+            }
+        } else {
+            val result = runCatching { renderBot(bot, guiGraphics, width, height, mouseX, mouseY, partialTick) }
+            result.onFailure {
+                resetRender(guiGraphics)
+                Showbiz.log.error("Failed to render bot in preview", it)
+            }
+            guiGraphics.renderOutline(x - 1, y - 1, width + 2, height + 2, CommonColors.WHITE)
         }
-        guiGraphics.renderOutline(x-1, y-1, width+2, height+2, CommonColors.WHITE)
 
-        if (bot.oldScale) {
+        if (thing.oldScale) {
             val pad = 4
             val text = "This model will be removed or made into a separate addon once we have the whole band remodeled in-scale".literal
             val pose = guiGraphics.pose()
@@ -245,6 +265,25 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
     }
 
     override fun playDownSound(handler: SoundManager) {
+    }
+
+    data class DisplayInfo(val name: String, val description: String, val authors: Collection<String>, val oldScale: Boolean = false) {
+        companion object {
+            fun from(thing: Any?): DisplayInfo? = when (thing) {
+                is AddonBotEntry -> DisplayInfo(
+                    name = thing.name,
+                    description = thing.description,
+                    authors = thing.authors,
+                    oldScale = thing.oldScale
+                )
+                is AddonManifestData -> DisplayInfo(
+                    name = thing.name,
+                    description = thing.description,
+                    authors = thing.authors.toList()
+                )
+                else -> null
+            }
+        }
     }
 
     companion object {
