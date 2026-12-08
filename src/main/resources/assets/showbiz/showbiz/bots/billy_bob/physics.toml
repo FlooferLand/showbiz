@@ -40,8 +40,9 @@ freeze_x = true
 
 [dynbones.BirthdayBird]
 damping = 0.08
-elasticity = 0.15
+elasticity = 0.2
 
 [dynbones.BirthdayBirdHead]
-damping = 0.01
-elasticity = 0.1
+damping = 0.005
+elasticity = 0.2
+gravity = [0.0195, 0.0195, -0.0195]
