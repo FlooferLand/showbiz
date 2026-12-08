@@ -1,6 +1,6 @@
 [addon]
 id = "showbiz"
-name = "Showbiz Core"
+name = "Showbiz"
 authors = ["FlooferLand"]
 version = "$version" # Filled by build.gradle.kts
 description = '''

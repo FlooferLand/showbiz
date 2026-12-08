@@ -13,7 +13,9 @@ import com.flooferland.showbiz.utils.Extensions.literal
 import com.flooferland.showbiz.utils.Extensions.markDirtyNotifyAll
 import com.flooferland.showbiz.utils.Extensions.notifyPermissionError
 import com.flooferland.showbiz.utils.Extensions.plus
+import com.flooferland.showbiz.utils.Extensions.red
 import com.flooferland.showbiz.utils.Extensions.reset
+import com.flooferland.showbiz.utils.Extensions.secsToTicks
 import com.flooferland.showbiz.utils.Extensions.yellow
 import dev.ryanhcode.sable.companion.SableCompanion
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
@@ -87,6 +89,15 @@ object ServerPackets {
         ServerPackets.listen(ClientCapabilitiesPacket.type) { packet, ctx ->
             val player = ctx.player() ?: return@listen
             val server = ctx.server() ?: return@listen
+            fun kickPlayer(reason: Component) {
+                val reason = reason + "\n\nYou may join if you try again, but your game may crash or something else will break".literal
+                player.connection.send(ClientboundDisconnectPacket(reason))
+                ShowbizServer.allowedBadPlayers[player.uuid] = 40.secsToTicks()
+            }
+            if (player.uuid in ShowbizServer.allowedBadPlayers) {
+                player.sendSystemMessage("You joined the game in an unstable state.\nThe Showbiz mod or an addon is out of date.\nPlease do not report any bugs".literal.red)
+                return@listen
+            }
 
             // Build
             runCatching {
@@ -95,13 +106,13 @@ object ServerPackets {
                     return@runCatching
                 }
 
-                val padSecs = 30
+                val padSecs = 50
                 val clientStamp = Instant.fromEpochSeconds(packet.buildStamp)
                 val serverStamp = Instant.fromEpochSeconds(UpdateChecker.buildStamp)
 
                 if (serverStamp.epochSeconds > clientStamp.epochSeconds + padSecs) {
                     val reason = "The Showbiz mod is out of date.\n\n".literal + "Your version was built on $clientStamp\n" + "Server version was built on $serverStamp"
-                    player.connection.send(ClientboundDisconnectPacket(reason))
+                    kickPlayer(reason)
                     return@listen
                 } else if (serverStamp.epochSeconds + padSecs < clientStamp.epochSeconds) {
                     val text = "Your Showbiz mod is newer than the one installed on the server".literal.yellow
@@ -118,7 +129,7 @@ object ServerPackets {
                         player.sendSystemMessage(reason)
                         return false
                     }
-                    player.connection.send(ClientboundDisconnectPacket(reason))
+                    kickPlayer(reason)
                     return true
                 }
 

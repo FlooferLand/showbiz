@@ -1,13 +1,11 @@
 [billy_bob]
 name = "Billy Bob Brockali"
-description = "This model will be removed or made into a separate addon once we have the whole band remodeled in-scale"
 authors = ["Creative Engineering", "LBN"]
 old_scale = true
 
 [looney_bird]
 name = "Looney Bird"
 authors = ["Creative Engineering", "FlooferLand", "FizzGoose"]
-description = "This model will be removed or made into a separate addon once we have the whole band remodeled in-scale"
 old_scale = true
 
 [rolfe_dewolfe]
@@ -17,8 +15,6 @@ description = """
     Rolfe DeWolfe and his side-kick Earl Schmerle!
     Rolfe is a full-time comedian and ventriloquist, and the least reliable member of the band.
     Rolfe and Earl are voiced by Aaron Fechter.
-
-    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
 """
 old_scale = true
 
@@ -29,8 +25,6 @@ description = """
     A kind-hearted cheerleader and a MASSIVE fan of Michael Jackson.
     She is the lead vocalist of the band.
     Mitzi is voiced by Shalisa James.
-
-    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
 """
 old_scale = true
 
@@ -40,8 +34,6 @@ authors = ["Creative Engineering", "xion_no.i"]
 description = """
     Universally-beloved space dog, and the band's drummer.
     Dook is voiced by Duke Chauppetta and Brandon Shepherd.
-
-    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
 """
 old_scale = true
 
@@ -51,8 +43,6 @@ authors = ["Creative Engineering", "xion_no.i"]
 description = """
     The larger-than-life piano-playing gorilla based on the legendary music artist Fats Domino, one of the pioneers of rock and roll music.
     Fatz Geronimo is voiced by Burt Wilson and Shooter Jennings.
-
-    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
 """
 old_scale = true
 
@@ -63,8 +53,6 @@ description = """
     The funniest robot science ever made!
     Host of his very own talk show in which he frequently chats with his manager on-air, happily spending hours speaking with callers on the phone!
     He's beautiful and is $PLAYER_NAME's Uncle!
-
-    This model will be removed or made into a separate addon once we have the whole band remodeled in-scale
 """
 old_scale = true
 

@@ -8,8 +8,10 @@ import com.flooferland.showbiz.screens.BotInspectScreen
 import com.flooferland.showbiz.types.BitChartStore
 import com.flooferland.showbiz.types.IBot
 import com.flooferland.showbiz.types.ResourceId
+import com.flooferland.showbiz.utils.Extensions.bold
 import com.flooferland.showbiz.utils.Extensions.literal
 import com.flooferland.showbiz.utils.Extensions.literalParens
+import com.flooferland.showbiz.utils.rlCustom
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
@@ -20,6 +22,7 @@ import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.renderer.Rect2i
 import net.minecraft.network.chat.Component
 import net.minecraft.util.CommonColors
+import kotlin.jvm.optionals.getOrNull
 import kotlin.math.roundToInt
 
 private typealias OnChange = (botId: ResourceId?, variant: String) -> Unit
@@ -35,9 +38,7 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
 
     val excluded = listOf(
         ResourceId(Showbiz.MOD_ID, "conner"),
-        ResourceId(Showbiz.MOD_ID, "singing_clergyman"),
-        ResourceId(Showbiz.MOD_ID, "sun"),
-        ResourceId(Showbiz.MOD_ID, "moon"),
+        ResourceId(Showbiz.MOD_ID, "singing_clergyman")
     )
     var showExcluded = false
 
@@ -141,7 +142,7 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
         override fun render(guiGraphics: GuiGraphics, index: Int, top: Int, left: Int, width: Int, height: Int, mouseX: Int, mouseY: Int, hovering: Boolean, partialTick: Float) {
             val font = Minecraft.getInstance().font
 
-            // Category
+            // Category button
             category?.let { category ->
                 val pad = 4
                 val rect = Rect2i(
@@ -152,19 +153,33 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
                 )
                 val open = category in visibleCategories
                 val hovered = rect.contains(mouseX, mouseY)
+
+                // Background
                 val bgColor = if (hovered || open) 0xEE444444.toInt() else 0xAA333333.toInt()
                 guiGraphics.fill(rect.x, rect.y, rect.x + rect.width, rect.y + rect.height, bgColor)
 
+                // Icon
+                val iconRes = rlCustom(category, "icon.png")
+                val icon = minecraft.resourceManager.getResource(iconRes).getOrNull()
+                if (icon != null) {
+                    val pad = 2
+                    val size = 16 - 3
+                    guiGraphics.blit(iconRes, rect.x + pad, rect.y + pad, 0f, 0f, size, size, size, size)
+                }
+
+                // Outline
                 val outlineColor = if (hovered) 0xAAFFFFFF.toInt() else 0x88000000.toInt()
                 guiGraphics.renderOutline(rect.x, rect.y, rect.width, rect.height, outlineColor)
 
+                // Name
                 val compColor = if (open) ChatFormatting.WHITE else ChatFormatting.GRAY
-                val comp = Component.literal(category).withStyle(compColor, ChatFormatting.BOLD)
+                val categoryName = ShowbizClient.addons[category]?.manifest?.addon?.name ?: category
+                val comp = categoryName.literal.bold.withStyle(compColor)
                 guiGraphics.drawCenteredString(font, comp, left + (width / 2), top + (height / 2), 0xfff)
                 return
             }
 
-            // Bot / category button
+            // Bot / variant buttons
             val selected = selectedBot == botId
             val variants = botId?.let { ShowbizClient.bots[it]?.variants?.keys } ?: setOf(IBot.DEFAULT_VARIANT)
             val showVariant = selected && variants.size > 1
@@ -172,14 +187,15 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
             val viewInsideWidth = if (selected) viewInsideButton.width else 0
 
             var xOffset = left
+            val yOffset = top + 1
 
             if (selected) {
-                viewInsideButton.setPosition(xOffset, top)
+                viewInsideButton.setPosition(xOffset, yOffset)
                 viewInsideButton.setSize(itemHeight, itemHeight)
                 xOffset += viewInsideButton.width
             }
 
-            button.setPosition(xOffset, top)
+            button.setPosition(xOffset, yOffset)
             button.setSize(width - variantWidth - viewInsideWidth, itemHeight)
             button.tooltip = Tooltip.create(
                 Component.literal("${botId?.namespace}:").withStyle(ChatFormatting.GRAY)
@@ -194,12 +210,12 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
             xOffset += button.width
 
             if (showVariant) {
-                variantButton.setPosition(xOffset, top)
+                variantButton.setPosition(xOffset, yOffset)
                 variantButton.setSize(variantWidth, itemHeight)
             } else if (variants.size > 1) {
                 val text = Component.literal("+${variants.size - 1}")
                 val textWidth = font.width(text)
-                guiGraphics.drawString(font, text, xOffset - textWidth - 4, top + (button.height / 2) - (font.lineHeight / 2), CommonColors.WHITE)
+                guiGraphics.drawString(font, text, xOffset - textWidth - 4, yOffset + (button.height / 2) - (font.lineHeight / 2), CommonColors.WHITE)
             }
             button.active = !selected
 

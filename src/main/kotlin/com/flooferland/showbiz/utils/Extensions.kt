@@ -211,7 +211,7 @@ object Extensions {
         else -> inventory.add(stack)
     }
 
-    //region Component
+    //region Component (I sure love how Mojang made this type have absolutely zero useful functions on it)
     operator fun Component.plus(other: Component) = copy().append(other)!!
     operator fun Component.plus(other: String) = copy().append(other.literal)!!
     operator fun MutableComponent.plusAssign(other: Component) {
@@ -232,6 +232,8 @@ object Extensions {
     val MutableComponent.green get() = withStyle(ChatFormatting.GREEN)!!
     val MutableComponent.blue get() = withStyle(ChatFormatting.BLUE)!!
     val MutableComponent.yellow get() = withStyle(ChatFormatting.YELLOW)!!
+    fun MutableComponent.isEmpty(): Boolean = visit { Optional.of(true) }.isEmpty
+    fun MutableComponent.isNotEmpty(): Boolean = !isEmpty()
     val String.literal: MutableComponent get() {
         val text = this.replace("\t", "    ")
         return Component.literal(text).white
@@ -247,6 +249,7 @@ object Extensions {
         }
         return comp
     }
+
 
     fun MutableComponent.hover(text: String) = hover(Component.literal(text))
     fun MutableComponent.hover(comp: Component) =

@@ -41,16 +41,13 @@ object ModClientLights {
         fun get(type: BackendType, load: () -> BaseLightBackend): BaseLightBackend? =
             runCatching { load() }.getOrElse { Showbiz.log.error("Failed to load the $type backend: ", it); null }
 
-        val backend = when {
+        return when {
             config.preferVeil && allowVeil -> get(BackendType.Veil) { VeilLightBackend }
             config.preferIRLights && allowIRLights -> get(BackendType.IRLights) { IRLightBackend }
             allowVeil -> get(BackendType.Veil) { VeilLightBackend }
             allowIRLights -> get(BackendType.IRLights) { IRLightBackend }
             else -> null
         } ?: VanillaLightBackend
-
-        Showbiz.log.debug("Switching to light backend '{}'", backend::class.simpleName)
-        return backend
     }
 
     fun register() {
@@ -158,6 +155,8 @@ object ModClientLights {
     fun reload() {
         val newBackend = findBackend()
         if (backend != newBackend) {
+            Showbiz.log.debug("Switching to light backend '{}'", newBackend::class.simpleName)
+
             // Unloading the old backend
             lights.forEach { (ownerId, light) -> backend.removeLight(ownerId, light) }
             backend.unload()

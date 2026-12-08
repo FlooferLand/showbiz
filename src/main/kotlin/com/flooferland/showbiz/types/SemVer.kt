@@ -9,8 +9,12 @@ data class SemVer(val string: String) {
     val patch: Int?
 
     init {
-        // Go fuck yourself Gradle
-        val string = if (string == $$"$version") { UpdateChecker.currentVersion } else string
+        // I hate Gradle
+        var string = if (string == $$"$version") { UpdateChecker.currentVersion } else string
+
+        if (string.startsWith('v', ignoreCase = true)) {
+            string = string.drop(1)
+        }
 
         val split = string.split('.')
         major = split.getOrNull(0)?.toIntOrNull()

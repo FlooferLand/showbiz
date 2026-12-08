@@ -35,6 +35,12 @@
                 "adapter": "kotlin"
             }
         ],
+        "server": [
+            {
+                "value": "com.flooferland.showbiz.ShowbizDedicatedServer",
+                "adapter": "kotlin"
+            }
+        ],
         "fabric-datagen": [
             {
                 "value": "com.flooferland.showbiz.ShowbizDataGenerator",

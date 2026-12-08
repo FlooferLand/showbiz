@@ -8,6 +8,7 @@ import com.flooferland.showbiz.registry.ModSounds
 import com.flooferland.showbiz.types.BotPreviewAnimatable
 import com.flooferland.showbiz.types.IBot
 import com.flooferland.showbiz.types.ResourceId
+import com.flooferland.showbiz.types.math.Color4
 import com.flooferland.showbiz.utils.ClientExtensions.pushAndPop
 import com.flooferland.showbiz.utils.Extensions.gray
 import com.flooferland.showbiz.utils.Extensions.literal
@@ -57,6 +58,8 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
 
     var bots = mutableMapOf<ResourceId, AddonBotEntry>()
 
+    private val depth = 100.0
+
     private var rotation = 0f
     private var rotationTarget = 0f
 
@@ -81,7 +84,7 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
         guiGraphics.fill(x, y, x + width, y + height, 0x88000000.toInt())
 
         var rotateDir = 0f
-        if (isHovered) {
+        if (isHovered && Minecraft.getInstance().isWindowActive) {
             val pad = this.width * 0.1
             val onLeft = mouseX < x + (width / 2) - pad
             val onRight = mouseX > x + (width / 2) + pad
@@ -108,7 +111,6 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
         val bounds = model.getBounds()
         // val scale = scale * (bounds?.let { 2f - (((it.x + it.y) / 2f) * 0.2f) } ?: 1f)
 
-        val depth = 100.0
         val heightOffset = (bot?.oldScale?.let { if (it) 5 else null } ?: 0)
         val poseStack = guiGraphics.pose()
         poseStack.pushAndPop {
@@ -193,12 +195,25 @@ class BotPreviewWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget
             }
         }
 
+        // Rendering the bot
         val result = runCatching { renderBot(bot, guiGraphics, width, height, mouseX, mouseY, partialTick) }
         result.onFailure {
             resetRender(guiGraphics)
             Showbiz.log.error("Failed to render bot in preview", it)
         }
         guiGraphics.renderOutline(x-1, y-1, width+2, height+2, CommonColors.WHITE)
+
+        if (bot.oldScale) {
+            val pad = 4
+            val text = "This model will be removed or made into a separate addon once we have the whole band remodeled in-scale".literal
+            val pose = guiGraphics.pose()
+            pose.pushPose()
+            pose.translate(0.0, 0.0, depth + 1.0)
+            for ((i, line) in font.split(text, width - pad).withIndex()) {
+                guiGraphics.drawString(font, line, x + pad, y + pad + (font.lineHeight * i), Color4.WHITE.withOpacity(0.5f).pack())
+            }
+            pose.popPose()
+        }
 
         // Easter egg :3
         val soundManager = Minecraft.getInstance().soundManager

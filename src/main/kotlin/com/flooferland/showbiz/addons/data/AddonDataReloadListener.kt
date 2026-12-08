@@ -82,10 +82,11 @@ object AddonDataReloadListener : SimplePreparableReloadListener<LoadedData>(), I
 
                 // Reading pack data
                 val bots = run {
-                    val e = getRes("${Showbiz.MOD_ID}/bots.toml")
-                        ?.get()?.readAllBytes()?.decodeToString()
+                    val text = getRes("${Showbiz.MOD_ID}/bots.toml")
+                        ?.get()?.readAllBytes()?.decodeToString()?.trim()
                         ?: run { err("Failed to find bots.toml"); continue }
-                    runCatching { Toml.decodeFromString<HashMap<String, AddonBotEntry>>(e) }
+                    if (text.isBlank()) return@run hashMapOf()
+                    runCatching { Toml.decodeFromString<HashMap<String, AddonBotEntry>>(text) }
                         .getOrElse { err ->
                             err("Failed to parse bots.toml for addon '$addonId'", err)
                             continue

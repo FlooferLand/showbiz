@@ -14,7 +14,11 @@ import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 
-data class ClientCapabilitiesPacket(val buildStamp: Long = 0L, val config: ModConfig, val addons: Map<String, SemVer?>) : CustomPacketPayload {
+data class ClientCapabilitiesPacket(
+    val buildStamp: Long = 0L,
+    val config: ModConfig,
+    val addons: Map<String, SemVer?>
+) : CustomPacketPayload {
     override fun type() = type
 
     companion object {

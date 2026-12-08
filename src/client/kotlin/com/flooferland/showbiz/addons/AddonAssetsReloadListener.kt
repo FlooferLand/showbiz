@@ -259,16 +259,14 @@ internal object AddonAssetsReloadListener : SimplePreparableReloadListener<Loade
                     val loader = FabricLoader.getInstance() ?: return@runCatching null
                     if (!loader.isModLoaded(modId)) return@runCatching null
                     loader.getModContainer(modId).getOrNull()?.let { mod ->
-                        val path = mod.findPath("data/${modId}/${MANIFEST_NAME}").getOrNull() ?: return@let
+                        val path = mod.findPath("data/${namespace}/${MANIFEST_NAME}").getOrNull() ?: return@let
                         return@runCatching Files.readString(path)
                     }
                     null
                 }.also { it.onFailure { err -> Showbiz.log.error("Failed to get manifest: $err") } }.getOrNull()
                 val manifest = manifestText?.let {
                     val result = runCatching { Toml.decodeFromString(serializer<AddonManifest>(), it) }
-                    result.onFailure { throwable ->
-                        err(AddonErr.FailedToParse(MANIFEST_NAME), throwable)
-                    }
+                    result.onFailure { err(AddonErr.FailedToParse(MANIFEST_NAME), it) }
                     result.getOrNull()
                 }
 

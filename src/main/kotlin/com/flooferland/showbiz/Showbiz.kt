@@ -11,12 +11,14 @@ import com.flooferland.showbiz.types.connection.ServerConnections
 import com.flooferland.showbiz.types.entity.PlayerProgrammingData
 import com.flooferland.showbiz.utils.DebugDraw
 import com.flooferland.showbiz.utils.ShowbizEnv
+import net.fabricmc.api.EnvType
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.fabricmc.fabric.api.event.player.UseEntityCallback
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper
+import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.packs.PackType
 import net.minecraft.world.InteractionResult
@@ -139,5 +141,8 @@ object Showbiz : ModInitializer {
         // Finished
         log.info("Enjoy the show!")
         log.debug("Debugging log level enabled! More information will be printed (bogos binted 👽)")
+        if (FabricLoader.getInstance().environmentType == EnvType.SERVER) {
+            ShowbizServer.onInitialize()
+        }
     }
 }
