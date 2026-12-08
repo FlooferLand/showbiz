@@ -26,7 +26,7 @@
 				}
 			}
 		},
-		"animation.old_billy_bob.eyelids.on": {
+		"animation.billy_bob.eyelids.on": {
 			"loop": "hold_on_last_frame",
 			"animation_length": 0.25,
 			"bones": {
@@ -42,7 +42,7 @@
 				}
 			}
 		},
-		"animation.old_billy_bob.eyelids.off": {
+		"animation.billy_bob.eyelids.off": {
 			"loop": "hold_on_last_frame",
 			"animation_length": 0.25,
 			"bones": {
