@@ -3,6 +3,11 @@ name = "Billy Bob Brockali"
 authors = ["Creative Engineering", "LBN"]
 old_scale = true
 
+[beach_bear]
+name = "Beach Bear"
+authors = ["Creative Engineering", "xion_no.i"]
+old_scale = true
+
 [looney_bird]
 name = "Looney Bird"
 authors = ["Creative Engineering", "FlooferLand", "FizzGoose"]
