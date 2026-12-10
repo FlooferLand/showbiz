@@ -49,16 +49,16 @@ object ClientConnections {
             val connectable = packet.id.grabConnectable(level) ?: return@listen
             val port = connectable.connectionManager.inputs[packet.portId] ?: return@listen
 
-            val data = packet.data.map(
-                {
+            val data = run {
+                if (packet.data != null) {
+                    totalByteSize += packet.data?.size ?: 0
                     if (Showbiz.config.other.cacheConnections)
-                        data[it.contentHashCode()] = it
-                    it
-                },
-                { hash -> data[hash] }
-            ) ?: return@listen
-
-            totalByteSize += data.size
+                        data[packet.hash] = packet.data
+                    packet.data
+                } else {
+                    data[packet.hash]
+                }
+            } ?: return@listen
 
             val buf = FriendlyByteBuf(Unpooled.wrappedBuffer(data))
             port.data.decode(buf)

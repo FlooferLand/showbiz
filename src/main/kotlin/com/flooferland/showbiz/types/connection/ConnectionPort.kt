@@ -12,7 +12,6 @@ import com.flooferland.showbiz.utils.Extensions.getPlayersTracking
 import com.flooferland.showbiz.utils.Extensions.getUUIDOrNull
 import com.flooferland.showbiz.utils.Extensions.markDirtyNotifyAll
 import com.flooferland.showbiz.utils.Extensions.removeIfPresent
-import com.mojang.datafixers.util.Either
 import io.netty.buffer.Unpooled
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.core.BlockPos
@@ -164,7 +163,7 @@ data class ConnectionPort<T: ConnectionData<T>>(val owner: IConnectable, val id:
             }.onFailure { Showbiz.log.error("Failed to call react on listener", it) }
 
             if (level is ServerLevel && bytes != null) {
-                val hash = data.hashCode()
+                val hash = bytes.contentHashCode()
                 for (player in playersAffected(level, connectable)) {
                     if (!data.canReach(connectable.grabCenterPos() ?: continue, player)) continue
                     if (!data.canSendTo(ownerId, player)) continue
@@ -173,10 +172,10 @@ data class ConnectionPort<T: ConnectionData<T>>(val owner: IConnectable, val id:
                     val sentHashes = if (shouldCache) ServerConnections.sentHashes.getOrPut(player.uuid) { mutableSetOf() } else mutableSetOf()
                     val payload = run {
                         if (shouldCache && hash in sentHashes) {
-                            ConnectionDataPacket(ownerId, id, Either.right(hash))
+                            ConnectionDataPacket(ownerId, id, null, hash)
                         } else {
                             if (shouldCache) sentHashes += hash
-                            ConnectionDataPacket(ownerId, id, Either.left(bytes))
+                            ConnectionDataPacket(ownerId, id, bytes, hash)
                         }
                     }
                     ServerPlayNetworking.send(player, payload)

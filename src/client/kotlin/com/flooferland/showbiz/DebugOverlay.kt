@@ -2,7 +2,6 @@ package com.flooferland.showbiz
 
 import com.flooferland.showbiz.types.ClientConnections
 import com.flooferland.showbiz.types.connection.ServerConnections
-import com.flooferland.showbiz.types.updateindicator.DevUpdateIndicator.Companion.isEnabled
 import com.flooferland.showbiz.utils.Extensions.bytesToFriendlySize
 import net.minecraft.client.Minecraft
 
@@ -20,7 +19,6 @@ object DebugOverlay {
     // Called from a mixin
     @JvmStatic
     fun getGameInformation(): List<String> {
-        if (!isEnabled()) return emptyList()
         val player = Minecraft.getInstance()?.player ?: return emptyList()
 
         val list = mutableListOf<String>()
