@@ -187,7 +187,8 @@ dependencies {
     modRuntimeOnly("cc.tweaked:cc-tweaked-$minecraft-$loader:${dep("cctweaked")}")
 
     // Sable (Create Aeronautics, etc)
-    api("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft}:${dep("sable_companion")}")
+    modApi("dev.ryanhcode.sable-companion:sable-companion-$loader-${minecraft}:${dep("sable_companion")}")
+    include("dev.ryanhcode.sable-companion:sable-companion-$loader-${minecraft}:${dep("sable_companion")}")
 
     // Modmenu
     modApi("com.terraformersmc:modmenu:${dep("modmenu")}")

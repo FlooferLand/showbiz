@@ -13,10 +13,14 @@ import com.flooferland.showbiz.types.FFmpeg.Settings
 import com.flooferland.showbiz.types.ServerPlayerFileUpload
 import com.flooferland.showbiz.types.WavHeader
 import com.flooferland.showbiz.utils.Extensions.getHeldItem
+import com.flooferland.showbiz.utils.Extensions.literal
+import com.flooferland.showbiz.utils.Extensions.red
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
@@ -27,19 +31,39 @@ import kotlin.io.path.extension
 
 object FileServer {
     var serverPlayerUploads = mutableMapOf<Int, ServerPlayerFileUpload>()
-    val showWatchService: WatchService by lazy {
-        FileSystems.getDefault().newWatchService().also {
-            runCatching { Files.createDirectories(FileStorage.SHOWS_DIR) }
+    var showWatchService: WatchService? = null
+
+    var error: Throwable? = null
+
+    private fun makeWatchService(): WatchService = FileSystems.getDefault().newWatchService().also {
+        runCatching { Files.createDirectories(FileStorage.SHOWS_DIR) }
+        try {
             FileStorage.SHOWS_DIR.register(
                 it,
                 StandardWatchEventKinds.ENTRY_CREATE,
                 StandardWatchEventKinds.ENTRY_DELETE,
                 StandardWatchEventKinds.ENTRY_MODIFY
             )
+            error = null
+        } catch (err: Throwable) {
+            Showbiz.log.error("Failed to open watch service on ${FileStorage.SHOWS_DIR}: $err")
+            error = err
         }
     }
 
     fun register() {
+        showWatchService = makeWatchService()
+        ServerWorldEvents.LOAD.register { server, level ->
+            if (showWatchService == null || error != null) {
+                showWatchService = makeWatchService()
+            }
+        }
+        ServerPlayerEvents.JOIN.register { player ->
+            if (error != null) {
+                player.sendSystemMessage(error.toString().literal.red)
+            }
+        }
+
         // Show files
         ServerPackets.listen(ShowFileListPacket.type) { _, ctx -> sendShowsToClient(ctx.player()) }
         ServerPackets.listen(ShowFileSelectPacket.type) { packet, ctx ->
@@ -147,7 +171,7 @@ object FileServer {
     }
 
     fun update(server: MinecraftServer) {
-        val key = showWatchService.poll() ?: return
+        val key = showWatchService?.poll() ?: return
 
         var changed = false
         for (event in key.pollEvents()) {
