@@ -91,5 +91,6 @@
     "config.prop.permissions.editServerShowBridge": "Who can edit the server's Show Bridge (Serial port access)",
     "config.prop.addons.showNoticeScreen": "Show the notice screen more (you can't escape it)",
     "config.prop.debug.packetIndicators": "Show packet size indicators (Requires rejoin)",
-    "config.prop.other.checkForUpdates": "Enable the update checker"
+    "config.prop.other.checkForUpdates": "Enable the update checker",
+    "config.prop.other.cacheConnections": "Enable caching for connection data packets"
 }

@@ -85,7 +85,8 @@ data class ModConfig(
 
     @Serializable
     data class Other(
-        var checkForUpdates: Boolean = true
+        var checkForUpdates: Boolean = true,
+        var cacheConnections: Boolean = false
     )
 
     public override fun clone() = super.clone() as ModConfig

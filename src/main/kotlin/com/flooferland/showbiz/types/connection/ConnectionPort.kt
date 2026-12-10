@@ -2,6 +2,7 @@ package com.flooferland.showbiz.types.connection
 
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.network.packets.ConnectionDataPacket
+import com.flooferland.showbiz.registry.ModConfig
 import com.flooferland.showbiz.types.IPacketable
 import com.flooferland.showbiz.types.IUnsafeCompoundable
 import com.flooferland.showbiz.types.OwnerId
@@ -11,6 +12,7 @@ import com.flooferland.showbiz.utils.Extensions.getPlayersTracking
 import com.flooferland.showbiz.utils.Extensions.getUUIDOrNull
 import com.flooferland.showbiz.utils.Extensions.markDirtyNotifyAll
 import com.flooferland.showbiz.utils.Extensions.removeIfPresent
+import com.mojang.datafixers.util.Either
 import io.netty.buffer.Unpooled
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.core.BlockPos
@@ -162,11 +164,22 @@ data class ConnectionPort<T: ConnectionData<T>>(val owner: IConnectable, val id:
             }.onFailure { Showbiz.log.error("Failed to call react on listener", it) }
 
             if (level is ServerLevel && bytes != null) {
-                val packet = ConnectionDataPacket(ownerId, id, bytes)
+                val hash = data.hashCode()
                 for (player in playersAffected(level, connectable)) {
                     if (!data.canReach(connectable.grabCenterPos() ?: continue, player)) continue
                     if (!data.canSendTo(ownerId, player)) continue
-                    ServerPlayNetworking.send(player, packet)
+                    val shouldCache = Showbiz.playerPrefs[player.uuid]?.config?.other?.cacheConnections ?: ModConfig.default.other.cacheConnections
+
+                    val sentHashes = if (shouldCache) ServerConnections.sentHashes.getOrPut(player.uuid) { mutableSetOf() } else mutableSetOf()
+                    val payload = run {
+                        if (shouldCache && hash in sentHashes) {
+                            ConnectionDataPacket(ownerId, id, Either.right(hash))
+                        } else {
+                            if (shouldCache) sentHashes += hash
+                            ConnectionDataPacket(ownerId, id, Either.left(bytes))
+                        }
+                    }
+                    ServerPlayNetworking.send(player, payload)
                 }
             }
         }

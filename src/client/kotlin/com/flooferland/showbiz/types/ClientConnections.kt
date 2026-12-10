@@ -2,6 +2,7 @@ package com.flooferland.showbiz.types
 
 import com.flooferland.showbiz.ClientPackets
 import com.flooferland.showbiz.DebugOverlay
+import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.network.packets.ConnectionDataPacket
 import com.flooferland.showbiz.network.packets.UpdateConnectionsPacket
 import com.flooferland.showbiz.types.connection.ServerConnections
@@ -15,10 +16,13 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.network.FriendlyByteBuf
+import java.util.*
 
 object ClientConnections {
     val entries = mutableMapOf<OwnerId, MutableList<Point>>()
     val links = mutableMapOf<OwnerId, Set<OwnerId>>()
+    val data = WeakHashMap<Int, ByteArray>()
+
     var ticksSincePing = 0
     var totalByteSize = 0L
 
@@ -45,16 +49,25 @@ object ClientConnections {
             val connectable = packet.id.grabConnectable(level) ?: return@listen
             val port = connectable.connectionManager.inputs[packet.portId] ?: return@listen
 
-            totalByteSize += packet.data.size
+            val data = packet.data.map(
+                {
+                    if (Showbiz.config.other.cacheConnections)
+                        data[it.contentHashCode()] = it
+                    it
+                },
+                { hash -> data[hash] }
+            ) ?: return@listen
 
-            val buf = FriendlyByteBuf(Unpooled.wrappedBuffer(packet.data))
+            totalByteSize += data.size
+
+            val buf = FriendlyByteBuf(Unpooled.wrappedBuffer(data))
             port.data.decode(buf)
             buf.release()
 
             if (DevUpdateIndicator.isEnabled()) {
                 val owner = port.owner
                 if (level.isClientSide && owner is IDevUpdateIndicator) {
-                    owner.devUpdateIndicator.connection(packet.data)
+                    owner.devUpdateIndicator.connection(data)
                 }
             }
         }

@@ -1,12 +1,13 @@
 package com.flooferland.showbiz.network.packets
 
-import net.minecraft.network.*
-import net.minecraft.network.codec.*
-import net.minecraft.network.protocol.common.custom.*
 import com.flooferland.showbiz.types.OwnerId
 import com.flooferland.showbiz.utils.rl
+import com.mojang.datafixers.util.Either
+import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.network.codec.StreamCodec
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 
-class ConnectionDataPacket(val id: OwnerId, val portId: String, val data: ByteArray) : CustomPacketPayload {
+class ConnectionDataPacket(val id: OwnerId, val portId: String, val data: Either<ByteArray, Int>) : CustomPacketPayload {
     override fun type() = type
 
     companion object {
@@ -15,12 +16,26 @@ class ConnectionDataPacket(val id: OwnerId, val portId: String, val data: ByteAr
             { buf, packet ->
                 packet.id.encode(buf)
                 buf.writeUtf(packet.portId, 16)
-                buf.writeByteArray(packet.data)
+                packet.data.map(
+                    {
+                        buf.writeBoolean(true)
+                        buf.writeByteArray(it)
+                    },
+                    {
+                        buf.writeBoolean(false)
+                        buf.writeInt(it)
+                    }
+                )
             },
             { buf ->
                 val id = OwnerId.decode(buf)
                 val portId = buf.readUtf(16)
-                val data = buf.readByteArray()
+                val data: Either<ByteArray, Int> = run {
+                    if (buf.readBoolean())
+                        Either.left(buf.readByteArray())
+                    else
+                        Either.right(buf.readInt())
+                }
                 ConnectionDataPacket(id, portId, data)
             }
         )!!

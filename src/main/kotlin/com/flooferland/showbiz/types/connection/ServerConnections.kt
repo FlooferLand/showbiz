@@ -19,6 +19,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.phys.Vec3
+import java.util.*
 
 // TODO: Fix Reel-To-Reel's connections somehow remaining even after it's destroyed
 // TODO: Add connection support for multiple levels/dimensions
@@ -28,6 +29,8 @@ object ServerConnections {
     val loaded = mutableListOf<IConnectable>()
     val points = mutableMapOf<OwnerId, MutableList<Point>>()
 
+    val sentHashes = mutableMapOf<UUID, MutableSet<Int>>()
+
     var totalByteSize = 0L
 
     const val CLIENT_UPDATE_INTERVAL = 10L // ticks
@@ -36,15 +39,15 @@ object ServerConnections {
     fun loadEntity(connectable: Any, level: Level) {
         if (level.dimension() != Level.OVERWORLD) return
         if (connectable !is IConnectable) return
-        loaded.add(connectable)
+        loaded += connectable
     }
     fun unloadEntity(connectable: Any, level: Level) {
         if (level.dimension() != Level.OVERWORLD) return
         if (connectable !is IConnectable) return
-        loaded.remove(connectable)
+        loaded -= connectable
 
         val id = OwnerId.of(connectable) ?: return
-        points.remove(id)
+        points -= id
         val packet = UpdateConnectionsPacket(id, emptyList())
         level.server?.playerList?.players?.forEach { ServerPlayNetworking.send(it, packet) }
     }
@@ -120,6 +123,10 @@ object ServerConnections {
 
             reportByteSize(totalByteSize)
             totalByteSize = 0L
+
+            if (level.gameTime % 20 == 0L) {
+                sentHashes.clear()
+            }
         }
     }
 
