@@ -147,6 +147,7 @@ data class ConnectionPort<T: ConnectionData<T>>(val owner: IConnectable, val id:
             val listener = connectable.connectionManager.inputs[id] as? ConnectionPort<T> ?: return@forEach
             val data = transform(connectable, data)
             val bytes = (level as? ServerLevel)?.let { encodeData(data) }
+            ServerConnections.totalByteSize += bytes?.size ?: 0
 
             listener.dataReceived = data // ref
             if (listener.autoUseReceived) {

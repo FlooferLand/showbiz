@@ -13,4 +13,5 @@ object MainClientBridge {
     var getEntityByUuid: (level: Level, uuid: UUID) -> Entity? = { level, uuid -> null }
     var reloadPacks: (Set<String>) -> Unit = {}
     var getLocalPlayer: () -> Player? = { null }
+    var reportServerConnectionSize: (Long) -> Unit = { }
 }

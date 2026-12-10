@@ -39,7 +39,7 @@ class DevUpdateIndicator(val owner: BlockEntity, val configure: ConfigureState.(
     fun saveAdditional() {
         if (!isEnabled()) return
         if (owner.level is ServerLevel) {
-            indicators.remove(owner)
+            indicators -= owner
             return
         }
     }
@@ -47,7 +47,7 @@ class DevUpdateIndicator(val owner: BlockEntity, val configure: ConfigureState.(
     fun loadAdditional() {
         if (!isEnabled()) return
         if (owner.level is ServerLevel) {
-            indicators.remove(owner)
+            indicators -= owner
             return
         }
 

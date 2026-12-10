@@ -4,6 +4,7 @@ import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.network.packets.UpdateConnectionsPacket
 import com.flooferland.showbiz.registry.ModItems
 import com.flooferland.showbiz.types.OwnerId
+import com.flooferland.showbiz.utils.MainClientBridge
 import com.flooferland.showbiz.utils.copy
 import com.google.common.math.IntMath.pow
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents
@@ -26,6 +27,8 @@ import net.minecraft.world.phys.Vec3
 object ServerConnections {
     val loaded = mutableListOf<IConnectable>()
     val points = mutableMapOf<OwnerId, MutableList<Point>>()
+
+    var totalByteSize = 0L
 
     const val CLIENT_UPDATE_INTERVAL = 10L // ticks
     final val MAX_VIEW_DISTANCE_SQR = pow(32, 2)
@@ -78,11 +81,11 @@ object ServerConnections {
                 var index = 0
 
                 val total = manager.inputs.size + manager.outputs.size
-                manager.inputs.keys.sorted().forEach { key -> points.add(Point(index++, total, key, PointType.Input)) }
-                manager.outputs.keys.sorted().forEach { key -> points.add(Point(index++, total, key, PointType.Output)) }
+                manager.inputs.keys.sorted().forEach { key -> points += Point(index++, total, key, PointType.Input) }
+                manager.outputs.keys.sorted().forEach { key -> points += Point(index++, total, key, PointType.Output) }
 
                 ServerConnections.points[id] = points
-                queued.add(connectable)
+                queued += connectable
 
                 // Checking that I didn't forget to use the save/load functions of ConnectionManager
                 if (canLogDev && connectable is BlockEntity) {
@@ -110,11 +113,18 @@ object ServerConnections {
                     val state = level.getBlockState(connectable.blockPos)
                     if (state.isAir || level.getBlockEntity(connectable.blockPos) != connectable) {
                         Showbiz.log.error("Connection block has no block entity! Make sure you call the parent onRemove function")
-                        loaded.remove(connectable)
+                        loaded -= connectable
                     }
                 }
             }
+
+            reportByteSize(totalByteSize)
+            totalByteSize = 0L
         }
+    }
+
+    private fun reportByteSize(byteSize: Long) {
+        MainClientBridge.reportServerConnectionSize(byteSize)
     }
 
     fun updateConnections(connectable: IConnectable) {
@@ -142,7 +152,7 @@ object ServerConnections {
             for (listenerId in port.readListeners()) {
                 val otherPoints = ServerConnections.points[listenerId] ?: continue
                 val otherPoint = otherPoints.firstOrNull { it.id == portId && it.type == PointType.Input } ?: continue
-                points[fromIndex].connections.add(Connection(listenerId, otherPoint))
+                points[fromIndex].connections += Connection(listenerId, otherPoint)
                 points[fromIndex].color = port.data.color
                 points[fromIndex].connected = true
                 otherPoint.color = port.data.color

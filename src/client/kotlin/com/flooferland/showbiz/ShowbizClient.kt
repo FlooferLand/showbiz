@@ -258,6 +258,7 @@ object ShowbizClient : ClientModInitializer {
         }
 
         // DARN YOU SPLIT SOURCESETS
+        MainClientBridge.reportServerConnectionSize = { DebugOverlay.reportServerConnectionSize(it) }
         MainClientBridge.getLocalPlayer = { Minecraft.getInstance()?.player as? Player }
         MainClientBridge.getEntityByUuid = { level, uuid -> (level as? ClientLevel)?.entitiesForRendering()?.firstOrNull { it.uuid == uuid } }
         MainClientBridge.reloadPacks = { packIds ->
