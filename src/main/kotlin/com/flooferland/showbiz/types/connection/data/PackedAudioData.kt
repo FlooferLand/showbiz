@@ -80,9 +80,10 @@ data class PackedAudioData(
     /** Broadcasts the audio to all players in range */
     fun broadcastAudio(level: ServerLevel, ownerId: OwnerId) {
         val blockPos = ownerId.grabBlockPos(level) ?: return
-        val blockEntity = level.getBlockEntity(blockPos) ?: return
         val pos = ownerId.grabPos(level) ?: return
-        val facing = blockEntity.blockState.getOptionalValue(FacingEntityBlock.FACING).getOrNull()
+
+        val blockEntity = ownerId.asBlock(level)?.grabBlockEntity(level)
+        val facing = blockEntity?.blockState?.getOptionalValue(FacingEntityBlock.FACING)?.getOrNull()
 
         for (player in level.players()) {
             val uuid = player.uuid

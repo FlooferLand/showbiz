@@ -37,6 +37,9 @@ sealed class OwnerId() {
     abstract fun isLoaded(level: Level): Boolean
     abstract fun isRemoved(level: Level): Boolean
 
+    fun asBlock(level: Level): BlockId? = this as? BlockId
+    fun asEntity(level: Level): EntityId? = this as? EntityId
+
     // TODO: Bot entities when being loaded in for some reason lose connection
     abstract fun isRemovedEntityWorkaround(level: Level): Boolean
 
