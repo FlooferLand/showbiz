@@ -65,14 +65,14 @@ data class ConnectionPort<T: ConnectionData<T>>(val owner: IConnectable, val id:
     }
 
     /** Binds [listening] to this port on the current block */
-    fun <L> bindListener(listening: L) where L: IConnectable {
+    fun <L> bindListener(listening: L): Boolean where L: IConnectable {
         if (direction == PortDirection.In) {
             Showbiz.log.warn("Something tried to listen to port '$name', yet this port is an input port.")
-            return
+            return false
         }
         if (listening.connectionManager.inputs[id] == null) {
             Showbiz.log.warn("'${listening::class.java.name}' has no input port '${id}' for output '$name'")
-            return
+            return false
         }
 
         val id = OwnerId.of(listening)
@@ -89,6 +89,7 @@ data class ConnectionPort<T: ConnectionData<T>>(val owner: IConnectable, val id:
             if (ownerId != null) ServerConnections.broadcastUpdate(ownerId, it)
             if (id != null) ServerConnections.broadcastUpdate(id, it)
         }
+        return true
     }
 
     @Throws

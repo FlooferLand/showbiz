@@ -6,6 +6,8 @@ import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.suggestion.Suggestions
 import com.mojang.brigadier.suggestion.SuggestionsBuilder
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument
+import net.minecraft.commands.arguments.coordinates.Coordinates
 import java.util.concurrent.CompletableFuture
 
 typealias SuggestBlock = (ctx: CommandContext, builder: SuggestionsBuilder) -> CompletableFuture<Suggestions>
@@ -41,6 +43,10 @@ data class CommandArgument<T>(val name: String, val type: ArgumentType<T>, val c
 
         fun bool(name: String) = add() {
             CommandArgument<Boolean>(name, BoolArgumentType.bool(), Boolean::class.java)
+        }
+
+        fun block(name: String) = add() {
+            CommandArgument<Coordinates>(name, BlockPosArgument.blockPos(), Coordinates::class.java)
         }
     }
 }

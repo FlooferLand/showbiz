@@ -247,8 +247,8 @@ class Source(val friendlyFormat: FriendlyAudioFormat, var position: Vec3? = null
         val res = block()
         val error = checkAlError()
         if (error != null && !logOnly) {
-            close()
-            open()
+            if (isValidSource())
+                close()
         }
         return res
     }
@@ -269,6 +269,7 @@ class Source(val friendlyFormat: FriendlyAudioFormat, var position: Vec3? = null
         AL_INVALID_ENUM -> "Invalid enum"
         AL_INVALID_NAME -> "Invalid name"
         AL_INVALID_VALUE -> "Invalid value"
+        AL_OUT_OF_MEMORY -> "Out of memory"
         else -> "OpenAL error ID '$error'"
     }
 

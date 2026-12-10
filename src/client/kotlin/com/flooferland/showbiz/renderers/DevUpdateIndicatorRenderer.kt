@@ -32,7 +32,7 @@ object DevUpdateIndicatorRenderer {
         val size = 0.125
 
         DevUpdateIndicator.indicators.entries.removeIf { it.key.isRemoved }
-        for ((entity, indicator) in DevUpdateIndicator.indicators) {
+        for ((entity, indicator) in DevUpdateIndicator.indicators.toList()) {
             val state = indicator.state
             val entityPos = Vec3(entity.blockPos.x.toDouble(), entity.blockPos.y.toDouble(), entity.blockPos.z.toDouble())
             val localPos = state.pos ?: continue

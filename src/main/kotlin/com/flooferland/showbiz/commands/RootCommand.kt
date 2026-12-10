@@ -3,19 +3,22 @@ package com.flooferland.showbiz.commands
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.types.commands.Command
 import com.flooferland.showbiz.types.commands.CommandContext
-import net.minecraft.ChatFormatting
+import com.flooferland.showbiz.utils.Extensions.gray
+import com.flooferland.showbiz.utils.Extensions.literal
+import com.flooferland.showbiz.utils.Extensions.plus
 import net.minecraft.network.chat.Component
 
 object RootCommand : Command(Showbiz.MOD_ID) {
     override val showHelpOnRun = true
-    override fun description() = Component.translatable("text.mod.description")
-        .append(Component.literal("\n(You probably intended to use the subcommands)").withStyle(ChatFormatting.GRAY))!!
+    override fun description() = Component.translatable("text.mod.description") +
+            "\n(You probably intended to use the subcommands)".literal.gray
     override val children = Subcommands(
+        ConfigCommand,
+        ConnectCommand,
         BitmapCommand,
         WikiCommand,
         StatCommand,
-        ConfigCommand,
-        ReloadCommand
+        ReloadCommand,
     )
     override fun run(ctx: CommandContext) = Response.empty()
 }
