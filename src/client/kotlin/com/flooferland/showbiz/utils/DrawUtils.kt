@@ -46,13 +46,17 @@ object DrawUtils {
                 if (down) selected += Direction.DOWN
             }
 
-            /** Enables faces ((all faces are shown by default) */
-            fun enable(vararg dirs: Direction) {
+            /** Enables faces (all faces are shown by default) */
+            fun enable(vararg dirs: Direction) = enable(dirs.asList())
+            /** Enables faces (all faces are shown by default) */
+            fun enable(dirs: Collection<Direction>) {
                 selected = if (dirs.isEmpty()) EnumSet.noneOf(Direction::class.java) else EnumSet.copyOf(dirs.toList())
             }
 
             /** Disables faces (all faces are shown by default) */
-            fun disable(vararg dirs: Direction) {
+            fun disable(vararg dirs: Direction) = disable(dirs.asList())
+            /** Disables faces (all faces are shown by default) */
+            fun disable(dirs: Collection<Direction>) {
                 dirs.forEach { selected.remove(it) }
             }
 

@@ -49,6 +49,7 @@ class AmbientEventPlayer(val entity: BlockEntity, val sound: ModSounds, val bloc
             val bounds = AABB.ofSize(blockPos.center, 20.0, 20.0, 20.0)
             return level.getEntities(EntityTypeTest.forClass(BotEntity::class.java), bounds) { entity ->
                 entity.botId?.path == "singing_clergyman"
+                        || entity.botId?.namespace == "showbiz-fnaf"
             }
         }
     }

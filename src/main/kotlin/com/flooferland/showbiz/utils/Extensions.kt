@@ -160,6 +160,11 @@ object Extensions {
     fun MutableMap<Direction, VoxelShape>.getCachedOrRotate(to: Direction): VoxelShape {
         return getOrPut(to) { (get(Direction.NORTH) ?: Shapes.block()).rotateShape(to).optimize() }
     }
+    fun VoxelShape.forAllBoxes(block: (box: AABB) -> Unit) {
+        forAllBoxes { x1, y1, z1, x2, y2, z2 ->
+            block(AABB(x1, y1, z1, x2, y2, z2))
+        }
+    }
     // endregion
 
     //region Compound functions, since these change for 1.21.5+

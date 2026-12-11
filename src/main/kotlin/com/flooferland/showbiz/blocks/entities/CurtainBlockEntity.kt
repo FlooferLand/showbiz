@@ -12,6 +12,7 @@ import com.flooferland.showbiz.utils.Extensions.getBooleanOrNull
 import com.flooferland.showbiz.utils.Extensions.getFloatOrNull
 import com.flooferland.showbiz.utils.Extensions.getIntOrNull
 import com.flooferland.showbiz.utils.Sounds
+import com.flooferland.showbiz.utils.lerp
 import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -26,8 +27,16 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.AABB
+import net.minecraft.world.phys.Vec3
+import net.minecraft.world.phys.shapes.BooleanOp
+import net.minecraft.world.phys.shapes.Shapes
+import net.minecraft.world.phys.shapes.VoxelShape
+import java.util.Optional
+import kotlin.collections.ArrayDeque
+import kotlin.jvm.optionals.getOrNull
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(ModBlocks.CurtainBlock.entityType!!, pos, blockState), IConnectable {
     override val connectionManager = ConnectionManager(this)
@@ -157,6 +166,80 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
         return MAX_LENGTH.toDouble()
     }
 
+    fun getOpenDistance(pos: BlockPos, center: BlockPos): Double {
+        val dx = (pos.x - center.x).toDouble()
+        val dz = (pos.z - center.z).toDouble()
+        return sqrt(dx * dx + dz * dz)
+    }
+
+    fun getCulled(): Set<Direction> {
+        val set = mutableSetOf<Direction>()
+        for (dir in arrayOf(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)) {
+            val pos = blockPos.relative(dir)
+            val neighbour = level?.getBlockEntity(pos) as? CurtainBlockEntity ?: break
+            if (neighbour.group != group) continue
+            if (neighbour.findLength() < findLength()) continue
+
+            val neighbourRaise = neighbour.clientAnimRaise + neighbour.clientPlayerRaise
+            val raise = clientAnimRaise + clientPlayerRaise
+            if (abs(neighbourRaise - raise) > 0.01 && neighbourRaise > raise) continue
+            set += dir
+        }
+        return set
+    }
+
+    fun getNeighbours(): Set<Pair<Direction, Optional<CurtainBlockEntity>>> {
+        val set = mutableSetOf<Pair<Direction, Optional<CurtainBlockEntity>>>()
+        val level = level ?: return set
+        for (dir in arrayOf(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)) {
+            val pos = blockPos.relative(dir)
+            val state = level.getBlockState(pos) ?: continue
+            val neighbourEntity = level.getBlockEntity(pos) as? CurtainBlockEntity
+            if (neighbourEntity != null) {
+                if (neighbourEntity.group != group) continue
+                set += Pair(dir, Optional.of(neighbourEntity))
+            } else if (state.isCollisionShapeFullBlock(level, pos)) {
+                set += Pair(dir, Optional.empty())
+            }
+        }
+        return set
+    }
+
+    fun getConnecting(): VoxelShape {
+        var shape = Shapes.empty()
+        val length = findLength()
+        val neighbours = getNeighbours()
+        val size = 0.1
+        if (neighbours.isEmpty()) {
+            val height = 1.0
+            val box = AABB.ofSize(Vec3(0.5, 1.0 - (height / 2), 0.5), size, height, size)
+            return Shapes.create(box)
+        }
+        for ((neighbourDir, neighbour) in neighbours) {
+            val centerPos = Vec3(0.5, 1.0, 0.5)
+            val neighbour = neighbour.getOrNull()
+
+            val rails = neighbour?.connectedCurtains ?: connectedCurtains
+            val center = neighbour?.centerCurtain
+            var maxDist = 1.0
+            if (center != null) {
+                maxDist = rails.maxOfOrNull { getOpenDistance(it, center) } ?: 1.0
+            }
+
+            val ignoreCenter = 0.6
+            val dist = if (center != null) lerp(getOpenDistance(blockPos, center), getOpenDistance(neighbour.blockPos, center), 0.2) else 0.0
+            val openDistance = (dist - ignoreCenter).coerceAtLeast(0.0)
+            val openProgress = ((openAmount * (maxDist + 2.0) - openDistance) / 2.0)
+                .coerceIn(0.0, 0.8)
+
+            val y = -length * (1.0 - openProgress)
+            val aabb = AABB.ofSize(centerPos, size, size, size)
+                .expandTowards(neighbourDir.stepX / 2.2, y, neighbourDir.stepZ / 2.2)
+            shape = Shapes.join(shape, Shapes.create(aabb), BooleanOp.OR)
+        }
+        return shape.optimize()
+    }
+
     fun getBounds(): AABB {
         val length = findLength() - 1.0
         return AABB(0.0, 1.0, 0.0, 1.0, -length, 1.0)
@@ -164,7 +247,6 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
 
     fun getStep(): Float {
         val center = findCenter(findConnectedCurtains()) ?: return 0f
-
         val blocksPerTick = speed / 20f
         val maxDist = connectedCurtains.maxOf { maxOf(abs(it.x - center.x), abs(it.y - center.y), abs(it.z - center.z)) }
         return if (maxDist > 0) blocksPerTick / maxDist else blocksPerTick

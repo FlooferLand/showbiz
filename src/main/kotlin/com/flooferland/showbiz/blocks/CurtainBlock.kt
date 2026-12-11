@@ -24,7 +24,10 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.Vec3
+import net.minecraft.world.phys.shapes.BooleanOp
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
@@ -77,11 +80,11 @@ class CurtainBlock(props: Properties) : BaseEntityBlock(props) {
     override fun <T : BlockEntity?> getTicker(level: Level, state: BlockState, type: BlockEntityType<T>): BlockEntityTicker<T>? =
         BlockEntityTicker { _, _, _, entity -> (entity as? CurtainBlockEntity)?.tick() }
 
-
-    fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos): VoxelShape {
-        val blockEntity = level.getBlockEntity(pos) as? CurtainBlockEntity
-        val isOpen = blockEntity?.isOpen ?: false
-        return Shapes.create(0.0, 0.0 + (if (isOpen) 0.5 else 0.0), 0.0, 1.0, 1.0, 1.0)
+    fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos): VoxelShape? {
+        val entity = level.getBlockEntity(pos) as? CurtainBlockEntity
+        val block = Shapes.join(entity?.getConnecting() ?: Shapes.block(), Shapes.block(), BooleanOp.AND)
+        val top = AABB.ofSize(Vec3(0.5, 1.0, 0.5), 1.0, 0.0, 1.0).expandTowards(0.0, -0.3, 0.0)
+        return Shapes.join(block, Shapes.create(top), BooleanOp.OR)
     }
     override fun hasDynamicShape() = true
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) =

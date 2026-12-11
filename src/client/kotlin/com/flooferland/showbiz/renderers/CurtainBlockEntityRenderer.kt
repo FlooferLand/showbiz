@@ -5,11 +5,11 @@ import com.flooferland.showbiz.ShowbizClient
 import com.flooferland.showbiz.blocks.entities.CurtainBlockEntity
 import com.flooferland.showbiz.utils.ClientExtensions.crosshairPickBlock
 import com.flooferland.showbiz.utils.DrawUtils
+import com.flooferland.showbiz.utils.Extensions.forAllBoxes
 import com.flooferland.showbiz.utils.lerp
 import com.flooferland.showbiz.utils.rl
 import com.flooferland.showbiz.utils.voxelSnap
 import com.mojang.blaze3d.vertex.PoseStack
-import com.mojang.blaze3d.vertex.VertexConsumer
 import net.minecraft.client.GraphicsStatus
 import net.minecraft.client.Minecraft
 import net.minecraft.client.player.AbstractClientPlayer
@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.network.chat.Component
+import net.minecraft.util.CommonColors
 import net.minecraft.util.FastColor
 import net.minecraft.world.phys.AABB
 import kotlin.math.abs
@@ -131,80 +132,32 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         val fastGraphics = Minecraft.getInstance()?.options?.graphicsMode()?.get() == GraphicsStatus.FAST
 
         val lowerOffset = voxelSnap(randomY * 0.2)
-        val originalBox = box
         val box = if (fastGraphics) box else box.expandTowards(0.0, -lowerOffset, 0.0)
-        val bottomBox = AABB(0.0, originalBox.bottomCenter.y, 0.0, 1.0, (originalBox.bottomCenter.y - lowerOffset), 1.0)
 
-        val worldBox = box.move(entity.blockPos)
-        val consumer = bufferSource.getBuffer(curtainRenderType)
-
-        val endHeight = 0.25
-        val endBox = AABB(0.0, 0.0, 0.0, 1.0, endHeight, 1.0)
-            .move(0.0, -endHeight + box.bottomCenter.y + 0.005, 0.0)
         entity.bottom = box.bottomCenter.y
 
-        val level = entity.level ?: return
-        val neighbours = mutableSetOf<Direction>().also { set ->
-            for (dir in listOf(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)) {
-                val pos = entity.blockPos.relative(dir)
-                val neighbour = level.getBlockEntity(pos) as? CurtainBlockEntity ?: continue
-                if (neighbour.findLength() < entity.findLength()) continue
+        val culled = entity.getCulled()
+        val connecting = entity.getConnecting()
 
-                val neighbourRaise = neighbour.clientAnimRaise + neighbour.clientPlayerRaise
-                val raise = entity.clientAnimRaise + entity.clientPlayerRaise
-                if (abs(neighbourRaise - raise) > 0.01 && neighbourRaise > raise) continue
-                set += dir
-            }
-        }
-
-        fun draw(consumer: VertexConsumer, part: AABB, tint: Int, up: Boolean = false, down: Boolean = false, sidesOnly: Boolean = false, preventZFight: Boolean = false, hiddenSides: Set<Direction> = emptySet()) {
-            val box = if (preventZFight) part.deflate(0.0001, 0.0, 0.0001) else part
-            DrawUtils.drawBox(poseStack, consumer, box) {
+        connecting.forAllBoxes { box ->
+            DrawUtils.drawBox(poseStack, bufferSource.getBuffer(curtainRenderType), box) {
                 it.packedLight = packedLight
                 it.packedOverlay = packedOverlay
-                it.color = tint
-                it.faces = DrawUtils.BoxStyle.Faces(
-                    north = Direction.NORTH !in hiddenSides,
-                    south = Direction.SOUTH !in hiddenSides,
-                    west = Direction.WEST !in hiddenSides,
-                    east = Direction.EAST !in hiddenSides,
-                    up = !sidesOnly && up,
-                    down = !sidesOnly && down
-                )
+                it.color = color
+                it.faces.disable(culled)
+            }
+
+            val endBox = box
+                .contract(0.0, box.minY - 0.8, 0.0)
+                .move(0.0, box.minY - 1.0, 0.0)
+                .inflate(0.001, 0.0, 0.001)
+            DrawUtils.drawBox(poseStack, bufferSource.getBuffer(endRenderType), endBox) {
+                it.packedLight = packedLight
+                it.packedOverlay = packedOverlay
+                it.color = CommonColors.WHITE
+                it.faces.disable(culled + listOf(Direction.UP, Direction.DOWN))
             }
         }
-
-        if (fastGraphics) {
-            draw(
-                consumer,
-                box,
-                color,
-                up = !drawSidesOnly && if (cullVertical) camera.position.y >= worldBox.maxY else true,
-                down = !drawSidesOnly && if (cullVertical) camera.position.y <= worldBox.minY else true
-            )
-        } else {
-            // Curtain body
-            draw(
-                consumer,
-                originalBox,
-                color,
-                hiddenSides = neighbours,
-                up = !drawSidesOnly && if (cullVertical) camera.position.y >= worldBox.maxY else true,
-                down = true
-            )
-
-            // Sides
-            draw(
-                consumer,
-                bottomBox,
-                color,
-                hiddenSides = neighbours,
-                preventZFight = true,
-                down = false
-            )
-        }
-
-        draw(bufferSource.getBuffer(endRenderType), endBox, endColor, sidesOnly = true, hiddenSides = neighbours, preventZFight = true)
     }
 
     companion object {
