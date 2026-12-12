@@ -50,6 +50,10 @@ class SpeakerBlock(props: Properties) : FacingEntityBlock(props) {
         return true
     }
 
+    override fun propagatesSkylightDown(state: BlockState, level: BlockGetter, pos: BlockPos): Boolean {
+        return false
+    }
+
     override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): ItemInteractionResult? {
         return if (stack.item is BlockItem) ItemInteractionResult.FAIL else ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
     }

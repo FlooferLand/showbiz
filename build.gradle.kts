@@ -40,6 +40,7 @@ plugins {
     id("fabric-loom")
     id("com.gradleup.shadow") version "9.2.2"
     id("me.modmuss50.mod-publish-plugin") version "1.1.0"
+    id("io.gitlab.arturbosch.detekt") version "1.23.8"
 }
 
 repositories {
@@ -63,6 +64,12 @@ repositories {
         forRepository { maven("https://maven.ryanhcode.dev/releases") }
         filter { includeGroup("dev.ryanhcode.sable-companion") }
     }
+}
+
+detekt {
+    toolVersion = "1.23.8"
+    config.setFrom(file("config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
 }
 
 // Mappings

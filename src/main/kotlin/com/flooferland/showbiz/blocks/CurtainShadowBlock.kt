@@ -48,7 +48,7 @@ class CurtainShadowBlock(props: Properties) : Block(props) {
 
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape? {
         val entity = getParent(level, pos)?.let { level.getBlockEntity(it) as? CurtainBlockEntity }
-        return Shapes.join(entity?.getConnecting() ?: Shapes.block(), Shapes.block(), BooleanOp.AND)
+        return Shapes.join(entity?.getRenderShape() ?: Shapes.block(), Shapes.block(), BooleanOp.AND)
     }
 
     override fun getCollisionShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) =

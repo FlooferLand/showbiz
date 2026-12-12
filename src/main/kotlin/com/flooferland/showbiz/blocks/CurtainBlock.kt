@@ -8,6 +8,7 @@ import com.flooferland.showbiz.registry.ModBlocks
 import com.flooferland.showbiz.utils.Extensions.applyChange
 import com.flooferland.showbiz.utils.Sounds
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.InteractionHand
@@ -16,14 +17,19 @@ import net.minecraft.world.ItemInteractionResult
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.DyeItem
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.block.BaseEntityBlock
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.block.state.StateDefinition
+import net.minecraft.world.level.block.state.properties.BooleanProperty
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
@@ -35,6 +41,16 @@ import net.minecraft.world.phys.shapes.VoxelShape
 class CurtainBlock(props: Properties) : BaseEntityBlock(props) {
     val codec = simpleCodec(::CurtainBlock)!!
     override fun codec() = codec
+
+    init {
+        registerDefaultState(
+            stateDefinition.any()
+                .setValue(NORTH, false)
+                .setValue(EAST, false)
+                .setValue(SOUTH, false)
+                .setValue(WEST, false)
+        )
+    }
 
     override fun getRenderShape(state: BlockState): RenderShape = RenderShape.MODEL
     override fun newBlockEntity(pos: BlockPos, state: BlockState) =
@@ -80,15 +96,44 @@ class CurtainBlock(props: Properties) : BaseEntityBlock(props) {
     override fun <T : BlockEntity?> getTicker(level: Level, state: BlockState, type: BlockEntityType<T>): BlockEntityTicker<T>? =
         BlockEntityTicker { _, _, _, entity -> (entity as? CurtainBlockEntity)?.tick() }
 
-    fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos): VoxelShape? {
+    override fun hasDynamicShape() = true
+    override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
         val entity = level.getBlockEntity(pos) as? CurtainBlockEntity
-        val block = Shapes.join(entity?.getConnecting() ?: Shapes.block(), Shapes.block(), BooleanOp.AND)
+        val block = Shapes.join(entity?.getRenderShape() ?: Shapes.block(), Shapes.block(), BooleanOp.AND)
+
         val top = AABB.ofSize(Vec3(0.5, 1.0, 0.5), 1.0, 0.0, 1.0).expandTowards(0.0, -0.3, 0.0)
         return Shapes.join(block, Shapes.create(top), BooleanOp.OR)
     }
-    override fun hasDynamicShape() = true
-    override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) =
-        getShape(state, level, pos)
-    override fun getCollisionShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) =
-        Shapes.block()!!
+
+    override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+        super.createBlockStateDefinition(builder)
+        builder.add(NORTH, EAST, SOUTH, WEST)
+    }
+    override fun getStateForPlacement(context: BlockPlaceContext): BlockState? {
+        val level = context.getLevel()
+        val pos = context.getClickedPos()
+        return updateState(level, pos, defaultBlockState())
+    }
+
+    override fun updateShape(state: BlockState, direction: Direction, neighborState: BlockState, level: LevelAccessor, pos: BlockPos, neighborPos: BlockPos): BlockState {
+        return updateState(level, pos, state)
+    }
+
+    fun connectsTo(level: BlockGetter, pos: BlockPos, dir: Direction): Boolean {
+        val entity = level.getBlockEntity(pos) as? CurtainBlockEntity
+        return entity?.connectsTo(dir) ?: false
+    }
+    
+    fun updateState(level: BlockGetter, pos: BlockPos, state: BlockState): BlockState = state
+        .setValue(NORTH, connectsTo(level, pos, Direction.NORTH))
+        .setValue(EAST, connectsTo(level, pos, Direction.EAST))
+        .setValue(SOUTH, connectsTo(level, pos, Direction.SOUTH))
+        .setValue(WEST, connectsTo(level, pos, Direction.WEST))
+
+    companion object {
+        val NORTH = BooleanProperty.create("north")!!
+        val EAST = BooleanProperty.create("east")!!
+        val SOUTH = BooleanProperty.create("south")!!
+        val WEST = BooleanProperty.create("west")!!
+    }
 }

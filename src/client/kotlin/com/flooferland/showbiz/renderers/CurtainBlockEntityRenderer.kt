@@ -58,7 +58,6 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         val randomY = abs(sin((entity.blockPos.x + entity.blockPos.y + entity.blockPos.z).toFloat()))
         val randomColor = FastColor.ARGB32.color(255 - (randomY * 30).toInt(), 255 - (randomY * 30).toInt(), 255 - (randomY * 30).toInt())
         val color = FastColor.ARGB32.multiply(entity.color, randomColor).let { FastColor.ARGB32.color(alpha, it) }
-        val endColor = randomColor.let { FastColor.ARGB32.color(alpha, it) }
 
         // Group cube
         run {
@@ -100,62 +99,33 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         //endregion
 
         // Rendering the curtain
-        poseStack.pushPose()
-        renderCurtainSection(
-            poseStack,
-            bufferSource,
-            entity = entity,
-            packedLight = packedLight,
-            packedOverlay = packedOverlay,
-            color = color,
-            endColor = endColor,
-            randomY = randomY,
-            box = box
-        )
-        poseStack.popPose()
-    }
+        run {
+            val fastGraphics = Minecraft.getInstance()?.options?.graphicsMode()?.get() == GraphicsStatus.FAST
+            val lowerOffset = voxelSnap(randomY * 0.2)
+            val box = if (fastGraphics) box else box.expandTowards(0.0, -lowerOffset, 0.0)
+            entity.bottom = box.bottomCenter.y
 
-    fun renderCurtainSection(
-        poseStack: PoseStack,
-        bufferSource: MultiBufferSource,
-        entity: CurtainBlockEntity,
-        color: Int,
-        endColor: Int,
-        randomY: Float,
-        box: AABB,
-        packedOverlay: Int,
-        packedLight: Int,
-        drawSidesOnly: Boolean = false,
-        cullVertical: Boolean = false,
-    ) {
-        val camera = Minecraft.getInstance().gameRenderer.mainCamera
-        val fastGraphics = Minecraft.getInstance()?.options?.graphicsMode()?.get() == GraphicsStatus.FAST
+            val culled = entity.getCulled()
+            val connecting = entity.getRenderShape()
 
-        val lowerOffset = voxelSnap(randomY * 0.2)
-        val box = if (fastGraphics) box else box.expandTowards(0.0, -lowerOffset, 0.0)
+            connecting.forAllBoxes { box ->
+                DrawUtils.drawBox(poseStack, bufferSource.getBuffer(curtainRenderType), box) {
+                    it.packedLight = packedLight
+                    it.packedOverlay = packedOverlay
+                    it.color = color
+                    it.faces.disable(culled)
+                }
 
-        entity.bottom = box.bottomCenter.y
-
-        val culled = entity.getCulled()
-        val connecting = entity.getConnecting()
-
-        connecting.forAllBoxes { box ->
-            DrawUtils.drawBox(poseStack, bufferSource.getBuffer(curtainRenderType), box) {
-                it.packedLight = packedLight
-                it.packedOverlay = packedOverlay
-                it.color = color
-                it.faces.disable(culled)
-            }
-
-            val endBox = box
-                .contract(0.0, box.minY - 0.8, 0.0)
-                .move(0.0, box.minY - 1.0, 0.0)
-                .inflate(0.001, 0.0, 0.001)
-            DrawUtils.drawBox(poseStack, bufferSource.getBuffer(endRenderType), endBox) {
-                it.packedLight = packedLight
-                it.packedOverlay = packedOverlay
-                it.color = CommonColors.WHITE
-                it.faces.disable(culled + listOf(Direction.UP, Direction.DOWN))
+                val endBox = box
+                    .contract(0.0, box.minY - 0.8, 0.0)
+                    .move(0.0, box.minY - 1.0, 0.0)
+                    .inflate(0.001, 0.0, 0.001)
+                DrawUtils.drawBox(poseStack, bufferSource.getBuffer(endRenderType), endBox) {
+                    it.packedLight = packedLight
+                    it.packedOverlay = packedOverlay
+                    it.color = CommonColors.WHITE
+                    it.faces.disable(culled + listOf(Direction.UP, Direction.DOWN))
+                }
             }
         }
     }

@@ -31,9 +31,6 @@ import net.minecraft.world.phys.Vec3
 import net.minecraft.world.phys.shapes.BooleanOp
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
-import java.util.Optional
-import kotlin.collections.ArrayDeque
-import kotlin.jvm.optionals.getOrNull
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -188,27 +185,36 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
         return set
     }
 
-    fun getNeighbours(): Set<Pair<Direction, Optional<CurtainBlockEntity>>> {
-        val set = mutableSetOf<Pair<Direction, Optional<CurtainBlockEntity>>>()
-        val level = level ?: return set
+    fun connectsTo(dir: Direction): Boolean {
+        val level = level ?: return false
+
+        val pos = blockPos.relative(dir)
+        val state = level.getBlockState(pos) ?: return false
+        val neighbour = level.getBlockEntity(pos) as? CurtainBlockEntity
+        if (neighbour != null) {
+            if (neighbour.group != group) return false
+            return true
+        } else if (state.isCollisionShapeFullBlock(level, pos)) {
+            return true
+        }
+        return false
+    }
+
+    fun getAttached(): Map<Direction, CurtainBlockEntity?> {
+        val set = mutableMapOf<Direction, CurtainBlockEntity?>()
         for (dir in arrayOf(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)) {
             val pos = blockPos.relative(dir)
-            val state = level.getBlockState(pos) ?: continue
-            val neighbourEntity = level.getBlockEntity(pos) as? CurtainBlockEntity
-            if (neighbourEntity != null) {
-                if (neighbourEntity.group != group) continue
-                set += Pair(dir, Optional.of(neighbourEntity))
-            } else if (state.isCollisionShapeFullBlock(level, pos)) {
-                set += Pair(dir, Optional.empty())
+            if (connectsTo(dir)) {
+                set[dir] = level?.getBlockEntity(pos) as? CurtainBlockEntity
             }
         }
         return set
     }
 
-    fun getConnecting(): VoxelShape {
+    fun getRenderShape(): VoxelShape {
         var shape = Shapes.empty()
         val length = findLength()
-        val neighbours = getNeighbours()
+        val neighbours = getAttached()
         val size = 0.1
         if (neighbours.isEmpty()) {
             val height = 1.0
@@ -217,7 +223,6 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
         }
         for ((neighbourDir, neighbour) in neighbours) {
             val centerPos = Vec3(0.5, 1.0, 0.5)
-            val neighbour = neighbour.getOrNull()
 
             val rails = neighbour?.connectedCurtains ?: connectedCurtains
             val center = neighbour?.centerCurtain
