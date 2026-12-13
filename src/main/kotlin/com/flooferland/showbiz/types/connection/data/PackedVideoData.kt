@@ -5,7 +5,10 @@ import com.flooferland.showbiz.blocks.entities.MonitorBlockEntity.Companion.VIDE
 import com.flooferland.showbiz.types.OwnerId
 import com.flooferland.showbiz.types.connection.ConnectionData
 import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.level.ClipContext
+import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 
 data class PackedVideoData(
@@ -46,8 +49,20 @@ data class PackedVideoData(
         return player.distanceToSqr(origin) < VIDEO_DIST_SQUARE
     }
 
-    override fun canSendTo(ownerId: OwnerId, player: ServerPlayer): Boolean {
-        return Showbiz.playerPrefs[player.uuid]?.config?.video?.playVideo ?: true
+    override fun canSendTo(level: ServerLevel, ownerId: OwnerId, player: ServerPlayer): Boolean {
+        val acceptsVideo = Showbiz.playerPrefs[player.uuid]?.config?.video?.playVideo ?: true
+        if (!acceptsVideo) return false
+
+        val blockPos = ownerId.grabBlockPos(level) ?: return false
+        if (blockPos.center.distanceTo(player.eyePosition) < 4) return true
+
+        // Checking occlusion
+        val ctx = ClipContext(player.eyePosition, blockPos.center, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)
+        val result = level.clip(ctx)
+        if (result.type == HitResult.Type.MISS || result.blockPos == blockPos) {
+            return true
+        }
+        return false
     }
 
     override fun equals(other: Any?): Boolean {

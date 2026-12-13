@@ -118,7 +118,7 @@ data class PackedAudioData(
         for (player in level.players()) {
             val sourcePos = ownerId.grabPos(level) ?: continue
             if (!canReach(sourcePos, player)) continue
-            if (!canSendTo(ownerId, player) && player.uuid !in trackedPlayers) continue
+            if (!canSendTo(level, ownerId, player) && player.uuid !in trackedPlayers) continue
 
             val playing = triggerAction != Action.Stop
             val paused = triggerAction == Action.Pause

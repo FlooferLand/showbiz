@@ -166,7 +166,7 @@ data class ConnectionPort<T: ConnectionData<T>>(val owner: IConnectable, val id:
                 val hash = bytes.contentHashCode()
                 for (player in playersAffected(level, connectable)) {
                     if (!data.canReach(connectable.grabCenterPos() ?: continue, player)) continue
-                    if (!data.canSendTo(ownerId, player)) continue
+                    if (!data.canSendTo(level, ownerId, player)) continue
                     val shouldCache = Showbiz.playerPrefs[player.uuid]?.config?.other?.cacheConnections ?: ModConfig.default.other.cacheConnections
 
                     val sentHashes = if (shouldCache) ServerConnections.sentHashes.getOrPut(player.uuid) { mutableSetOf() } else mutableSetOf()
