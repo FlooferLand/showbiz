@@ -74,6 +74,7 @@ detekt {
 
 // Mappings
 loom {
+    accessWidenerPath = file("../../src/main/resources/showbiz.classtweaker")
     splitEnvironmentSourceSets()
     mods {
         register(modId) {

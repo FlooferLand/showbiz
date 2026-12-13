@@ -13,10 +13,11 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.player.LocalPlayer
+import net.minecraft.sounds.SoundSource
 
 @Environment(EnvType.CLIENT)
 object ShowbizShowAudio {
-    val sources = mutableMapOf<OwnerId, Source>()
+    val sources = mutableMapOf<OwnerId, AudioSource>()
     private var gamePaused = false
 
     fun isAudioPlayingNear(level: ClientLevel, player: LocalPlayer): Boolean {
@@ -33,12 +34,12 @@ object ShowbizShowAudio {
     fun init() {
         ClientPackets.listen(PlaybackAudioChunkPacket.type) { payload, context ->
             val level = Minecraft.getInstance().level ?: return@listen
-            val source = sources.getOrPut(payload.owner) { Source(payload.format, payload.owner.grabPos(level)) }
+            val source = sources.getOrPut(payload.owner) { AudioSource(payload.format, SoundSource.SHOWBIZ_SHOW, payload.owner.grabPos(level)) }
             if (payload.playing) {
                 if (!source.isOpen()) source.open()
                 source.setTransmission(payload.transmission)
                 source.write(payload)
-                context.client().execute { Source.startPending() }
+                context.client().execute { AudioSource.startPending() }
             }
         }
         ClientPackets.listen(PlaybackAudioStatePacket.type) { packet, context ->
@@ -64,7 +65,7 @@ object ShowbizShowAudio {
                 }
             }
 
-            if (!paused) Source.startPending()
+            if (!paused) AudioSource.startPending()
             for ((ownerId, source) in sources) {
                 ownerId.grabPos(level)?.let { source.position = it }
                 source.tick()

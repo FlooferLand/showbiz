@@ -13,6 +13,7 @@
     "license": "LGPL3",
     "icon": "assets/showbiz/icon.png",
     "environment": "*",
+    "accessWidener": "showbiz.classtweaker",
     "entrypoints": {
         "fabric-gametest": [
 

@@ -4,6 +4,7 @@ import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.network.packets.PlaybackAudioChunkPacket
 import com.flooferland.showbiz.types.FriendlyAudioFormat
 import net.minecraft.client.Minecraft
+import net.minecraft.sounds.SoundSource
 import net.minecraft.world.phys.Vec3
 import org.lwjgl.BufferUtils
 import org.lwjgl.openal.AL
@@ -16,7 +17,7 @@ import org.lwjgl.openal.EXTSourceRadius
 //       OpenAL can only do mono (without exploding)
 
 /** Low-level AL11 audio handling, because Minecraft's built-in audio streaming system is very dumb and undocumented */
-class Source(val friendlyFormat: FriendlyAudioFormat, var position: Vec3? = null) {
+class AudioSource(val friendlyFormat: FriendlyAudioFormat, val category: SoundSource, var position: Vec3? = null) {
     val format = run {
         val (bits, stereo, mono) = friendlyFormat.let { Triple(it.sampleBits, it.stereo, it.mono) }
         return@run when (bits) {
@@ -190,11 +191,13 @@ class Source(val friendlyFormat: FriendlyAudioFormat, var position: Vec3? = null
     private fun updateAttenuation() {
         if (!isValidSource()) return
 
+        val maxGain = Minecraft.getInstance()?.soundManager?.soundEngine?.getVolume(category) ?: 1f
+
         handleAL { alDistanceModel(AL_LINEAR_DISTANCE_CLAMPED) }
         handleAL { alSourcef(source, AL_ROLLOFF_FACTOR, 8f) }
         handleAL { alSourcef(source, AL_REFERENCE_DISTANCE, 15f) }
         handleAL { alSourcef(source, AL_MAX_DISTANCE, 96f) }  // WHY THE FUCK IS THIS BACKWARDS
-        handleAL { alSourcef(source, AL_MAX_GAIN, 1f) }
+        handleAL { alSourcef(source, AL_MAX_GAIN, maxGain) }
         handleAL { alSourcef(source, AL_MIN_GAIN, 0f) }
         handleAL { alSourcei(source, AL_LOOPING, AL_FALSE) }
 
@@ -274,7 +277,7 @@ class Source(val friendlyFormat: FriendlyAudioFormat, var position: Vec3? = null
     }
 
     companion object {
-        val pending = mutableListOf<Source>()
+        val pending = mutableListOf<AudioSource>()
         fun startPending() {
             val ready = pending.filter { it.isValidSource() && it.getState() != AL_PLAYING }
             pending.clear()

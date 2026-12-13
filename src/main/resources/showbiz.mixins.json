@@ -5,7 +5,8 @@
     "mixins": [
         "JukeboxBlockEntityMixin",
         "PlayerMixin",
-        "RedStoneWireBlockMixin"
+        "RedStoneWireBlockMixin",
+        "SoundSourceMixin"
     ],
     "injectors": {
         "defaultRequire": 1

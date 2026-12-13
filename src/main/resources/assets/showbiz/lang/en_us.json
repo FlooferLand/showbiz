@@ -75,6 +75,8 @@
 
     "other.showbiz.open_in_handbook": "Press %1$s to open the handbook",
 
+    "soundCategory.showbiz_show": "Showbiz Show",
+
     "config.prop.audio.playPneumaticSounds": "Play pneumatic sounds",
     "config.prop.audio.playBotEffects": "Play custom bot effects",
     "config.prop.audio.stereoAudio": "Stereo audio (Uses more memory and network bandwidth)",
