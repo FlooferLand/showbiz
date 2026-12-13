@@ -1,6 +1,5 @@
 package com.flooferland.showbiz.datagen.providers
 
-import net.minecraft.resources.*
 import com.flooferland.showbiz.datagen.blocks.CustomBlockModel
 import com.flooferland.showbiz.registry.ModBlocks
 import com.flooferland.showbiz.utils.Extensions.blockPath
@@ -11,23 +10,16 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
+import net.minecraft.resources.ResourceLocation
 
 object BlockProvider {
     // TODO: This entire thing should return to the same firey pits that birthed it
-    enum class BlockModelType {
-        CubeAll,
-        BlockEntity,
-        Custom,
-        None;
-        var transparent = false
-        var noBlockState = false
-        fun transparent(): BlockModelType { transparent = true; return this }
-        fun noBlockState(): BlockModelType { noBlockState = true; return this }
-    }
+    enum class BlockModelType { CubeAll, BlockEntity, Custom, None }
     data class BlockModelId(
         val type: BlockModelType,
         val transparent: Boolean = false,
-        val noBlockState: Boolean = false
+        val noBlockState: Boolean = false,
+        val noItemModel: Boolean = false
     ) {
         companion object {
             val CubeAll = BlockModelId(BlockModelType.CubeAll)
@@ -37,6 +29,7 @@ object BlockProvider {
         }
         fun transparent() = copy(transparent = true)
         fun noBlockState() = copy(noBlockState = true)
+        fun noItemModel() = copy(noItemModel = true)
     }
 
     fun generateBlockModel(block: ModBlocks, model: CustomBlockModel.Model): JsonObject? {

@@ -20,7 +20,10 @@ class ModelProvider(output: FabricDataOutput) : FabricModelProvider(output) {
     override fun generateBlockStateModels(generator: BlockModelGenerators) {
         makeDiode(generator, ModBlocks.ShowParser.block)
         makeLit(generator, ModBlocks.DanceFloorLight.block)
-        makeIronBars(generator, ModBlocks.CurtainBlock.block)
+        with(ModBlocks.CurtainBlock) {
+            generator.skipAutoItemBlock(block)
+            makeIronBars(generator, block)
+        }
 
         // Decoration blocks
         for (entry in ModDecoBlocks.entries) {

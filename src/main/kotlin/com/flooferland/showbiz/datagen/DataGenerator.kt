@@ -1,10 +1,5 @@
 package com.flooferland.showbiz.datagen
 
-import net.minecraft.core.registries.*
-import net.minecraft.data.*
-import net.minecraft.data.registries.*
-import net.minecraft.resources.*
-import net.minecraft.world.item.crafting.*
 import com.flooferland.showbiz.Showbiz.MOD_ID
 import com.flooferland.showbiz.datagen.blocks.CustomBlockModel
 import com.flooferland.showbiz.datagen.blocks.CustomBlockModel.Model
@@ -15,12 +10,17 @@ import com.flooferland.showbiz.utils.Extensions.itemPath
 import com.google.common.hash.Hashing
 import com.google.gson.JsonParser
 import com.mojang.serialization.JsonOps
-import java.nio.file.Files
-import java.nio.file.Path
 import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.data.CachedOutput
+import net.minecraft.data.registries.VanillaRegistries
+import net.minecraft.resources.RegistryOps
+import net.minecraft.world.item.crafting.Recipe
+import java.nio.file.Files
+import java.nio.file.Path
 import kotlin.io.path.div
 
 object DataGenerator {
@@ -94,7 +94,7 @@ object DataGenerator {
 
             // Models
             if (modBlock.model?.type == BlockProvider.BlockModelType.None) continue
-            if (modBlock.model?.let { !it.noBlockState } ?: true) {
+            if (!(modBlock.model?.noBlockState ?: false)) {
                 // States and models
                 if (builder.states.isNotEmpty()) {
                     val stateJson = BlockProvider.generateStates(modBlock, builder.states)
@@ -124,9 +124,11 @@ object DataGenerator {
                 }
 
                 // Item model
-                val itemModelJson = BlockProvider.generateBlockItemModel(modBlock, defaultState.blockPath())
-                val itemModelPath = assetsRoot / "models" / "item" / "${modBlock.id.path}.json"
-                writeAsset(itemModelPath, itemModelJson)
+                if (!(modBlock.model?.noItemModel ?: false)) {
+                    val itemModelJson = BlockProvider.generateBlockItemModel(modBlock, defaultState.blockPath())
+                    val itemModelPath = assetsRoot / "models" / "item" / "${modBlock.id.path}.json"
+                    writeAsset(itemModelPath, itemModelJson)
+                }
             }
 
             // Loot table (block drops)

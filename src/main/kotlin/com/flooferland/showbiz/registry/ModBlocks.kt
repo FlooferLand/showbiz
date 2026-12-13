@@ -95,7 +95,7 @@ enum class ModBlocks {
             .strength(0.3f)
             .sound(SoundType.WOOL)
             .noOcclusion(),
-        modelPreset = BlockModelId.Custom,
+        modelPreset = BlockModelId.Custom.noItemModel(),
         entity = Entity(::CurtainBlockEntity, isGeckolib = false),
     ),
     CurtainBlockShadow(
