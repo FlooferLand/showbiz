@@ -40,6 +40,8 @@ data class DecoEntry<B: Block>(
 
 sealed class ModDecoBlocks {
     object RedDoor : BaseDoor("red_door")
+    object WhiteDoor : BaseDoor("white_door")
+    object BlackDoor : BaseDoor("black_door")
     object VoronoiStripeCarpet : BaseCarpet("voronoi_stripe")
     object Chair : BaseChair("chair")
     object DinerMisc1 : BaseThinDeco("diner_misc_1")
