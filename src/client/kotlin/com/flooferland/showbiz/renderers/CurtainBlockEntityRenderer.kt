@@ -20,13 +20,14 @@ import net.minecraft.network.chat.Component
 import net.minecraft.util.CommonColors
 import net.minecraft.util.FastColor
 import net.minecraft.world.phys.AABB
+import net.minecraft.world.phys.Vec2
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.sin
 
 class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Context) : BlockEntityRenderer<CurtainBlockEntity> {
-    val curtainRenderType get() = RenderType.entityTranslucent(rl("textures/block/curtain_block.png"))!!
-    val endRenderType get() = RenderType.entityTranslucent(rl("textures/block/curtain_block_end.png"))!!
+    val curtainRenderType = RenderType.entityTranslucent(rl("textures/block/curtain_block.png"))!!
+    val endRenderType = RenderType.entityTranslucent(rl("textures/block/curtain_block_end.png"))!!
 
     fun getPlayerInside(worldBox: AABB): AbstractClientPlayer? {
         val mc = Minecraft.getInstance() ?: return null
@@ -41,8 +42,8 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         val length = entity.findLength()
 
         val alpha = 250
-        val randomY = abs(sin((entity.blockPos.x + entity.blockPos.y + entity.blockPos.z).toFloat()))
-        val randomColor = FastColor.ARGB32.color(255 - (randomY * 30).toInt(), 255 - (randomY * 30).toInt(), 255 - (randomY * 30).toInt())
+        val randomSeed = abs(sin((entity.blockPos.x + entity.blockPos.y + entity.blockPos.z).toFloat()))
+        val randomColor = FastColor.ARGB32.color(255 - (randomSeed * 10).toInt(), 255 - (randomSeed * 10).toInt(), 255 - (randomSeed * 10).toInt())
         val color = FastColor.ARGB32.multiply(entity.color, randomColor).let { FastColor.ARGB32.color(alpha, it) }
 
         // Group cube
@@ -60,11 +61,11 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         }
 
         //region Curtain animation
-        val worldBox = AABB.ofSize(entity.blockPos.bottomCenter, 1.0, 1.0, 1.0).expandTowards(0.0, -length + 1.5, 0.0)
+        val worldBox = entity.getBounds().move(entity.blockPos.bottomCenter)
         val playerInside = getPlayerInside(worldBox)
 
         // For VR support I should probably make a bound around the camera rather than using the player body
-        val intersect = if (playerInside != null) playerInside.boundingBox.ysize - (worldBox.minY - playerInside.y) + 0.25 else 0.0
+        val intersect = if (playerInside != null) playerInside.boundingBox.ysize - (worldBox.minY - playerInside.y) + 0.35 else 0.0
         entity.clientPlayerRaise = when {
             entity.isOpen && entity.openAmount < 0.9 -> max(entity.clientPlayerRaise, 0.0)
             entity.isOpen -> 0.0
@@ -77,22 +78,34 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         // Rendering the curtain
         run {
             val culled = entity.getCulled()
-            entity.getRenderShape().forAllBoxes { box ->
-                DrawUtils.drawBox(poseStack, bufferSource.getBuffer(curtainRenderType), box) {
+            val renderShape = entity.getRenderShape()
+
+            val curtainConsumer = bufferSource.getBuffer(curtainRenderType)
+            renderShape.forAllBoxes { box ->
+                DrawUtils.drawBox(poseStack, curtainConsumer, box) {
                     it.packedLight = packedLight
                     it.packedOverlay = packedOverlay
                     it.color = color
                     it.faces.disable(culled)
+                    it.uv.pos1 = Vec2(0f, 0f)
+                    it.uv.pos2 = Vec2(0.5f, 1f)
                 }
+            }
 
+            val endConsumer = bufferSource.getBuffer(endRenderType)
+            renderShape.forAllBoxes { box ->
+                val zclip = 0.0001
                 val endBox = box
                     .contract(0.0, box.minY - 0.8, 0.0)
-                    .move(0.0, -box.ysize, 0.0)
-                DrawUtils.drawBox(poseStack, bufferSource.getBuffer(endRenderType), endBox) {
+                    .move(0.0, -box.ysize + zclip, 0.0)
+                    .inflate(zclip, zclip, zclip)
+                DrawUtils.drawBox(poseStack, endConsumer, endBox) {
                     it.packedLight = packedLight
                     it.packedOverlay = packedOverlay
                     it.color = CommonColors.WHITE
                     it.faces.disable(culled + listOf(Direction.UP, Direction.DOWN))
+                    // it.uv.pos1 = Vec2(0.5f, 0f)
+                    // it.uv.pos2 = Vec2(1f, 1f)
                 }
             }
         }
@@ -124,7 +137,7 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
                     .append(Component.literal("Group ${curtain.group}\n").withColor(curtain.getGroupColor()))
                     .append(Component.literal("-"))
 
-                DrawUtils.drawText(poseStack, curtainPos.bottomCenter, text, buffer) { it.scale = 0.9f - zoom }
+                DrawUtils.drawText(poseStack, curtainPos.center, text, buffer) { it.scale = 0.9f - zoom }
             }
         }
     }

@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.ItemInteractionResult
@@ -63,6 +64,7 @@ class CurtainBlock(props: Properties) : BaseEntityBlock(props) {
             blockEntity?.applyChange(true) {
                 blockEntity.color = color.textureDiffuseColor
             }
+            Sounds.serverPlayer(player).play(SoundEvents.DYE_USE)
             return ItemInteractionResult.SUCCESS
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
@@ -74,7 +76,7 @@ class CurtainBlock(props: Properties) : BaseEntityBlock(props) {
         if (player.isHolding { it.item is WandItem }) return InteractionResult.FAIL
 
         if (player.isCrouching) {
-            val modifier = if ((hitResult.location.y - pos.y) < if (entity.isOpen) 0.7 else 0.5) -1 else 1
+            val modifier = if ((hitResult.location.y - pos.y) < 0.8) -1 else 1
             var groupSet = entity.group + modifier
             if (groupSet > entity.groupMax) {
                 groupSet = 0
@@ -90,6 +92,7 @@ class CurtainBlock(props: Properties) : BaseEntityBlock(props) {
         } else if (level is ServerLevel) {
             entity.setCurtains(!entity.isOpen)
         }
+        level.setBlockAndUpdate(pos, getUpdatedState(level, pos, state))
         return InteractionResult.SUCCESS
     }
 
@@ -114,11 +117,18 @@ class CurtainBlock(props: Properties) : BaseEntityBlock(props) {
     override fun getStateForPlacement(context: BlockPlaceContext): BlockState? {
         val level = context.getLevel()
         val pos = context.getClickedPos()
-        return updateState(level, pos, defaultBlockState())
+        return getUpdatedState(level, pos, defaultBlockState())
+    }
+
+    override fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState, movedByPiston: Boolean) {
+        val entity = level.getBlockEntity(pos) as? CurtainBlockEntity ?: return
+        val connected = entity.findConnectedCurtains().filter { it != pos }.minByOrNull { it.center.distanceTo(pos.center) } ?: return
+        val neighbour = level.getBlockEntity(connected) as? CurtainBlockEntity ?: return
+        entity.setOpenInstant(neighbour.isOpen)
     }
 
     override fun updateShape(state: BlockState, direction: Direction, neighborState: BlockState, level: LevelAccessor, pos: BlockPos, neighborPos: BlockPos): BlockState {
-        return updateState(level, pos, state)
+        return getUpdatedState(level, pos, state)
     }
 
     fun connectsTo(level: BlockGetter, pos: BlockPos, dir: Direction): Boolean {
@@ -126,7 +136,7 @@ class CurtainBlock(props: Properties) : BaseEntityBlock(props) {
         return entity?.connectsTo(dir) ?: false
     }
     
-    fun updateState(level: BlockGetter, pos: BlockPos, state: BlockState): BlockState = state
+    fun getUpdatedState(level: BlockGetter, pos: BlockPos, state: BlockState): BlockState = state
         .setValue(NORTH, connectsTo(level, pos, Direction.NORTH))
         .setValue(EAST, connectsTo(level, pos, Direction.EAST))
         .setValue(SOUTH, connectsTo(level, pos, Direction.SOUTH))

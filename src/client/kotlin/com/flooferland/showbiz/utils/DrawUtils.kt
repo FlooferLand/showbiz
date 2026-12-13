@@ -1,5 +1,6 @@
 package com.flooferland.showbiz.utils
 
+import com.flooferland.showbiz.types.math.UVFace
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.*
 import com.mojang.math.Axis
@@ -31,6 +32,7 @@ object DrawUtils {
         var packedLight: Int = LightTexture.FULL_BRIGHT
         var normalShade: Boolean = false
         var depth: Boolean = true
+        var uv: UVFace = UVFace()
 
         class Faces() {
             internal var selected: EnumSet<Direction> = EnumSet.allOf(Direction::class.java)
@@ -81,10 +83,6 @@ object DrawUtils {
         val maxY = box.maxY.toFloat()
         val maxZ = box.maxZ.toFloat()
 
-        val width = maxX - minX
-        val height = maxY - minY
-        val depth = maxZ - minZ
-
         val shaderColor = RenderSystem.getShaderColor()
         val fallbackColor = FastColor.ARGB32.colorFromFloat(
             alpha ?: shaderColor.getOrNull(3) ?: 1f,
@@ -112,6 +110,12 @@ object DrawUtils {
         } else {
             RenderSystem.disableDepthTest()
         }
+
+        // UVs (NOTE: These aren't limited to 0-1)
+        // This math is cooked idk wht im doing
+        val height = style.uv.pos1.y + ((maxY - minY) * (style.uv.pos2.y - style.uv.pos1.y))
+        val width = style.uv.pos1.x + ((maxX - minX) * (style.uv.pos2.x - style.uv.pos1.x))
+        val depth = style.uv.pos1.x + ((maxZ - minZ) * (style.uv.pos2.x - style.uv.pos1.x))
 
         // North (negative z)
         if (Direction.NORTH in style.faces) {

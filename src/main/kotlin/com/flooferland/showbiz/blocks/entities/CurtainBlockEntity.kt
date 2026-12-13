@@ -75,6 +75,11 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
         else -> ChatFormatting.WHITE.color!!
     }.let { FastColor.ARGB32.opaque(it) }
 
+    fun setOpenInstant(isOpen: Boolean) {
+        this.isOpen = isOpen
+        this.openAmount = if (isOpen) 1f else 0f
+    }
+
     fun closeCurtains() = setCurtains(false)
     fun openCurtains() = setCurtains(true)
     fun setCurtains(isOpen: Boolean) {
@@ -172,10 +177,11 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
     // This is very scuffed
     fun getCulled(): Set<Direction> {
         val set = mutableSetOf<Direction>()
-        for (dir in arrayOf(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)) {
+        for (dir in arrayOf(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)) {
             val pos = blockPos.relative(dir)
-            val neighbourState = level?.getBlockState(pos) ?: break
+            val neighbourState = level?.getBlockState(pos) ?: continue
             if (neighbourState != blockState) continue
+
             val neighbour = level?.getBlockEntity(pos) as? CurtainBlockEntity ?: break
             if (neighbour.group != group) continue
             if (neighbour.findLength() < findLength()) continue
@@ -245,17 +251,17 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
             clientAnimRaise = voxelSnap(clientPlayerRaise) + openAnimation
 
             val neighbourDir = neighbourDir.step().mul(1.0f - (size.toFloat() * 0.1f))
-            val y = (-length + clientAnimRaise).coerceAtMost(-0.8)
+            val y = voxelSnap(-length + clientAnimRaise).coerceAtMost(-0.8)
             val aabb = AABB.ofSize(centerPos, size, size, size)
                 .expandTowards(neighbourDir.x / 2.2, y + topPad, neighbourDir.z / 2.2)
-            shape = Shapes.join(shape, Shapes.create(aabb), BooleanOp.OR)
+            shape = Shapes.joinUnoptimized(shape, Shapes.create(aabb), BooleanOp.OR)
         }
-        return shape.optimize()
+        return shape
     }
 
     fun getBounds(): AABB {
-        val length = findLength() - 1.0
-        return AABB(0.0, 1.0, 0.0, 1.0, -length, 1.0)
+        val length = findLength() - 1.5
+        return AABB.ofSize(Vec3.ZERO, 1.0, 1.0, 1.0).expandTowards(0.0, -length, 0.0)
     }
 
     fun getStep(): Float {
