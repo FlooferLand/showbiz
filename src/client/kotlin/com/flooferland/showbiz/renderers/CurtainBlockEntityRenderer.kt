@@ -60,7 +60,7 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         }
 
         //region Curtain animation
-        val worldBox = AABB.ofSize(entity.blockPos.center, 1.0, 1.0, 1.0).expandTowards(0.0, -length + 1.0, 0.0)
+        val worldBox = AABB.ofSize(entity.blockPos.bottomCenter, 1.0, 1.0, 1.0).expandTowards(0.0, -length + 1.5, 0.0)
         val playerInside = getPlayerInside(worldBox)
 
         // For VR support I should probably make a bound around the camera rather than using the player body
