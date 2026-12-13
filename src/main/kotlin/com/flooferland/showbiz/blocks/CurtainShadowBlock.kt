@@ -28,41 +28,36 @@ import net.minecraft.world.phys.shapes.VoxelShape
 class CurtainShadowBlock(props: Properties) : Block(props) {
     override fun getRenderShape(state: BlockState): RenderShape = RenderShape.INVISIBLE
 
-    fun getParent(level: BlockGetter, pos: BlockPos): BlockPos? {
-        var found: BlockPos? = null
+    fun getOwner(level: BlockGetter, pos: BlockPos): CurtainBlockEntity? {
         for (y in 0..CurtainBlockEntity.MAX_LENGTH) {
             val pos = pos.above(y)
-            if (level.getBlockEntity(pos) as? CurtainBlockEntity != null) {
-                found = pos
-                break
-            }
+            val entity = level.getBlockEntity(pos) as? CurtainBlockEntity
+            if (entity != null) return entity
         }
-        return found
+        return null
     }
 
     override fun neighborChanged(state: BlockState, level: Level, pos: BlockPos, neighborBlock: Block, neighborPos: BlockPos, movedByPiston: Boolean) {
         super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston)
-        if (getParent(level, pos) == null)
+        if (getOwner(level, pos) == null)
             level.removeBlock(pos, false)
     }
 
-    override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape? {
-        val entity = getParent(level, pos)?.let { level.getBlockEntity(it) as? CurtainBlockEntity }
+    override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
+        val entity = getOwner(level, pos)
         return Shapes.join(entity?.getRenderShape() ?: Shapes.block(), Shapes.block(), BooleanOp.AND)
     }
-
-    override fun getCollisionShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) =
-        Shapes.empty()!!
+    override fun getCollisionShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
+        return Shapes.empty()!!
+    }
 
     override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): ItemInteractionResult {
-        val parentPos = getParent(level, pos) ?: return ItemInteractionResult.FAIL
-        val parentState = level.getBlockState(parentPos) ?: state
-        return (ModBlocks.CurtainBlock.block as CurtainBlock).useItemOn(stack, parentState, level, parentPos, player, hand, hitResult)
+        val owner = getOwner(level, pos) ?: return ItemInteractionResult.FAIL
+        return (ModBlocks.CurtainBlock.block as CurtainBlock).useItemOn(stack, owner.blockState, level, owner.blockPos, player, hand, hitResult)
     }
 
     override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult): InteractionResult {
-        val parentPos = getParent(level, pos) ?: return InteractionResult.FAIL
-        val parentEntity = level.getBlockEntity(parentPos) as? CurtainBlockEntity ?: return InteractionResult.FAIL
+        val parentEntity = getOwner(level, pos) ?: return InteractionResult.FAIL
 
         if (!player.mayInteractWith(parentEntity)) return InteractionResult.FAIL
         if (player.isHolding { it.item is WandItem }) return InteractionResult.FAIL
@@ -72,14 +67,14 @@ class CurtainShadowBlock(props: Properties) : Block(props) {
 
     override fun destroy(level: LevelAccessor, pos: BlockPos, state: BlockState) {
         // level.setBlock(pos, ModBlocks.CurtainBlockShadow.block.defaultBlockState(), 3)
-        val blockEntity = getParent(level, pos)?.let { level.getBlockEntity(it) as? CurtainBlockEntity } ?: return
-        blockEntity.applyChange(true) {
-            blockEntity.openCurtains()
+        val entity = getOwner(level, pos) ?: return
+        entity.applyChange(true) {
+            entity.openCurtains()
         }
     }
 
     override fun spawnDestroyParticles(level: Level, player: Player, pos: BlockPos, state: BlockState) {
-        val parentPos = getParent(level, pos) ?: pos
+        val parentPos = getOwner(level, pos)?.blockPos ?: pos
         val data = BLOCK_STATE_REGISTRY.getId(ModBlocks.CurtainBlock.block.defaultBlockState())
         level.levelEvent(player, LevelEvent.PARTICLES_DESTROY_BLOCK, parentPos, data)
     }

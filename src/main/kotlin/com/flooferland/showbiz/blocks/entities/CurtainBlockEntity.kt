@@ -13,6 +13,7 @@ import com.flooferland.showbiz.utils.Extensions.getFloatOrNull
 import com.flooferland.showbiz.utils.Extensions.getIntOrNull
 import com.flooferland.showbiz.utils.Sounds
 import com.flooferland.showbiz.utils.lerp
+import com.flooferland.showbiz.utils.voxelSnap
 import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -64,7 +65,6 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
     // Server
     var connectedCurtains = mutableSetOf<BlockPos>()
     var centerCurtain: BlockPos? = null
-    var bottom = 0.0
 
     val groupMax = 4
     fun getGroupColor(): Int = when (group) {
@@ -169,10 +169,13 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
         return sqrt(dx * dx + dz * dz)
     }
 
+    // This is very scuffed
     fun getCulled(): Set<Direction> {
         val set = mutableSetOf<Direction>()
         for (dir in arrayOf(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST)) {
             val pos = blockPos.relative(dir)
+            val neighbourState = level?.getBlockState(pos) ?: break
+            if (neighbourState != blockState) continue
             val neighbour = level?.getBlockEntity(pos) as? CurtainBlockEntity ?: break
             if (neighbour.group != group) continue
             if (neighbour.findLength() < findLength()) continue
@@ -216,13 +219,14 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
         val length = findLength()
         val neighbours = getAttached()
         val size = 0.1
+        val topPad = 0.1
         if (neighbours.isEmpty()) {
-            val height = 1.0
-            val box = AABB.ofSize(Vec3(0.5, 1.0 - (height / 2), 0.5), size, height, size)
+            val height = 1.0 - topPad
+            val box = AABB.ofSize(Vec3(0.5, 1.0 - topPad - (height / 2), 0.5), size, height, size)
             return Shapes.create(box)
         }
         for ((neighbourDir, neighbour) in neighbours) {
-            val centerPos = Vec3(0.5, 1.0, 0.5)
+            val centerPos = Vec3(0.5, 1.0 - topPad, 0.5)
 
             val rails = neighbour?.connectedCurtains ?: connectedCurtains
             val center = neighbour?.centerCurtain
@@ -235,11 +239,15 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
             val dist = if (center != null) lerp(getOpenDistance(blockPos, center), getOpenDistance(neighbour.blockPos, center), 0.2) else 0.0
             val openDistance = (dist - ignoreCenter).coerceAtLeast(0.0)
             val openProgress = ((openAmount * (maxDist + 2.0) - openDistance) / 2.0)
-                .coerceIn(0.0, 0.8)
+                .coerceIn(0.0, 1.0)
 
-            val y = -length * (1.0 - openProgress)
+            val openAnimation = voxelSnap(length * openProgress, step = 4.0)
+            clientAnimRaise = voxelSnap(clientPlayerRaise) + openAnimation
+
+            val neighbourDir = neighbourDir.step().mul(1.0f - (size.toFloat() * 0.1f))
+            val y = (-length + clientAnimRaise).coerceAtMost(-0.8)
             val aabb = AABB.ofSize(centerPos, size, size, size)
-                .expandTowards(neighbourDir.stepX / 2.2, y, neighbourDir.stepZ / 2.2)
+                .expandTowards(neighbourDir.x / 2.2, y + topPad, neighbourDir.z / 2.2)
             shape = Shapes.join(shape, Shapes.create(aabb), BooleanOp.OR)
         }
         return shape.optimize()

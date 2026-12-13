@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
-import net.minecraft.world.level.block.state.properties.BooleanProperty
+import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
@@ -97,11 +97,13 @@ class CurtainBlock(props: Properties) : BaseEntityBlock(props) {
         BlockEntityTicker { _, _, _, entity -> (entity as? CurtainBlockEntity)?.tick() }
 
     override fun hasDynamicShape() = true
-    override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
+    override fun getCollisionShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
         val entity = level.getBlockEntity(pos) as? CurtainBlockEntity
-        val block = Shapes.join(entity?.getRenderShape() ?: Shapes.block(), Shapes.block(), BooleanOp.AND)
-
-        val top = AABB.ofSize(Vec3(0.5, 1.0, 0.5), 1.0, 0.0, 1.0).expandTowards(0.0, -0.3, 0.0)
+        return Shapes.join(entity?.getRenderShape() ?: Shapes.block(), Shapes.block(), BooleanOp.AND)
+    }
+    override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
+        val block = getCollisionShape(state, level, pos, CollisionContext.empty())
+        val top = AABB.ofSize(Vec3(0.5, 1.0, 0.5), 0.3, 0.0, 0.3).expandTowards(0.0, -0.4, 0.0)
         return Shapes.join(block, Shapes.create(top), BooleanOp.OR)
     }
 
@@ -131,9 +133,9 @@ class CurtainBlock(props: Properties) : BaseEntityBlock(props) {
         .setValue(WEST, connectsTo(level, pos, Direction.WEST))
 
     companion object {
-        val NORTH = BooleanProperty.create("north")!!
-        val EAST = BooleanProperty.create("east")!!
-        val SOUTH = BooleanProperty.create("south")!!
-        val WEST = BooleanProperty.create("west")!!
+        val NORTH get() = BlockStateProperties.NORTH!!
+        val EAST get() = BlockStateProperties.EAST!!
+        val SOUTH get() = BlockStateProperties.SOUTH!!
+        val WEST get() = BlockStateProperties.WEST!!
     }
 }

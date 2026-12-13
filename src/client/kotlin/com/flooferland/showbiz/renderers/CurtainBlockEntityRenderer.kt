@@ -8,16 +8,13 @@ import com.flooferland.showbiz.utils.DrawUtils
 import com.flooferland.showbiz.utils.Extensions.forAllBoxes
 import com.flooferland.showbiz.utils.lerp
 import com.flooferland.showbiz.utils.rl
-import com.flooferland.showbiz.utils.voxelSnap
 import com.mojang.blaze3d.vertex.PoseStack
-import net.minecraft.client.GraphicsStatus
 import net.minecraft.client.Minecraft
 import net.minecraft.client.player.AbstractClientPlayer
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
-import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.network.chat.Component
 import net.minecraft.util.CommonColors
@@ -26,33 +23,22 @@ import net.minecraft.world.phys.AABB
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Context) : BlockEntityRenderer<CurtainBlockEntity> {
     val curtainRenderType get() = RenderType.entityTranslucent(rl("textures/block/curtain_block.png"))!!
     val endRenderType get() = RenderType.entityTranslucent(rl("textures/block/curtain_block_end.png"))!!
 
-    fun getOpenDistance(pos: BlockPos, center: BlockPos): Double {
-        val dx = (pos.x - center.x).toDouble()
-        val dz = (pos.z - center.z).toDouble()
-        return sqrt(dx * dx + dz * dz)
-    }
-
     fun getPlayerInside(worldBox: AABB): AbstractClientPlayer? {
-        val minecraft = Minecraft.getInstance() ?: return null
-        val players = minecraft.level?.players() ?: return null
+        val mc = Minecraft.getInstance() ?: return null
+        val players = mc.level?.players()?.sortedBy { it.y } ?: return null
         return players.firstOrNull() { !it.isSpectator && it.boundingBox.intersects(worldBox) }
     }
 
     override fun render(entity: CurtainBlockEntity, partialTick: Float, poseStack: PoseStack, bufferSource: MultiBufferSource, packedLight: Int, packedOverlay: Int) {
-        val player = Minecraft.getInstance().player ?: return
-
-        val rails = entity.connectedCurtains
-        val center = entity.centerCurtain
-        var maxDist = 1.0
-        if (center != null) {
-            maxDist = rails.maxOfOrNull { getOpenDistance(it, center) } ?: 1.0
-        }
+        val mc = Minecraft.getInstance() ?: return
+        val player = mc.player ?: return
+        val camera = mc.gameRenderer.mainCamera
+        val length = entity.findLength()
 
         val alpha = 250
         val randomY = abs(sin((entity.blockPos.x + entity.blockPos.y + entity.blockPos.z).toFloat()))
@@ -63,7 +49,6 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         run {
             val box = AABB(-0.2, 0.0, -0.2, 0.2, 0.001, 0.2).move(0.5, 1.0, 0.5)
             val worldBox = box.move(entity.blockPos)
-            val camera = Minecraft.getInstance().gameRenderer.mainCamera
             if (camera.position.y >= worldBox.maxY) {
                 DrawUtils.drawBox(poseStack, bufferSource.getBuffer(curtainRenderType), box) {
                     it.packedLight = packedLight
@@ -75,40 +60,24 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
         }
 
         //region Curtain animation
-        val length = entity.findLength() - 1.0
-        var box = entity.getBounds().move(0.0, -0.0005, 0.0)
-        val worldBox = box.move(entity.blockPos)
+        val worldBox = AABB.ofSize(entity.blockPos.center, 1.0, 1.0, 1.0).expandTowards(0.0, -length + 1.0, 0.0)
         val playerInside = getPlayerInside(worldBox)
 
-        val ignoreCenter = 0.6
-        val openDistance = if (center != null) (getOpenDistance(entity.blockPos, center) - ignoreCenter).coerceAtLeast(0.0) else 0.0
-        val openProgress = ((entity.openAmount * (maxDist + 2.0) - openDistance) / 2.0)
-            .coerceIn(0.0, 1.0)
-
-        val intersect = if (playerInside != null) playerInside.boundingBox.ysize - (worldBox.minY - playerInside.y) + 0.15 else 0.0
+        // For VR support I should probably make a bound around the camera rather than using the player body
+        val intersect = if (playerInside != null) playerInside.boundingBox.ysize - (worldBox.minY - playerInside.y) + 0.25 else 0.0
         entity.clientPlayerRaise = when {
-            entity.isOpen -> max(entity.clientPlayerRaise, 0.0)
+            entity.isOpen && entity.openAmount < 0.9 -> max(entity.clientPlayerRaise, 0.0)
+            entity.isOpen -> 0.0
             playerInside == null -> lerp(entity.clientPlayerRaise, 0.0, 0.1 * ShowbizClient.getDeltaTime())
-            playerInside == player -> intersect
+            playerInside == player && !camera.isDetached -> intersect
             else -> lerp(entity.clientPlayerRaise, intersect, 0.4 * ShowbizClient.getDeltaTime())
-        }
-
-        val openAnimation = voxelSnap((length + 0.5) * openProgress, step = 4.0)
-        entity.clientAnimRaise = voxelSnap(entity.clientPlayerRaise) + openAnimation
-        box = box.setMinY((-length + entity.clientAnimRaise).coerceAtMost(0.5))
+        }.coerceAtMost(length - 0.5)
         //endregion
 
         // Rendering the curtain
         run {
-            val fastGraphics = Minecraft.getInstance()?.options?.graphicsMode()?.get() == GraphicsStatus.FAST
-            val lowerOffset = voxelSnap(randomY * 0.2)
-            val box = if (fastGraphics) box else box.expandTowards(0.0, -lowerOffset, 0.0)
-            entity.bottom = box.bottomCenter.y
-
             val culled = entity.getCulled()
-            val connecting = entity.getRenderShape()
-
-            connecting.forAllBoxes { box ->
+            entity.getRenderShape().forAllBoxes { box ->
                 DrawUtils.drawBox(poseStack, bufferSource.getBuffer(curtainRenderType), box) {
                     it.packedLight = packedLight
                     it.packedOverlay = packedOverlay
@@ -118,8 +87,7 @@ class CurtainBlockEntityRenderer(val context: BlockEntityRendererProvider.Contex
 
                 val endBox = box
                     .contract(0.0, box.minY - 0.8, 0.0)
-                    .move(0.0, box.minY - 1.0, 0.0)
-                    .inflate(0.001, 0.0, 0.001)
+                    .move(0.0, -box.ysize, 0.0)
                 DrawUtils.drawBox(poseStack, bufferSource.getBuffer(endRenderType), endBox) {
                     it.packedLight = packedLight
                     it.packedOverlay = packedOverlay

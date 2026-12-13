@@ -7,10 +7,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider
 import net.minecraft.core.Direction
 import net.minecraft.data.models.BlockModelGenerators
 import net.minecraft.data.models.ItemModelGenerators
-import net.minecraft.data.models.blockstates.MultiVariantGenerator
-import net.minecraft.data.models.blockstates.PropertyDispatch
-import net.minecraft.data.models.blockstates.Variant
-import net.minecraft.data.models.blockstates.VariantProperties
+import net.minecraft.data.models.blockstates.*
 import net.minecraft.data.models.model.ModelLocationUtils
 import net.minecraft.data.models.model.ModelTemplates
 import net.minecraft.data.models.model.TextureMapping
@@ -23,6 +20,7 @@ class ModelProvider(output: FabricDataOutput) : FabricModelProvider(output) {
     override fun generateBlockStateModels(generator: BlockModelGenerators) {
         makeDiode(generator, ModBlocks.ShowParser.block)
         makeLit(generator, ModBlocks.DanceFloorLight.block)
+        makeIronBars(generator, ModBlocks.CurtainBlock.block)
 
         // Decoration blocks
         for (entry in ModDecoBlocks.entries) {
@@ -37,6 +35,33 @@ class ModelProvider(output: FabricDataOutput) : FabricModelProvider(output) {
         for (entry in ModDecoBlocks.entries) {
             entry.addItemModels(generator)
         }
+    }
+
+    fun makeIronBars(generator: BlockModelGenerators, block: Block) {
+        fun makeVariant(dir: Direction?): Variant {
+            val value = when (dir) {
+                Direction.NORTH -> ModelLocationUtils.getModelLocation(block, "_north")
+                Direction.SOUTH -> ModelLocationUtils.getModelLocation(block, "_south")
+                Direction.WEST -> ModelLocationUtils.getModelLocation(block, "_west")
+                Direction.EAST -> ModelLocationUtils.getModelLocation(block, "_east")
+                null -> ModelLocationUtils.getModelLocation(block)
+                else -> throw NotImplementedError()
+            }
+            return Variant.variant().with(VariantProperties.MODEL, value)
+        }
+
+        val north = Condition.condition().term(BlockStateProperties.NORTH, true)
+        val south = Condition.condition().term(BlockStateProperties.SOUTH, true)
+        val west = Condition.condition().term(BlockStateProperties.WEST, true)
+        val east = Condition.condition().term(BlockStateProperties.EAST, true)
+        generator.blockStateOutput.accept(
+            MultiPartGenerator.multiPart(block)
+                .with(makeVariant(null))
+                .with(north, makeVariant(Direction.NORTH))
+                .with(south, makeVariant(Direction.SOUTH))
+                .with(west, makeVariant(Direction.WEST))
+                .with(east, makeVariant(Direction.EAST))
+        )
     }
 
     fun makeLit(generator: BlockModelGenerators, block: Block) {
