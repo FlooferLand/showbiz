@@ -71,7 +71,9 @@
     },
     "suggests": {
         "computercraft": ">=$cctweaked",
-        "irl-redactor": "^$irlights"
+        "veil": "*",
+        "iris": "*",
+        "veil-iris-lights-compat": "*"
     },
     "custom": {
         "showbiz:buildStamp": "$buildStamp"

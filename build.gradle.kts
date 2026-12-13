@@ -347,6 +347,8 @@ publishMods {
         m.requires { slug = "fabric-language-kotlin" }
         m.requires { slug = "geckolib" }
         m.optional { slug = "veil" }
+        m.optional { slug = "veil-iris-lights-compat" }
+        m.optional { slug = "iris" }
         m.optional { slug = "cc-tweaked" }
     }
 
