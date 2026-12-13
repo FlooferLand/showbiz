@@ -5,16 +5,30 @@ import com.flooferland.showbiz.blocks.entities.ReelToReelBlockEntity
 import com.flooferland.showbiz.network.packets.PlaybackAudioChunkPacket
 import com.flooferland.showbiz.network.packets.PlaybackAudioStatePacket
 import com.flooferland.showbiz.types.OwnerId
+import com.flooferland.showbiz.types.connection.data.PackedAudioData
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
+import net.minecraft.client.multiplayer.ClientLevel
+import net.minecraft.client.player.LocalPlayer
 
 @Environment(EnvType.CLIENT)
 object ShowbizShowAudio {
     val sources = mutableMapOf<OwnerId, Source>()
     private var gamePaused = false
+
+    fun isAudioPlayingNear(level: ClientLevel, player: LocalPlayer): Boolean {
+        for ((ownerId, source) in sources) {
+            val pos = source.position ?: ownerId.grabPos(level) ?: continue
+            if (player.distanceToSqr(pos) > PackedAudioData.MAX_DISTANCE_SQR / 2) continue
+            if (source.isOpen() && !source.paused) {
+                return true
+            }
+        }
+        return false
+    }
 
     fun init() {
         ClientPackets.listen(PlaybackAudioChunkPacket.type) { payload, context ->

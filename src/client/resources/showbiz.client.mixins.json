@@ -12,6 +12,7 @@
     "GuiMixin",
     "ItemPickerMenuMixin",
     "KeyboardHandlerMixin",
+    "LocalPlayerMixin",
     "SimpleTextureMixin",
     "accessor.AbstractContainerScreenAccessor",
     "accessor.CreativeModeInventoryScreenAccessor"

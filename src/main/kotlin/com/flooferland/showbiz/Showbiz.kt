@@ -29,7 +29,8 @@ import java.util.*
 
 object Showbiz : ModInitializer {
     const val MOD_ID = "showbiz"
-    val log: Logger = LoggerFactory.getLogger(MOD_ID)
+
+    @JvmField val log: Logger = LoggerFactory.getLogger(MOD_ID)
 
     // TODO: bots and some other things are only filled on the server but these can still be accessed from the client
     var playerPrefs = mutableMapOf<UUID, ClientCapabilitiesPacket>()

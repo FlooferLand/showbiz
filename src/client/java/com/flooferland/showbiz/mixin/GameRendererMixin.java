@@ -19,7 +19,7 @@ public class GameRendererMixin {
 		try {
 			ModClientLights.INSTANCE.emit(level, deltaTracker.getGameTimeDeltaPartialTick(true));
 		} catch (Exception e) {
-			Showbiz.INSTANCE.getLog().error("Failed to render lights", e);
+			Showbiz.INSTANCE.log.error("Failed to render lights", e);
         }
 	}
 }
