@@ -21,9 +21,8 @@ class ShowbizPrelaunch : PreLaunchEntrypoint {
 
     //region Client
     fun onClientPreLaunch() {
-        checkDependency("irl-redactor", "IRLights", optional = true, otherwise = "The IRLights lighting backend won't work without it")
         if (findMod("iris") != null && findMod("veil") != null) {
-            Showbiz.log.error("You might run into issues running Veil and Iris together, as they are both installed")
+            Showbiz.log.error("You need to install Veil Iris Lights Compat (VILC) for Iris and Veil to work together")
         }
     }
 

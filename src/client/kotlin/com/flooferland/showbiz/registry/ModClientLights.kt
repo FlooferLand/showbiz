@@ -180,6 +180,7 @@ object ModClientLights {
                 }
                 BackendType.IRLights -> if (IRLights.shadersDisabled()) {
                     warn("You need to patch a shader using the J menu for IRLights to work")
+                    warn("We don't recommend using IRLights as it's been discontinued")
                 }
             }
         }
