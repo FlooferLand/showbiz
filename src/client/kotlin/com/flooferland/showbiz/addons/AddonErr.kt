@@ -1,7 +1,9 @@
 package com.flooferland.showbiz.addons
 
+import com.flooferland.showbiz.utils.Extensions.gray
 import com.flooferland.showbiz.utils.Extensions.ifNotEmpty
-import net.minecraft.ChatFormatting
+import com.flooferland.showbiz.utils.Extensions.literal
+import com.flooferland.showbiz.utils.Extensions.plus
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.resources.ResourceLocation
@@ -19,18 +21,19 @@ sealed class AddonErr {
             Component.literal("Failed to find ").append(quote(thing)).append(info.ifNotEmpty { ": $info" })
     }
 
-    class ChainMissingTexture(val botId: String) : AddonErr() {
+    class BotMissingVariant(val botName: String, val variant: String, val asset: ResourceLocation? = null, val thing: String) : AddonErr() {
         override fun getText(): MutableComponent =
-            bot(botId).append(" has [chains] but no texture to cut them from")
-    }
-    class BotMissingVariant(val botId: String, val variant: String, val asset: ResourceLocation? = null, val thing: String) : AddonErr() {
-        override fun getText(): MutableComponent =
-            bot(botId).append(" has a variant ").append(quote(variant)).append(" whose $thing doesn't exist")
+            bot(botName).append(" has a variant ").append(quote(variant)).append(" whose $thing doesn't exist")
                 .also { text -> asset?.let { text.append(": $it") } }
     }
-    class IdWrongCase(val botId: String, val id: String, val thing: String) : AddonErr() {
+
+    class ChainMissingTexture(val botName: String) : AddonErr() {
         override fun getText(): MutableComponent =
-            bot(botId).append(" uses the $thing ID ").append(quote(id)).append(", which doesn't follow the ").append(quote("snake_case")).append(" naming convention")
+            bot(botName).append(" has [chains] but no texture to cut them from")
+    }
+    class IdWrongCase(val botName: String, val id: String, val thing: String) : AddonErr() {
+        override fun getText(): MutableComponent =
+            bot(botName).append(" uses the $thing ID ").append(quote(id)).append(", which doesn't follow the ").append(quote("snake_case")).append(" naming convention")
     }
 
     class Other(val error: String) : AddonErr() {
@@ -44,10 +47,10 @@ sealed class AddonErr {
     companion object {
         val entries = mutableListOf<AddonErr>()
 
-        fun bot(botId: String): MutableComponent =
-            Component.literal("Bot ").append(quote(botId))
+        fun bot(name: String): MutableComponent =
+            "Bot ".literal + quote(name)
 
         fun quote(string: String): MutableComponent =
-            Component.literal("'$string'").withStyle(ChatFormatting.GRAY)
+            "'$string'".literal.gray
     }
 }

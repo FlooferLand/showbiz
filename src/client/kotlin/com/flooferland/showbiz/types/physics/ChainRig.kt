@@ -1,6 +1,5 @@
 package com.flooferland.showbiz.types.physics
 
-import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.addons.data.ChainLayout
 import com.flooferland.showbiz.utils.Extensions.getAllBones
 import com.mojang.blaze3d.platform.NativeImage
@@ -8,13 +7,7 @@ import org.joml.Matrix4fc
 import org.joml.Vector3f
 import software.bernie.geckolib.cache.`object`.BakedGeoModel
 import software.bernie.geckolib.cache.`object`.GeoBone
-import software.bernie.geckolib.loading.json.raw.Bone
-import software.bernie.geckolib.loading.json.raw.Cube
-import software.bernie.geckolib.loading.json.raw.FaceUV
-import software.bernie.geckolib.loading.json.raw.MinecraftGeometry
-import software.bernie.geckolib.loading.json.raw.Model
-import software.bernie.geckolib.loading.json.raw.UVFaces
-import software.bernie.geckolib.loading.json.raw.UVUnion
+import software.bernie.geckolib.loading.json.raw.*
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -29,7 +22,7 @@ object ChainRig {
             val names = out.minecraftGeometry()?.firstOrNull()?.bones()?.mapNotNull { it.name() }?.filter { it.contains(LINK_MARK) }.orEmpty()
             for (pattern in tables.keys) {
                 val links = names.count { name -> tables.keys.firstOrNull { matches(it, name.substringBefore(LINK_MARK)) } == pattern }
-                Showbiz.log.info("Chains for '$label': $links links from [chains.\"$pattern\"]")
+                // Showbiz.log.debug("Chains for '$label': $links links from [chains.\"$pattern\"]")
             }
             out
         }

@@ -17,6 +17,7 @@ import com.flooferland.showbiz.types.math.Vec3fc
 import com.flooferland.showbiz.types.physics.ChainRig
 import com.flooferland.showbiz.utils.Extensions.getAllBones
 import com.flooferland.showbiz.utils.Extensions.isSnakeCase
+import com.flooferland.showbiz.utils.Extensions.literal
 import com.flooferland.showbiz.utils.ShowbizEnv
 import com.flooferland.showbiz.utils.ShowbizUtils
 import com.flooferland.showbiz.utils.rl
@@ -51,12 +52,13 @@ import kotlin.jvm.optionals.getOrNull
 internal data class LoadedAssets(
     val packs: MutableMap<String, MutableSet<String>> = mutableMapOf(),
     var assets: MutableMap<String, AddonAssets> = mutableMapOf(),
-    val bots: MutableMap<ResourceLocation, MutableMap<String, LoadedVariant>> = mutableMapOf(),
+    val bots: MutableMap<ResourceId, MutableMap<String, LoadedVariant>> = mutableMapOf(),
 )
 
 data class LoadedVariant(
     val model: BakedGeoModel,
     val animation: BakedAnimations? = null,
+    val modelFile: ResourceLocation? = null,
     val animationFile: ResourceLocation? = null
 )
 
@@ -100,22 +102,22 @@ internal object AddonAssetsReloadListener : SimplePreparableReloadListener<Loade
                     pack.getResource(PackType.CLIENT_RESOURCES, location)?.get()?.readAllBytes()?.decodeToString()
 
                 val physicsData = mutableMapOf<String, PhysicsData?>()
-                fun getPhysics(botId: String): PhysicsData? {
-                    if (botId in physicsData) return physicsData[botId]
-                    val path = rlCustom(namespace, "${Showbiz.MOD_ID}/bots/$botId/$PHYSICS_TOML_NAME")
+                fun getPhysics(botName: String): PhysicsData? {
+                    if (botName in physicsData) return physicsData[botName]
+                    val path = rlCustom(namespace, "${Showbiz.MOD_ID}/bots/$botName/$PHYSICS_TOML_NAME")
                     val physics = getResAsString(path)?.let { text ->
                         runCatching { PhysicsData.readOrThrow(text) }
                             .onFailure { err(AddonErr.FailedToParse(path.toString()), it) }.getOrNull()
                     }
-                    physicsData[botId] = physics
+                    physicsData[botName] = physics
                     return physics
                 }
-                fun chainTransform(botId: String): ((Model) -> Model)? {
-                    val chains = getPhysics(botId)?.chains ?: return null
+                fun chainTransform(botName: String): ((Model) -> Model)? {
+                    val chains = getPhysics(botName)?.chains ?: return null
                     if (chains.isEmpty()) return null
-                    val texture = pack.getResource(PackType.CLIENT_RESOURCES, rlCustom(namespace, "${Showbiz.MOD_ID}/bots/$botId/textures/$botId.png"))?.get()?.readAllBytes()
-                        ?: run { err(AddonErr.ChainMissingTexture(botId)); return null }
-                    return ChainRig.transform(texture, chains, botId)
+                    val texture = pack.getResource(PackType.CLIENT_RESOURCES, rlCustom(namespace, "${Showbiz.MOD_ID}/bots/$botName/textures/$botName.png"))?.get()?.readAllBytes()
+                        ?: run { err(AddonErr.ChainMissingTexture(botName)); return null }
+                    return ChainRig.transform(texture, chains, botName)
                 }
 
                 if (pack.getResource(PackType.CLIENT_RESOURCES, rlCustom(namespace, "showbiz")) != null) {
@@ -171,14 +173,15 @@ internal object AddonAssetsReloadListener : SimplePreparableReloadListener<Loade
 
                 // Finding toml def files
                 val bots = mutableMapOf<String, AddonBot?>()
-                for ((botId, bot) in foundBots) {
-                    bots[botId] = null
+                for ((botName, bot) in foundBots) {
+                    val botId = ResourceId(addonId, botName)
+                    bots[botName] = null
                     if (bot.rootPath == null) {
-                        err(AddonErr.Other("Failed to find a bot for '${botId}'"))
+                        err(AddonErr.Other("Failed to find a bot for '${botName}'"))
                         continue
                     }
-                    if (!botId.isSnakeCase()) {
-                        err(AddonErr.IdWrongCase(botId, botId, "bot"))
+                    if (!botName.isSnakeCase()) {
+                        err(AddonErr.IdWrongCase(botName, botName, "bot"))
                     }
 
                     fun <T> getToml(filename: String, optional: Boolean = false, fetchToml: (String) -> T?): T? {
@@ -196,7 +199,7 @@ internal object AddonAssetsReloadListener : SimplePreparableReloadListener<Loade
                         val path = bot.rootPath!!.toLocation().withSuffix("/$filename")
                         val res = getResAsString(path) ?: run { err(AddonErr.FailedToFind("$path")); return null }
                         val format = BitsMap()
-                        format.warnHandler = { bitmapWarnHandler(botId, it) }
+                        format.warnHandler = { bitmapWarnHandler(botName, it) }
                         val bits = runCatching { format.load(res.byteInputStream()) }
                         bits.exceptionOrNull()?.let { throwable -> err(AddonErr.FailedToParse("$path"), throwable) }
                         return bits.getOrNull()
@@ -207,48 +210,48 @@ internal object AddonAssetsReloadListener : SimplePreparableReloadListener<Loade
                         ?: BotAssetsFile(mutableMapOf(IBot.DEFAULT_VARIANT to BotAssetsFile.Variant()))
                     assets.variants.computeIfAbsent(IBot.DEFAULT_VARIANT) { BotAssetsFile.Variant() }
                     for ((id, variant) in assets.variants) {
-                        variant.model = variant.model ?: botId
-                        variant.texture = variant.texture ?: botId
+                        variant.model = variant.model ?: botName
+                        variant.texture = variant.texture ?: botName
                         if (variant.animations == null) {
-                            val defaultAnim = BotAssetsFile.animationLocation(bot.rootPath!!, botId)
+                            val defaultAnim = BotAssetsFile.animationLocation(bot.rootPath!!, botName)
                             if (defaultAnim in allResources) {
-                                variant.animations = variant.animations ?: botId
+                                variant.animations = variant.animations ?: botName
                             }
                         }
                         if (!id.isSnakeCase()) {
-                            err(AddonErr.IdWrongCase(botId, id, "variant"))
+                            err(AddonErr.IdWrongCase(botName, id, "variant"))
                         }
                     }
 
                     val variants = assets.variants.mapValues { it.value.real(bot.rootPath!!) }
-                    for ((id, variant) in variants) {
+                    for ((variantId, variant) in variants) {
                         if (bot.models.none { it.first == variant.model }) {
-                            err(AddonErr.BotMissingVariant(botId, id, variant.model, "model"))
+                            err(AddonErr.BotMissingVariant(botName, variantId, variant.model, "model"))
                         }
                         if (bot.textures.none { it == variant.texture }) {
-                            err(AddonErr.BotMissingVariant(botId, id, variant.texture, "texture"))
+                            err(AddonErr.BotMissingVariant(botName, variantId, variant.texture, "texture"))
                         }
                         val anims = variant.animations ?: continue
                         if (bot.animations.none { it.first == anims }) {
-                            err(AddonErr.BotMissingVariant(botId, id, variant.animations, "animation file"))
+                            err(AddonErr.BotMissingVariant(botName, variantId, variant.animations, "animation file"))
                         }
                     }
                     if (assets.variants[IBot.DEFAULT_VARIANT]?.model == null) {
-                        err(AddonErr.BotMissingVariant(botId, IBot.DEFAULT_VARIANT, null, "model"))
+                        err(AddonErr.BotMissingVariant(botName, IBot.DEFAULT_VARIANT, null, "model"))
                     }
                     if (assets.variants[IBot.DEFAULT_VARIANT]?.texture == null) {
-                        err(AddonErr.BotMissingVariant(botId, IBot.DEFAULT_VARIANT, null, "texture"))
+                        err(AddonErr.BotMissingVariant(botName, IBot.DEFAULT_VARIANT, null, "texture"))
                     }
 
                     // Parsing bits
                     val bitmap = getBits(BITMAP_BITS_NAME) ?: continue
 
                     // Adding the bot
-                    bots[botId] = AddonBot(assets, bitmap, resPath = bot.rootPath!!, variants = variants, physics = getPhysics(botId))
+                    bots[botName] = AddonBot(assets, bitmap, resPath = bot.rootPath!!, variants = variants, physics = getPhysics(botName))
                     for ((id, variant) in variants) {
                         val model = bot.models.firstOrNull { it.first == variant.model }?.second ?: continue
-                        val anim = bot.animations.firstOrNull { it.first == variant.animations }?.second
-                        out.bots.getOrPut(variant.model!!) { mutableMapOf() }[id] = LoadedVariant(model, anim, variant.animations)
+                        val animation = bot.animations.firstOrNull { it.first == variant.animations }?.second
+                        out.bots.getOrPut(botId) { mutableMapOf() }[id] = LoadedVariant(model, animation, variant.model, variant.animations)
                     }
                 }
 
@@ -305,17 +308,44 @@ internal object AddonAssetsReloadListener : SimplePreparableReloadListener<Loade
         // TODO: Add these to GeckoLib cache, and compare the existing assets with the loaded ones to tell what to remove/add to the Gecko cache
         val models = mutableMapOf<ResourceLocation, MutableMap<String, BotModelData>>()
         for ((botId, variants) in loaded.bots) {
+            val bot = bots[botId]
+            val botName = botId.path
+
+            // Collecting used bones and anims
+            val bonesUsed = mutableMapOf<String, String>()
+            val animsUsed = mutableMapOf<String, String>()
+            for (entry in bot?.bitmap?.bits?.values ?: emptyList()) {
+                for ((bitId, data) in entry) {
+                    fun addBone(name: String) {
+                        bonesUsed.getOrPut(name) { "bit $bitId" }
+                    }
+                    fun addAnim(name: String) {
+                        animsUsed.getOrPut(name) { "bit $bitId" }
+                    }
+
+                    data.moves.forEach { addBone(it.bone) }
+                    data.rotates.forEach { addBone(it.bone) }
+                    data.scales.forEach { addBone(it.bone) }
+                    data.anim.forEach { anim ->
+                        anim.id?.let { addAnim(it) }
+                        anim.on?.let { addAnim(it) }
+                        anim.off?.let { addAnim(it) }
+                    }
+                }
+            }
+
+            // Adding models and variants
             for ((variantId, variant) in variants) {
                 val initBoneRots = mutableMapOf<String, Vec3fc>()
                 val initBoneMoves = mutableMapOf<String, Vec3fc>()
-                val initBoneScales= mutableMapOf<String, Vec3fc>()
+                val initBoneScales = mutableMapOf<String, Vec3fc>()
                 for (bone in variant.model.getAllBones()) {
                     initBoneRots[bone.name] = Vec3fc(bone.rotX, bone.rotY, bone.rotZ)
                     initBoneMoves[bone.name] = Vec3fc(bone.posX, bone.posY, bone.posZ)
                     initBoneScales[bone.name] = Vec3fc(bone.scaleX, bone.scaleY, bone.scaleZ)
                 }
 
-                // Ordered walk, so parentIndex[i] is always less than i
+                // Collecting bone order and parents
                 val order = ArrayList<String>()
                 val parents = ArrayList<Int>()
                 fun walk(bone: GeoBone, parent: Int) {
@@ -326,16 +356,33 @@ internal object AddonAssetsReloadListener : SimplePreparableReloadListener<Loade
                 }
                 variant.model.topLevelBones.forEach { walk(it, -1) }
 
-                val model = models.getOrPut(botId) { mutableMapOf() }
-                model[variantId] = BotModelData(
+                // Checking if bones and animations exist
+                fun addWarning(text: String) {
+                    AddonNotices.add(botId.namespace, AddonNotice(AddonNotice.Severity.Warning, AddonNotice.Side.Assets, text.literal))
+                }
+                val v = if (variantId != IBot.DEFAULT_VARIANT) ":$variantId" else ""
+                for ((bone, usage) in bonesUsed) {
+                    if (variant.model.getBone(bone).isEmpty) {
+                        addWarning("Bone '$bone' wasn't found in the model for '$botName$v' (Used in $usage)")
+                    }
+                }
+                for ((anim, usage) in animsUsed) {
+                    if (variant.animation?.getAnimation(anim) == null) {
+                        addWarning("Animation '$anim' wasn't found for '$botName$v' (Used in $usage)")
+                    }
+                }
+
+                // Adding the model
+                val model = models.getOrPut(variant.modelFile!!) { mutableMapOf() }
+                val data = BotModelData(
                     initBoneRotations = initBoneRots,
                     initBoneMoves = initBoneMoves,
                     initBoneScales = initBoneScales,
                     bakedModel = variant.model
-                ).also {
-                    it.passivePlan = PassivePlan(order.toTypedArray(), parents.toIntArray())
-                    it.chainLayout = ChainRig.layout(variant.model)
-                }
+                )
+                data.passivePlan = PassivePlan(order.toTypedArray(), parents.toIntArray())
+                data.chainLayout = ChainRig.layout(variant.model)
+                model[variantId] = data
             }
         }
 

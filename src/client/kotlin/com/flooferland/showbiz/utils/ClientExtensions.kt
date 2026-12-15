@@ -1,5 +1,6 @@
 package com.flooferland.showbiz.utils
 
+import com.flooferland.bizlib.bits.Coords3
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.Minecraft
 import net.minecraft.client.resources.model.BakedModel
@@ -62,4 +63,7 @@ object ClientExtensions {
             (max.z - min.z).toDouble() / 16.0
         ) else Vec3.ZERO
     }
+
+    fun Coords3.format(): String =
+        "x:$x y:$y z:$z"
 }
