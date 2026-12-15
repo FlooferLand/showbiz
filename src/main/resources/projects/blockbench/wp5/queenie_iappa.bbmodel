@@ -4984,7 +4984,7 @@
 			"primary_selected": false
 		},
 		{
-			"name": "Ear R",
+			"name": "EarR",
 			"uuid": "d8596df5-ef4b-b9b2-09da-43ca9a019924",
 			"export": true,
 			"locked": false,
@@ -5053,7 +5053,7 @@
 			"primary_selected": false
 		},
 		{
-			"name": "Ear L",
+			"name": "EarL",
 			"uuid": "483390f3-ba10-d581-a100-986b35065fdc",
 			"export": true,
 			"locked": false,
@@ -5073,7 +5073,7 @@
 			"mirror_uv": false,
 			"autouv": 0,
 			"isOpen": true,
-			"primary_selected": false
+			"primary_selected": true
 		},
 		{
 			"name": "Body",
@@ -5165,7 +5165,7 @@
 			"mirror_uv": false,
 			"autouv": 0,
 			"isOpen": true,
-			"primary_selected": true
+			"primary_selected": false
 		}
 	],
 	"outliner": [

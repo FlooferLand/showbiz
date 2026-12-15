@@ -55,6 +55,7 @@ object Showbiz : ModInitializer {
             ModEntities.register()
             ModLivingEntities.register()
             ModSetTypes.register()
+            ModBlockTags.register()
             ModBlocks.register()
             ModDecoBlocks.register()
             ModItems.register()

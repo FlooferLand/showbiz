@@ -45,9 +45,9 @@ faz 34, rae 158 {
 
 # body lean
 faz 55, rae 165 {
-    flow speed in:0.64 out:0.8
+    flow speed in:0.44 out:0.6
     flow accel in:1.0 out:1.0
-    anim "body_tilt"
+    rotate "waist" x:-15
 }
 
 # jaw

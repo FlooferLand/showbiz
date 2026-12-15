@@ -323,7 +323,7 @@ object Extensions {
     }
     //endregion
 
-    // region Number conversion funkiness
+    // region Numbers
     fun Int.secsToTicks(): Long = this * 20L
     fun Float.secsToTicks(): Long = (this * 20).roundToLong()
     fun Double.secsToTicks(): Long = (this * 20).roundToLong()
@@ -341,7 +341,6 @@ object Extensions {
             else -> "$this bytes"
         }
     }
-    // endregion
 
     fun Number.formatDecimal(precision: Int = 3) =
         runCatching { "%.${precision}f".format(this) }.getOrDefault(toString())
@@ -353,4 +352,13 @@ object Extensions {
             "${s}s"
         ).joinToString(" ")
     }
+
+    /** Checks if a double is roughly equal to another */
+    fun Double.equalApprox(other: Double, threshold: Double = 0.01): Boolean =
+        this < other + threshold && this > other - threshold
+
+    /** Checks if a float is roughly equal to another */
+    fun Float.equalApprox(other: Float, threshold: Float = 0.01f): Boolean =
+        this < other + threshold && this > other - threshold
+    // endregion
 }

@@ -56,7 +56,7 @@ rae 1td {
     flow accel in:1.0 out:1.0
     
     rotate "Jaw" x:-30
-    rotate "Face:" x:5
+    rotate "Face" x:5
 }
 rae 10td {
     flow speed in:0.224 out:0.28

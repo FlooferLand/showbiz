@@ -1,2 +1,2 @@
-[variants.test]
-texture = "conner_test"
+[variants.default]
+texture = "conner"

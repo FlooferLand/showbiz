@@ -20,17 +20,6 @@ damping = 0.1
 elasticity = 0.05
 freeze_x = false
 
-[dynbones.earl_body]
-damping = 0.003
-elasticity = 0.02
-freeze_x = false
-
-[dynbones.earl_jaw]
-damping = 0.15
-elasticity = 0.2
-stiffness = 0.7
-freeze_x = true
-
 [dynbones.arm_r]
 damping = 0.1
 elasticity = 0.05
@@ -64,4 +53,26 @@ freeze_x = true
 [dynbones.ear_r]
 damping = 0.15
 elasticity = 0.05
+freeze_x = true
+
+
+
+[dynbones.earl_head]
+damping = 0.01
+elasticity = 0.01
+freeze_x = false
+
+[dynbones.earl_body]
+damping = 0.01
+elasticity = 0.03
+gravity = [0.0, -4.5, 0.0]
+
+[dynbones.earl_legs]
+damping = 0.01
+elasticity = 0.1
+
+[dynbones.earl_jaw]
+damping = 0.1
+elasticity = 0.2
+stiffness = 0.9
 freeze_x = true

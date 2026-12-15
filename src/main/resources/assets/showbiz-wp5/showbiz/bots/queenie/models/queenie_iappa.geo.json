@@ -709,7 +709,7 @@
 					]
 				},
 				{
-					"name": "Ear R",
+					"name": "EarR",
 					"parent": "Head",
 					"pivot": [-4, 30.6, -0.25],
 					"rotation": [0, 0, -25],
@@ -733,7 +733,7 @@
 					]
 				},
 				{
-					"name": "Ear L",
+					"name": "EarL",
 					"parent": "Head",
 					"pivot": [4, 30.6, -0.25],
 					"rotation": [0, 0, 25],
