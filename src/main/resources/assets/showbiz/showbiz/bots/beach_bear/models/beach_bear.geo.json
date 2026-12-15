@@ -3,7 +3,7 @@
 	"minecraft:geometry": [
 		{
 			"description": {
-				"identifier": "geometry.beach_bear",
+				"identifier": "geometry.unknown",
 				"texture_width": 128,
 				"texture_height": 128,
 				"visible_bounds_width": 3,
@@ -30,7 +30,10 @@
 				},
 				{
 					"name": "beach_bear",
-					"pivot": [0, 9, 0]
+					"pivot": [0, 9, 0],
+					"cubes": [
+						{"origin": [-5.5, 9, -4], "size": [11, 8, 8], "uv": [0, 0]}
+					]
 				},
 				{
 					"name": "right_leg",
@@ -205,8 +208,7 @@
 					"cubes": [
 						{"origin": [-4.5, 17, -3], "size": [9, 7, 6], "uv": [30, 28]},
 						{"origin": [-3.5, 24, -2.5], "size": [7, 1, 5], "uv": [39, 75]},
-						{"origin": [-4.5, 17, -3], "size": [9, 7, 6], "inflate": 0.25, "uv": [38, 0]},
-						{"origin": [-5.5, 9, -4], "size": [11, 8, 8], "uv": [0, 0]}
+						{"origin": [-4.5, 17, -3], "size": [9, 7, 6], "inflate": 0.25, "uv": [38, 0]}
 					]
 				},
 				{
@@ -525,7 +527,7 @@
 					"parent": "torso",
 					"pivot": [0, 18, -3],
 					"cubes": [
-						{"origin": [-4.5, 15, -3], "size": [9, 3, 1], "pivot": [0, 18, -3], "rotation": [-30, 0, 0], "uv": [105, 89]},
+						{"origin": [-4.5, 15, -3], "size": [9, 3, 1], "pivot": [0, 18, -3], "rotation": [-45, 0, 0], "uv": [105, 89]},
 						{"origin": [-4.5, 16.5, -3], "size": [9, 3, 1], "pivot": [0, 19.5, -3], "rotation": [-22.5, 0, 0], "uv": [105, 85]},
 						{"origin": [-4.5, 18, -3], "size": [9, 3, 1], "pivot": [0, 21, -3], "rotation": [-12.5, 0, 0], "uv": [105, 89]},
 						{"origin": [-4.5, 19.5, -3], "size": [9, 3, 1], "pivot": [0, 22.5, -3], "rotation": [-5, 0, 0], "uv": [105, 85]},
@@ -545,7 +547,7 @@
 				},
 				{
 					"name": "fur8",
-					"parent": "torso",
+					"parent": "beach_bear",
 					"pivot": [0, 16, -4],
 					"cubes": [
 						{"origin": [-5.5, 14, -4], "size": [11, 2, 1], "pivot": [0, 16, -4], "rotation": [-10, 0, 0], "uv": [95, 69]},

@@ -138,7 +138,7 @@ rae 12 {
     flow accel in:0.25 out:0.25
     flow smash in:0.0 out:0.0
     flow smash_speed in:0.0 out:0.0
-    rotate "ArmL" y:60
+    rotate "arm_l" y:60
     wigglemul 1.5
 }
 rae 13 {
@@ -146,7 +146,7 @@ rae 13 {
     flow accel in:0.6 out:0.4
     flow smash in:0.0 out:0.0
     flow smash_speed in:0.0 out:0.0
-    rotate "ArmL2" x:-60
+    rotate "arm_l_2" x:-60
     wigglemul 1.5
 }
 
