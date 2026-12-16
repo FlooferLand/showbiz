@@ -16,6 +16,7 @@ class BotPreviewAnimatable(override var botId: ResourceId?) : GeoAnimatable, IBo
         controllers.add(AnimationController(this, "main") { PlayState.CONTINUE })
     }
 
+    override val botSettings = IBot.Settings(furCulling = false)
     override var botVariant = IBot.DEFAULT_VARIANT
     override val botOwnerId = null
     override val botLevel = null

@@ -108,7 +108,7 @@ class DynBone(@JvmField val root: String, @JvmField val params: Params) {
         else turnBone(bone, q.set(lastTurn).slerp(turn, alpha))
     }
 
-    // Mainly used for Sable
+    // Mainly used for Sable when the contraption a bot is on is rotating or moving
     fun setExternalPush(force: Vector3f) {
         externalPush.set(force)
     }

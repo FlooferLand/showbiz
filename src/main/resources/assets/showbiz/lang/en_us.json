@@ -88,6 +88,7 @@
     "config.prop.light.preferVeil": "Prefer the Veil light engine (Requires the Veil mod)",
     "config.prop.light.forceVanillaLighting": "Force vanilla lighting",
     "config.prop.light.shadows": "Allow shadows to render",
+    "config.prop.graphics.drawFur": "Draw fur on bots",
     "config.prop.permissions.controlPlayback": "Who can control show playback",
     "config.prop.permissions.editScreenAccess": "Who can access edit screens on blocks/entities",
     "config.prop.permissions.switchReels": "Who can take out or switch show reels",

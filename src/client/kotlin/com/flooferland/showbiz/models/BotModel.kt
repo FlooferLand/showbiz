@@ -260,13 +260,23 @@ class BotModel<T> : BaseBotModel<T>() where T : IBot, T: GeoAnimatable {
         // Stopping fur from rendering
         val player = Minecraft.getInstance().player
         if (player != null && animatable is Entity) {
+            val fur = "fur"
             val distance = player.distanceToSqr(animatable)
             val maxDistance = 32.0
-            val shouldHide = distance > maxDistance * maxDistance
+            val outOfRange = distance > maxDistance * maxDistance
             for (bone in animationProcessor.registeredBones) {
-                if (!bone.name.startsWith("fur", ignoreCase = true)) continue
-                bone.isHidden = shouldHide
-            }
+                bone.isHidden = false
+
+                // Skipping non-fur bones
+                // Should allow names that start with fur, end with fur, but not 'furcoat' for instance
+                bone.name.lowercase().let { name ->
+                    val furStart = name.startsWith(fur) && name.getOrNull(fur.length)?.let { !it.isLetter() } ?: true
+                    val furEnd = name.endsWith(fur)
+                    if (!furStart && !furEnd) continue
+                }
+
+                bone.isHidden = (outOfRange && animatable.botSettings.furCulling) || !Showbiz.config.graphics.drawFur
+           }
         }
 
         // Rotating the entity head for spectator mode

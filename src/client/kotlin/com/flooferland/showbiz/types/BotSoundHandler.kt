@@ -23,6 +23,12 @@ class BotSoundHandler : IBotAttachment {
 
     override fun tick(bot: IBot) {
         if (!Showbiz.config.audio.playPneumaticSounds) return
+        val show = bot.show?.data ?: return
+        if (!show.playing) {
+            lastBits.remove(bot)
+            return
+        }
+
         val mc = Minecraft.getInstance() ?: return
         val player = mc.player ?: return
         val random = player.clientLevel?.random ?: return
@@ -31,12 +37,7 @@ class BotSoundHandler : IBotAttachment {
         val addonBot = ShowbizClient.bots[bot.botId] ?: return
         val level = bot.botLevel as? ClientLevel ?: return
         val pos = bot.botPos?.add(0.0, -0.5, 0.0) ?: return
-        val show = bot.show?.data ?: return
         val bitmapBits = addonBot.bitmap.bits[show.mapping] ?: return
-        /*if (!show.playing) {
-            lastBits.remove(bot)
-            return
-        }*/
         val states = lastBits.getOrPut(bot) { mutableMapOf() }
 
         val threshold = 0.3

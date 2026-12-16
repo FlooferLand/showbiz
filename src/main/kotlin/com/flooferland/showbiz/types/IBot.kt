@@ -11,8 +11,13 @@ interface IBot {
     public val botOwnerId: OwnerId? get
     public val botLevel: Level? get
     public val botPos: Vec3? get
+    public val botSettings: Settings get() = Settings()
 
     public val show: ConnectionPort<PackedShowData>?
+
+    data class Settings(
+        val furCulling: Boolean = true
+    )
 
     companion object {
         const val DEFAULT_VARIANT = "default"

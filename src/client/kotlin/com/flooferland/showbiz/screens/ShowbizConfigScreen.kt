@@ -5,21 +5,25 @@ import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.registry.ModClientLights
 import com.flooferland.showbiz.registry.ModConfig
 import com.flooferland.showbiz.registry.PermissionSelector
+import com.flooferland.showbiz.utils.Extensions.bold
+import com.flooferland.showbiz.utils.Extensions.gold
 import com.flooferland.showbiz.utils.Extensions.gray
 import com.flooferland.showbiz.utils.Extensions.literal
 import com.flooferland.showbiz.utils.Extensions.literalParens
-import net.minecraft.ChatFormatting
+import com.flooferland.showbiz.utils.Extensions.plus
+import com.flooferland.showbiz.utils.Extensions.yellow
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.*
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
+import nl.adaptivity.xmlutil.core.impl.multiplatform.name
 import kotlin.reflect.KMutableProperty1
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
 
 typealias Category = String
 
-class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal("Showbiz Config")) {
+class ShowbizConfigScreen(val parent: Screen? = null) : Screen("Showbiz Config".literal) {
     val defaultConfig = ModConfig.default
     val config = Showbiz.config.clone()
 
@@ -58,7 +62,7 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
         // Placing the UI
 
         // Logo
-        val logoText = Component.literal("Showbiz").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)
+        val logoText = "Showbiz".literal.yellow.bold
         val logo = StringWidget(10, (font.lineHeight / 2) + 2, font.width(logoText), font.lineHeight, logoText, font)
         addRenderableWidget(logo)
 
@@ -73,7 +77,7 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
 
             // Category button
             val categoryWidth = font.width(categoryName) + 10
-            val categoryButton = Button.builder(Component.literal(categoryName))
+            val categoryButton = Button.builder(categoryName.literal)
                 { b ->
                     selectedCategory = categoryName
                     categoryButtons.forEach { button -> button.active = (button != b) }
@@ -84,7 +88,7 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
                             it.widget.visible = category == selectedCategory
                         }
                     }
-                    backendName?.visible = categoryName.lowercase() == "light"
+                    backendName?.visible = categoryName == ModConfig.Light::class.name
                 }
                 .pos(10 + xAcc, 0)
                 .size(categoryWidth, 20)
@@ -131,7 +135,7 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
         run {
             val x = 10
             val y = (height - font.lineHeight) - 10
-            val text = Component.literal("Current backend: ").append(Component.literal(ModClientLights.backend.type.name).withStyle(ChatFormatting.GOLD))
+            val text = "Current backend: ".literal + ModClientLights.backend.type.name.literal.gold
             val backendWidget = StringWidget(x, y, width - x, font.lineHeight * 2, text, font).alignLeft()
             backendWidget.visible = false
             addRenderableWidget(backendWidget)
@@ -141,22 +145,22 @@ class ShowbizConfigScreen(val parent: Screen? = null) : Screen(Component.literal
 
     private fun categoryAddWidgets(categoryName: String, category: Any, defaultCategory: Any) {
         for (prop in category::class.memberProperties) {
-            val propName = Component.literal(prop.name)
+            val propName = prop.name.literal
             val propValue = prop.getter.call(category) ?: continue
             val propDefaultValue = prop.getter.call(defaultCategory)
 
             @Suppress("UNCHECKED_CAST")
             val widget = when (propValue) {
-                is Boolean -> Checkbox.builder(Component.literal("Enable").withStyle(ChatFormatting.GRAY), font)
+                is Boolean -> Checkbox.builder("Enable".literal.gray, font)
                     .selected(propValue)
                     .onValueChange { _, bool ->
                         setProp(prop, propName, category, bool)
                     }
                     .build()
-                is PermissionSelector -> CycleButton.builder<PermissionSelector> { Component.literal(it.name) }
+                is PermissionSelector -> CycleButton.builder<PermissionSelector> { it.name.literal }
                     .withInitialValue(propValue)
                     .withValues(PermissionSelector.entries)
-                    .create(Component.literal("Minimum")) { _, value ->
+                    .create("Minimum".literal) { _, value ->
                         setProp(prop, propName, category, value)
                     }
                 else -> { Showbiz.log.error("Prop of this type does not exist for ${propName.string}"); continue }

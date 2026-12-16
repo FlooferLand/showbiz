@@ -36,6 +36,7 @@ data class ModConfig(
     val audio: Audio = Audio(),
     val video: Video = Video(),
     val light: Light = Light(),
+    val graphics: Graphics = Graphics(),
     val permissions: Permissions = Permissions(),
     val addons: Addons = Addons(),
     val debug: Debug = Debug(),
@@ -62,6 +63,11 @@ data class ModConfig(
         var preferVeil: Boolean = false,
         var forceVanillaLighting: Boolean = false,
         var shadows: Boolean = true
+    )
+
+    @Serializable
+    data class Graphics(
+        var drawFur: Boolean = true
     )
 
     @Serializable
