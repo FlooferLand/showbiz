@@ -189,12 +189,11 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
 
         addHeader("Unused")
 
-        (1..BitUtils.DRAWER_MAX.toInt())
-            .map { it.toBitId() }
-            .filter { it !in usedBits }
-            .forEach { bitId ->
-                addBitEntry("unused", "Bit $bitId", bitId, selected = false)
-            }
+        for (i in 1..BitUtils.DRAWER_MAX.toInt()) {
+            val bitId = i.toBitId()
+            if (bitId in usedBits) continue
+            addBitEntry("unused", "Bit $bitId", bitId, selected = false)
+        }
 
         bitEntries = entries
         filterEntries(searchBar?.value.orEmpty())
