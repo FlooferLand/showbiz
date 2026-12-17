@@ -93,16 +93,16 @@ rae 8 {
 }
 
 rae 14 {
-    flow speed in:0.5 out:0.9
-    flow accel in:0.4 out:0.5
+    flow speed in:0.5 out:0.5
+    flow accel in:0.65 out:0.65
     flow smash in:0.4 out:0.4
     flow smash_speed in:0.2 out:0.4
     rotate "torso" y:20
 }
 
 rae 15 {
-    flow speed in:0.5 out:0.9
-    flow accel in:0.4 out:0.5
+    flow speed in:0.5 out:0.5
+    flow accel in:0.65 out:0.65
     flow smash in:0.4 out:0.4
     flow smash_speed in:0.2 out:0.4
     rotate "torso" y:-20
@@ -119,26 +119,26 @@ rae 16 {
 
 # arms
 rae 11 {
-    flow speed in:0.7 out:0.45
-    flow accel in:0.5 out:0.5
+    flow speed in:0.7 out:0.7
+    flow accel in:0.5 out:0.4
     flow smash in:0.0 out:0.0
     flow smash_speed in:0.0 out:0.0
-    rotate "arm_l_up_pivot" z:-70
+    rotate "arm_l_up_pivot" z:-62.5
 }
 
 rae 12 {
-    flow speed in:1.0 out:0.7
-    flow accel in:0.25 out:0.25
+    flow speed in:1.0 out:1.0
+    flow accel in:0.5 out:0.5
     flow smash in:0.0 out:0.0
     flow smash_speed in:0.0 out:0.0
-    rotate "arm_l" y:60
+    rotate "arm_l" y:35
 }
 rae 13 {
-    flow speed in:1.2 out:0.4
-    flow accel in:0.6 out:0.4
+    flow speed in:1.0 out:1.0
+    flow accel in:0.7 out:0.7
     flow smash in:0.0 out:0.0
     flow smash_speed in:0.0 out:0.0
-    rotate "arm_l_2" x:-60
+    rotate "arm_l_2" x:-45
 }
 
 rae 17 {

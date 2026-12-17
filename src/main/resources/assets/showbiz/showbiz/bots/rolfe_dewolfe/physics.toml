@@ -20,17 +20,6 @@ damping = 0.1
 elasticity = 0.05
 freeze_x = false
 
-[dynbones.arm_l_up_pivot]
-damping = 0.1
-stiffness = 0.5
-elasticity = 0.05
-freeze_x = false
-
-[dynbones.ArmL]
-damping = 0.1
-elasticity = 0.05
-freeze_x = false
-
 [dynbones.ArmL2]
 damping = 0.1
 elasticity = 0.05
@@ -42,10 +31,10 @@ elasticity = 0.03
 gravity = [0.0, -4.5, 0.0]
 
 [dynbones.earl_leg_l]
-damping = 0.01
+damping = 0.1
 elasticity = 0.1
 
 [dynbones.earl_leg_r]
-damping = 0.01
+damping = 0.1
 elasticity = 0.1
 

@@ -218,7 +218,8 @@
 				{
 					"name": "arm_l_up_pivot",
 					"parent": "torso",
-					"pivot": [5.25, 25.25, 0]
+					"pivot": [5.25, 25.25, 0],
+					"rotation": [0, 0, -7.5]
 				},
 				{
 					"name": "arm_l",
