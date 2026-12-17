@@ -1,6 +1,7 @@
 package com.flooferland.showbiz.screens.widgets
 
 import com.flooferland.bizlib.bits.BitUtils
+import com.flooferland.bizlib.bits.FixtureName
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.registry.ModClientSprites
 import com.flooferland.showbiz.show.BitId
@@ -16,6 +17,8 @@ import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import kotlin.math.max
+
+private typealias MoveSet = MutableSet<String>
 
 class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
     AbstractButton(x, y, width, height, Component.empty()) {
@@ -176,25 +179,36 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
             }
         }
 
+        // TODO: Add some nice way to cache and retrieve this data from BitUtils
+        val bits = sortedMapOf<BitId, Pair<FixtureName, MoveSet>>()
         chart?.forEach { (fixture, movements) ->
-            addHeader(fixture)
+            movements.forEach { (movement, bitId) ->
+                val entry = bits.getOrPut(bitId) { Pair(fixture, mutableSetOf()) }
+                entry.second += movement
+            }
+        }
 
-            movements.entries
-                .filter { it.value !in selection }
-                .sortedBy { it.value }
-                .forEach { (movement, bitId) ->
+        var lastFixture: String? = null
+        for ((bitId, entry) in bits) {
+            val (fixture, movements) = entry
+            if (lastFixture != fixture) {
+                addHeader(fixture)
+                lastFixture = fixture
+            }
+            movements
+                .filter { bitId !in selection }
+                .sortedBy { it }
+                .forEach { movement ->
                     addBitEntry(fixture, movement, bitId, selected = false)
                 }
         }
 
-        addHeader("Unused")
-
-        (1..BitUtils.DRAWER_MAX.toInt())
-            .map { it.toBitId() }
-            .filter { it !in usedBits }
-            .forEach { bitId ->
-                addBitEntry("unused", "Bit $bitId", bitId, selected = false)
-            }
+        addHeader("unused")
+        for (i in 1..BitUtils.DRAWER_MAX.toInt()) {
+            val bitId = i.toBitId()
+            if (bitId in usedBits) continue
+            addBitEntry("unused", "Bit $bitId", bitId, selected = false)
+        }
 
         bitEntries = entries
         filterEntries(searchBar?.value.orEmpty())
