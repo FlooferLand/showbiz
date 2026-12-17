@@ -4,16 +4,11 @@ format = 1
 dual_pressure_bit = 40
 dual_pressure_scale = 0.75
 
-[dynbones.torso]
-damping = 0.075
-elasticity = 0.05
-freeze_x = false
 
-[dynbones.head]
-damping = 0.06
-elasticity = 0.05
-freeze_x = false
-links = ["torso"]
+# [dynbones.head]
+# damping = 0.15
+# elasticity = 0.1
+# freeze_x = false
 
 [dynbones.arm_r]
 damping = 0.1
@@ -27,6 +22,7 @@ freeze_x = false
 
 [dynbones.arm_l_up_pivot]
 damping = 0.1
+stiffness = 0.5
 elasticity = 0.05
 freeze_x = false
 
@@ -39,22 +35,6 @@ freeze_x = false
 damping = 0.1
 elasticity = 0.05
 freeze_x = true
-
-[dynbones.ear_l]
-damping = 0.15
-elasticity = 0.05
-freeze_x = true
-
-[dynbones.ear_r]
-damping = 0.15
-elasticity = 0.05
-freeze_x = true
-
-
-[dynbones.earl_head]
-damping = 0.01
-elasticity = 0.01
-freeze_x = false
 
 [dynbones.earl_body]
 damping = 0.01
@@ -69,8 +49,3 @@ elasticity = 0.1
 damping = 0.01
 elasticity = 0.1
 
-[dynbones.earl_jaw]
-damping = 0.1
-elasticity = 0.2
-stiffness = 0.9
-freeze_x = true
