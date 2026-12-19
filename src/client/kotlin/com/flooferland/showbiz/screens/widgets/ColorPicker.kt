@@ -1,20 +1,28 @@
 package com.flooferland.showbiz.screens.widgets
 
-import net.minecraft.client.*
-import net.minecraft.client.gui.*
-import net.minecraft.client.gui.components.*
-import net.minecraft.client.gui.narration.*
-import net.minecraft.network.chat.*
-import net.minecraft.util.*
 import com.flooferland.showbiz.types.math.Color4
 import com.flooferland.showbiz.types.math.Kelvin
+import com.flooferland.showbiz.utils.ColorUtils
+import com.flooferland.showbiz.utils.Extensions.bold
 import com.flooferland.showbiz.utils.Extensions.formatDecimal
+import com.flooferland.showbiz.utils.Extensions.italic
+import com.flooferland.showbiz.utils.Extensions.literal
+import com.flooferland.showbiz.utils.Extensions.red
+import com.flooferland.showbiz.utils.Extensions.underline
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.components.*
+import net.minecraft.client.gui.narration.NarrationElementOutput
+import net.minecraft.network.chat.Component
+import net.minecraft.util.CommonColors
+import net.minecraft.util.FastColor
 import java.awt.Color
 import kotlin.math.roundToInt
 
-class ColorPicker(x: Int, y: Int, width: Int, height: Int, defaultColor: Int? = null, defaultKelvin: Int? = null, defaultMode: Mode? = null) : AbstractContainerWidget(x, y, width, height, Component.empty()) {
+class ColorPicker(x: Int, y: Int, width: Int = 180, height: Int = 60, defaultColor: Int? = null, defaultKelvin: Int? = null, defaultMode: Mode? = null) : AbstractContainerWidget(x, y, width, height, Component.empty()) {
     val pad get() = 2
-    val sliderHeight get() = height / 3
+    val sliderHeight get() = (height * 0.24).toInt()
+    val modeButtonWidth get() = 10
     val kelvinRange get() = 3000..20000
 
     data class SliderData(val string: StringWidget, val slider: SliderWidget) {
@@ -34,6 +42,10 @@ class ColorPicker(x: Int, y: Int, width: Int, height: Int, defaultColor: Int? = 
     var sliderVal: SliderData
     var modeHsv: Button
     var modeKel: Button
+
+    var hexCode: EditBox
+    var noSwitch: StringWidget
+
     val sliders = mutableListOf<SliderData>()
     val modeButtons = hashMapOf<Mode, Button>()
     val children = mutableListOf<AbstractWidget>()
@@ -67,14 +79,26 @@ class ColorPicker(x: Int, y: Int, width: Int, height: Int, defaultColor: Int? = 
             sliderHue.slider.value = hsb.h.toDouble()
             sliderSat.slider.value = hsb.s.toDouble()
             sliderVal.slider.value = hsb.b.toDouble()
+            hexCode.value = ColorUtils.toHexRgb(color)
+            updateHexCode(hexCode.value, forceUpdate = true)
         }
 
+    val hexCodeTooltip get() = Tooltip.create("RGB hex code".literal)!!
+    var hexCodeError: Throwable? = null
+
     fun addSlider(text: String, default: Double): SliderData {
-        val textComp = Component.literal(text.first().toString())
+        val textComp = text.first().toString().literal
         val textWidth = Minecraft.getInstance().font.width(textComp)
         val title = StringWidget(0, 0, textWidth, sliderHeight - pad, textComp, Minecraft.getInstance().font)
-        title.tooltip = Tooltip.create(Component.literal(text))
-        val slider = SliderWidget(0, 0, width - (textWidth * 2) - (pad * 5), sliderHeight - pad, default) {}
+        title.tooltip = Tooltip.create(text.literal)
+        val slider = SliderWidget(0, 0, width - (textWidth * 2) - (pad * 8) - modeButtonWidth, sliderHeight - pad, default) {
+            // "condition is always false" my ass
+            @Suppress("SENSELESS_COMPARISON")
+            if (sliderHue == null || sliderSat == null || sliderVal == null) return@SliderWidget
+
+            hexCode.value = ColorUtils.toHexRgb(color)
+            updateHexCode(hexCode.value, forceUpdate = true)
+        }
         val data = SliderData(title, slider)
         sliders += data
         children += title
@@ -82,13 +106,13 @@ class ColorPicker(x: Int, y: Int, width: Int, height: Int, defaultColor: Int? = 
         return data
     }
     fun addMode(text: String, pickerMode: Mode): Button {
-        val button = Button.builder(Component.literal(text.first().toString()))
+        val button = Button.builder(text.first().toString().literal)
             {
                 prevMode = mode
                 mode = pickerMode
                 update()
             }
-            .tooltip(Tooltip.create(Component.literal("Switch to $text")))
+            .tooltip(Tooltip.create("Switch to $text".literal))
             .build()
         modeButtons[pickerMode] = button
         children += button
@@ -102,6 +126,28 @@ class ColorPicker(x: Int, y: Int, width: Int, height: Int, defaultColor: Int? = 
         sliderVal = addSlider("Value", 1.0)
         modeHsv = addMode("HSV", Mode.HSV)
         modeKel = addMode("Kelvin", Mode.Kelvin)
+
+        noSwitch = StringWidget("* Can't convert back from HSV".literal, Minecraft.getInstance().font)
+        noSwitch.height = sliderHeight
+        noSwitch.visible = false
+        children += noSwitch
+
+        hexCode = EditBox(Minecraft.getInstance().font, 60, 14, "RGB hex code".literal)
+        hexCode.setFilter { true }
+        hexCode.setFormatter { text, i ->
+            if (hexCodeError != null) {
+                text.literal.bold.italic.red.underline.visualOrderText
+            } else {
+                text.literal.withColor(Color4.fromPacked(color).lighten(0.1f).pack()).visualOrderText
+            }
+        }
+        hexCode.setResponder(::updateHexCode)
+        hexCode.tooltip = hexCodeTooltip
+        hexCode.value = ColorUtils.toHexRgb(color)
+        hexCode.setMaxLength((2 * 4) + 1)
+        updateHexCode(hexCode.value, forceUpdate = true)
+        children += hexCode
+
         color = defaultColor ?: defaultKelvin?.let { Kelvin.toColor(it) } ?: 0xffffff
         defaultKelvin?.let { kelvin = it }
         update()
@@ -110,24 +156,6 @@ class ColorPicker(x: Int, y: Int, width: Int, height: Int, defaultColor: Int? = 
     fun update() {
         updateMode()
         updatePositions()
-    }
-
-    fun updatePositions() {
-        var yPos = y + pad
-        for ((string, slider, visible) in sliders) {
-            if (!visible) continue
-            string.setPosition(x + pad, yPos)
-            slider.setPosition(x + pad + string.width + pad, yPos)
-            yPos += slider.height + pad
-        }
-
-        yPos = y + pad
-        for (button in modeButtons.values) {
-            if (!visible) continue
-            button.setPosition(x + (width - 10), yPos)
-            button.setSize(10, sliderHeight - pad)
-            yPos += button.height + pad
-        }
     }
 
     fun updateMode() {
@@ -139,6 +167,9 @@ class ColorPicker(x: Int, y: Int, width: Int, height: Int, defaultColor: Int? = 
             Mode.HSV -> {
                 modeHsv.active = false
                 modeKel.active = true
+                hexCode.setEditable(true)
+                noSwitch.visible = false
+
                 sliderHue.visible = true
                 sliderSat.visible = true
                 sliderKel.visible = false
@@ -148,10 +179,56 @@ class ColorPicker(x: Int, y: Int, width: Int, height: Int, defaultColor: Int? = 
             Mode.Kelvin -> {
                 modeHsv.active = true
                 modeKel.active = false
+                hexCode.setEditable(false)
+                noSwitch.visible = true
+
                 sliderHue.visible = false
                 sliderSat.visible = false
                 sliderKel.visible = true
             }
+        }
+    }
+
+    fun updatePositions() {
+        var yPos = y + pad
+        for ((string, slider, visible) in sliders) {
+            if (!visible) continue
+            string.setPosition(x + pad, yPos)
+            slider.setPosition(x + pad + string.width + pad, yPos)
+            yPos += slider.height + pad
+        }
+        if (noSwitch.visible) {
+            noSwitch.setPosition(x + pad, yPos)
+            yPos += noSwitch.height
+        }
+        if (hexCode.visible) {
+            hexCode.setPosition(x + pad, yPos)
+        }
+
+        yPos = y + pad
+        for (button in modeButtons.values) {
+            if (!visible) continue
+            button.setPosition(x + (width - 10), yPos)
+            button.setSize(modeButtonWidth, sliderHeight - pad)
+            yPos += button.height + pad
+        }
+    }
+
+    fun updateHexCode(text: String, forceUpdate: Boolean = false) {
+        val text = '#' + text.removePrefix("#")
+        val result = ColorUtils.fromHexRgb(text)
+        if (result.getOrNull() == color && !forceUpdate) return
+
+        result.onSuccess { value ->
+            hexCodeError = null
+            hexCode.tooltip = hexCodeTooltip
+            if (color != value) {
+                color = value
+            }
+        }
+        result.onFailure { error ->
+            hexCodeError = error
+            hexCode.tooltip = Tooltip.create("ERROR:\n${error}".literal.red)
         }
     }
 
@@ -170,8 +247,6 @@ class ColorPicker(x: Int, y: Int, width: Int, height: Int, defaultColor: Int? = 
             if (!visible) return@forEach
             val font = Minecraft.getInstance().font
             val isKelvin = slider == sliderKel.slider
-            if (isKelvin && allowedModes.size > 1)
-                guiGraphics.drawString(font, "* Can't convert back from HSV", slider.x - 5, slider.y + 3 + (slider.height * 2) + pad, 0xFFFFFF)
             string.render(guiGraphics, mouseX, mouseY, partialTick)
             slider.render(guiGraphics, mouseX, mouseY, partialTick)
             if (slider.isHovered) {
@@ -182,6 +257,8 @@ class ColorPicker(x: Int, y: Int, width: Int, height: Int, defaultColor: Int? = 
         if (modeButtons.count { it.value.visible } > 1) modeButtons.values.forEach { button ->
             button.render(guiGraphics, mouseX, mouseY, partialTick)
         }
+        noSwitch.render(guiGraphics, mouseX, mouseY, partialTick)
+        hexCode.render(guiGraphics, mouseX, mouseY, partialTick)
     }
 
     override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) {

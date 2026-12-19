@@ -50,19 +50,19 @@ class FloodlightEditScreen(editMenu: FloodlightEditMenu, inventory: Inventory, t
             widgets.add(WidgetInfo("Angle", angle!!))
         }
 
-        // Color
-        run {
-            color = ColorPicker(0, 0, 160, 40, defaultColor = editMenu.data.color)
-            color!!.value = editMenu.data.brightness
-            widgets.add(WidgetInfo("Color", color!!))
-        }
-
         // Shadows
         run {
             shadows = Checkbox.builder(Component.literal("Shadows"), font)
                 .selected(editMenu.data.shadows)
                 .build()
             widgets.add(WidgetInfo(null, shadows!!))
+        }
+
+        // Color
+        run {
+            color = ColorPicker(0, 0, defaultColor = editMenu.data.color)
+            color!!.value = editMenu.data.brightness
+            widgets.add(WidgetInfo("Color", color!!))
         }
     }
 

@@ -50,20 +50,20 @@ class SpotlightEditScreen(editMenu: SpotlightEditMenu, inventory: Inventory, tit
             widgets.add(WidgetInfo("Angle", angle!!))
         }
 
-        // Color
-        run {
-            color = ColorPicker(0, 0, 160, 40, defaultKelvin = editMenu.data.kelvin)
-            color!!.value = editMenu.data.brightness
-            color!!.allowedModes = mutableSetOf(ColorPicker.Mode.Kelvin)
-            widgets.add(WidgetInfo("Color", color!!))
-        }
-
         // Shadows
         run {
             shadows = Checkbox.builder(Component.literal("Shadows"), font)
                 .selected(editMenu.data.shadows)
                 .build()
             widgets.add(WidgetInfo(null, shadows!!))
+        }
+
+        // Color
+        run {
+            color = ColorPicker(0, 0, defaultKelvin = editMenu.data.kelvin)
+            color!!.value = editMenu.data.brightness
+            color!!.allowedModes = mutableSetOf(ColorPicker.Mode.Kelvin)
+            widgets.add(WidgetInfo("Color", color!!))
         }
     }
 

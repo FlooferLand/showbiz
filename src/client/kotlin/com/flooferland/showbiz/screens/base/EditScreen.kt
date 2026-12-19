@@ -1,17 +1,20 @@
 package com.flooferland.showbiz.screens.base
 
-import net.minecraft.client.*
-import net.minecraft.client.gui.*
-import net.minecraft.client.gui.components.*
-import net.minecraft.client.gui.layouts.*
-import net.minecraft.client.gui.screens.*
-import net.minecraft.client.gui.screens.inventory.*
-import net.minecraft.network.chat.*
-import net.minecraft.resources.*
-import net.minecraft.world.entity.player.*
 import com.flooferland.showbiz.types.EditScreenMenu
+import com.flooferland.showbiz.utils.Extensions.literal
 import com.mojang.blaze3d.systems.RenderSystem
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.components.AbstractWidget
+import net.minecraft.client.gui.components.StringWidget
+import net.minecraft.client.gui.layouts.LayoutSettings
+import net.minecraft.client.gui.layouts.LinearLayout
+import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.gui.screens.inventory.MenuAccess
+import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.entity.player.Inventory
 import kotlin.math.roundToInt
 
 // TODO: This system makes it so screens trying to hide a widget end up still displaying the name/label text.. which is a problem
@@ -54,18 +57,18 @@ abstract class EditScreen<M, P: EditScreenMenu.EditScreenPacketPayload>(open val
         addWidgets(widgets)
 
         val layout = LinearLayout.vertical().spacing(0)
-         layout.defaultCellSetting().alignHorizontallyLeft()
+        layout.defaultCellSetting().alignHorizontallyLeft()
 
         // Placing the UI
         widgets.firstOrNull()?.widget?.isFocused = true
         for (entry in widgets) {
             val (name, widget) = entry
             if (name != null) {
-                val nameWidget = StringWidget(contentWidth, font.lineHeight, Component.literal(name), font).alignLeft()
+                val nameWidget = StringWidget(contentWidth, font.lineHeight, name.literal, font).alignLeft()
                 layout.addChild(nameWidget)
             }
             widget.width = widget.width.coerceAtMost(contentWidth)
-            layout.addChild(widget, LayoutSettings.defaults().paddingBottom(10).let { entry.settings.invoke(it) })
+            layout.addChild(widget, LayoutSettings.defaults().paddingBottom(5).let { entry.settings.invoke(it) })
         }
 
         layout.arrangeElements()

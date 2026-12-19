@@ -227,6 +227,7 @@ object Extensions {
     }
     val MutableComponent.bold get() = withStyle(ChatFormatting.BOLD)!!
     val MutableComponent.italic get() = withStyle(ChatFormatting.ITALIC)!!
+    val MutableComponent.underline get() = withStyle(ChatFormatting.UNDERLINE)!!
     val MutableComponent.reset get() = withStyle(ChatFormatting.RESET)!!
     val MutableComponent.white get() = withStyle(ChatFormatting.WHITE)!!
     val MutableComponent.black get() = withStyle(ChatFormatting.BLACK)!!

@@ -6,9 +6,11 @@ import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.network.chat.Component
 
+// TODO: Should check out AbstractContainerWidget
+
 /**
  * Minecraft has no nice containers.. Not any ones that don't depend on some sort of layout (ex: specifically being horizontal)
- * This is just a clean class for doing all that acting as an empty container
+ * This is just a clean class for doing all that acting as an empty container.
  */
 open class BaseContainerWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget(x, y, width, height, Component.empty()) {
     private val children = mutableListOf<AbstractWidget>()
