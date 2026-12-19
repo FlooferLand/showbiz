@@ -1,12 +1,15 @@
 package com.flooferland.showbiz.screens.widgets
 
+import com.flooferland.bizlib.bits.BitChartStore
 import com.flooferland.bizlib.bits.BitUtils
-import com.flooferland.bizlib.bits.FixtureName
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.registry.ModClientSprites
 import com.flooferland.showbiz.show.BitId
 import com.flooferland.showbiz.show.toBitId
 import com.flooferland.showbiz.types.MappedBits
+import com.flooferland.showbiz.utils.Extensions.gray
+import com.flooferland.showbiz.utils.Extensions.literal
+import com.flooferland.showbiz.utils.Extensions.plusAssign
 import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
@@ -123,9 +126,9 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
 
     private fun rebuildBitEntries(chartId: String) {
         val font = Minecraft.getInstance().font
-        val chart = BitUtils.readBitmap(chartId)
+        val chart = BitChartStore.get(chartId) ?: return
         val selection = values.getOrPutDefault(chartId)
-        val usedBits = chart?.values?.flatMap { it.values }?.toSet().orEmpty()
+        val usedBits = chart.bits.keys
         val entries = mutableListOf<AbstractWidget>()
 
         fun addHeader(text: String) {
@@ -165,31 +168,16 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
             addHeader("Selected")
 
             selection.forEach { bitId ->
-                val fixture = chart?.entries
-                    ?.find { (_, movements) -> movements.containsValue(bitId) }
-                    ?.key
-                    ?: "Unknown fixture"
-                val movement = chart?.values
-                    ?.flatMap { it.entries }
-                    ?.find { it.value == bitId }
-                    ?.key
-                    ?: "Bit $bitId"
+                val bit = chart.bits[bitId]
+                val fixture = bit?.fixture ?: "Unknown fixture"
+                val movement = bit?.movements?.firstOrNull() ?: "Bit $bitId"
 
                 addBitEntry(fixture, movement, bitId, selected = true)
             }
         }
 
-        // TODO: Add some nice way to cache and retrieve this data from BitUtils
-        val bits = sortedMapOf<BitId, Pair<FixtureName, MoveSet>>()
-        chart?.forEach { (fixture, movements) ->
-            movements.forEach { (movement, bitId) ->
-                val entry = bits.getOrPut(bitId) { Pair(fixture, mutableSetOf()) }
-                entry.second += movement
-            }
-        }
-
         var lastFixture: String? = null
-        for ((bitId, entry) in bits) {
+        for ((bitId, entry) in chart.bits) {
             val (fixture, movements) = entry
             if (lastFixture != fixture) {
                 addHeader(fixture)
@@ -252,13 +240,12 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
     }
 
     private fun mappingLabel(chartId: String, bitId: BitId, showName: Boolean = false): Component {
-        val movement = BitUtils.readBitmap(chartId)?.entries?.asSequence()
-            ?.flatMap { (fixture, movements) -> movements.entries.asSequence().map { fixture to it } }
-            ?.firstOrNull { (_, entry) -> entry.value == bitId }
-
         val label = Component.literal("$chartId:$bitId")
-        if (showName && movement != null) {
-            label.append(Component.literal(" (${movement.first}.${movement.second.key})").withStyle(ChatFormatting.GRAY))
+        if (showName) {
+            val chart = BitChartStore.get(chartId)
+            val move = chart?.bits?.get(bitId)
+            if (move != null)
+                label += " (${move.fixture}.${move.movements.firstOrNull()})".literal.gray
         }
         return label
     }

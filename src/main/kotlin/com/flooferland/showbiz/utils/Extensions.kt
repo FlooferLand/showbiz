@@ -238,6 +238,7 @@ object Extensions {
     val MutableComponent.blue get() = withStyle(ChatFormatting.BLUE)!!
     val MutableComponent.yellow get() = withStyle(ChatFormatting.YELLOW)!!
     val MutableComponent.gold get() = withStyle(ChatFormatting.GOLD)!!
+    val MutableComponent.aqua get() = withStyle(ChatFormatting.AQUA)!!
     fun MutableComponent.isEmpty(): Boolean = visit { Optional.of(true) }.isEmpty
     fun MutableComponent.isNotEmpty(): Boolean = !isEmpty()
     val String.literal: MutableComponent get() {

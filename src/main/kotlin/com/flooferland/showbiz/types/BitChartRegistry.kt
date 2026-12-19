@@ -1,40 +1,37 @@
 package com.flooferland.showbiz.types
 
+import com.flooferland.bizlib.bits.BitChartStore
 import com.flooferland.showbiz.Showbiz
+import net.minecraft.util.FastColor
 
-class BitChartStore {
-    val ids = mutableListOf<String>()
-    val extensions = mutableListOf<String>()
-    val idsToInfo = mutableMapOf<String, BitChartInfo>()
-    val extensionToInfo = mutableMapOf<String, BitChartInfo>()
+class BitChartRegistry {
+    val ids = mutableSetOf<String>()
+    val extensions = mutableSetOf<String>()
+    val idsToInfo = mutableMapOf<String, Info>()
+    val extensionToInfo = mutableMapOf<String, Info>()
     val extensionToId = mutableMapOf<String, String>()
     val size get() = ids.size
 
     init {
-        add(id = RAE_ID,
-            BitChartInfo(extension = "rshw", color = 0xFFAF4F2B.toInt())
-        )
-        add(id = WP5_ID,
-            BitChartInfo(extension = "wp5shw", color = 0xFF8D6320.toInt())
-        )
-        add(id = FAZ_ID,
-            BitChartInfo(extension = "fshw", color = 0xFF8D6320.toInt())
-        )
-        add(id = FAZTOYS_ID,
-            BitChartInfo(extension = "tshw", color = 0xFF204A8D.toInt())
-        )
-        add(id = CEC_ID,
-            BitChartInfo(extension = "cshw", color = 0xFF8D6320.toInt())
-        )
+        add(id = RAE_ID, Info(extension = "rshw", color = 0xAF4F2B))
+        add(id = WP5_ID, Info(extension = "wp5shw", color = 0x9b8058))
+        add(id = FAZ_ID, Info(extension = "fshw", color = 0x533021))
+        add(id = FAZTOYS_ID, Info(extension = "tshw", color = 0x204A8D))
+        add(id = CEC_ID, Info(extension = "cshw", color = 0x7b6d47))
     }
 
-    fun add(id: String, info: BitChartInfo) {
-        ids.add(id)
+    fun add(id: String, info: Info) {
+        ids += id
         extensions.addAll(info.extensions)
         idsToInfo[id] = info
         for (ext in info.extensions) {
             extensionToInfo[ext] = info
             extensionToId[ext] = id
+        }
+
+        try { BitChartStore.init(id) }
+        catch (e: Throwable) {
+            Showbiz.log.error("Failed to load chart '$id': $e")
         }
     }
 
@@ -49,8 +46,8 @@ class BitChartStore {
         return ext.endsWith("shw") && ext != "shw"
     }
 
-    data class BitChartInfo(val extensions: List<String>, val color: Int) {
-        constructor(extension: String, color: Int) : this(listOf(extension), color)
+    data class Info(val extensions: List<String>, val color: Int) {
+        constructor(extension: String, color: Int) : this(listOf(extension), FastColor.ARGB32.opaque(color))
     }
 
     companion object {

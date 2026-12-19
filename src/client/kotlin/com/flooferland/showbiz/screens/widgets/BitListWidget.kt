@@ -1,18 +1,21 @@
 package com.flooferland.showbiz.screens.widgets
 
-import net.minecraft.*
-import net.minecraft.client.*
-import net.minecraft.client.gui.*
-import net.minecraft.client.gui.components.*
-import net.minecraft.client.gui.components.events.*
-import net.minecraft.client.gui.narration.*
-import net.minecraft.network.chat.*
-import net.minecraft.util.*
+import com.flooferland.bizlib.bits.BitChartStore
 import com.flooferland.bizlib.bits.BitUtils
 import com.flooferland.showbiz.show.BitId
 import com.flooferland.showbiz.show.Drawer
 import com.flooferland.showbiz.show.toBitId
 import com.flooferland.showbiz.types.connection.data.PackedShowData
+import com.flooferland.showbiz.utils.Extensions.gray
+import com.flooferland.showbiz.utils.Extensions.literal
+import com.flooferland.showbiz.utils.Extensions.plus
+import net.minecraft.ChatFormatting
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.components.ContainerObjectSelectionList
+import net.minecraft.client.gui.components.events.GuiEventListener
+import net.minecraft.client.gui.narration.NarratableEntry
+import net.minecraft.util.FastColor
 
 /** Lists bits mainly for [com.flooferland.showbiz.screens.BitViewScreen] (or anything that requires a bit view list) */
 class BitListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSelectionList<BitListWidget.BitLineEntry>(Minecraft.getInstance(), width, height, y, SIZE) {
@@ -61,17 +64,16 @@ class BitListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
 
         // Title
         run {
-            val title = Component.literal("Bit View")
-            frame?.mapping?.let { if (it.isNotEmpty()) title.append(" ($it)") }
+            var title = "Bit View".literal
+            frame?.mapping?.let { if (it.isNotEmpty()) title += " ($it)" }
             guiGraphics.drawString(font, title, x, 5, 0xFFFFFFFF.toInt())
         }
 
         hoveredBit?.let { bit ->
             val color = if (hoveredBitOn) ChatFormatting.GREEN else ChatFormatting.WHITE
             val bitInfo = bitInfo[bit.toBitId()] ?: "n/a"
-            val bitIdComp = Component.literal("Bit $bit").withStyle(color)
-                .append(Component.literal(" (${Drawer.formatBit(bit.toBitId())})").withStyle(ChatFormatting.GRAY))
-            val bitInfoComp = Component.literal(bitInfo).withStyle(ChatFormatting.GRAY)
+            val bitIdComp = "Bit $bit".literal.withStyle(color) + " (${Drawer.formatBit(bit.toBitId())})".literal.gray
+            val bitInfoComp = bitInfo.literal.gray
             guiGraphics.renderComponentTooltip(font, listOf(bitIdComp, bitInfoComp), mouseX, mouseY)
             hoveredBit = null
         }
@@ -80,10 +82,11 @@ class BitListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
     fun updateBitInfo() {
         bitInfo.clear()
         frame?.mapping?.let {
-            val bitMap = BitUtils.readBitmap(it) ?: return@let null
-            for ((fixture, movements) in bitMap.entries) {
-                for ((name, moveBit) in movements)
-                    bitInfo[moveBit] = "$fixture.$name"
+            val bitMap = BitChartStore.get(it)?.fixtures ?: return@let null
+            for ((fixtureName, fixture) in bitMap.entries) {
+                for (bit in fixture.namedBits) {
+                    bitInfo[bit.bit] = "$fixtureName.${bit.name}"
+                }
             }
             return@let null
         }

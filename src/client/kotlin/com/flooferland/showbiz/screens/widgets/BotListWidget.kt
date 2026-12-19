@@ -6,7 +6,7 @@ import com.flooferland.showbiz.ShowbizClient
 import com.flooferland.showbiz.addons.data.AddonBotEntry
 import com.flooferland.showbiz.registry.ModClientSprites
 import com.flooferland.showbiz.screens.BotInspectScreen
-import com.flooferland.showbiz.types.BitChartStore
+import com.flooferland.showbiz.types.BitChartRegistry
 import com.flooferland.showbiz.types.IBot
 import com.flooferland.showbiz.types.ResourceId
 import com.flooferland.showbiz.types.math.Color4
@@ -246,8 +246,8 @@ class BotListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObjectSe
                 if (bot == null) return@runCatching
 
                 val supported = Component.empty()
-                if (bot.accepts.rockafire) supported.append(Component.literal("r").withColor(Showbiz.charts.getColorId(BitChartStore.RAE_ID)))
-                if (bot.accepts.fnaf1) supported.append(Component.literal("f").withColor(Showbiz.charts.getColorId(BitChartStore.FAZ_ID)))
+                if (bot.accepts.rockafire) supported.append(Component.literal("r").withColor(Showbiz.charts.getColorId(BitChartRegistry.RAE_ID)))
+                if (bot.accepts.fnaf1) supported.append(Component.literal("f").withColor(Showbiz.charts.getColorId(BitChartRegistry.FAZ_ID)))
 
                 val (w, h) = Pair(font.width(supported), font.lineHeight / 2)
                 val (x, y) = Pair(left - 15, button.y + (button.height * 0.25).roundToInt())

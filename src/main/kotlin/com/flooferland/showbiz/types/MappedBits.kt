@@ -82,7 +82,7 @@ data class MappedBits(val inner: HashMap<String, MutableSet<BitId>> = HashMap<St
         // Backwards compatibility with pre-0.4.0
         if (tag.contains(key, Tag.TAG_INT_ARRAY.toInt())) {
             tag.getIntArrayOrNull(key)?.forEach {
-                addBit(BitChartStore.DEFAULT, it.toBitId())
+                addBit(BitChartRegistry.DEFAULT, it.toBitId())
             }
         } else {
             // Reading post-0.4.0

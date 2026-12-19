@@ -1,21 +1,24 @@
 package com.flooferland.showbiz.screens
 
-import net.minecraft.*
-import net.minecraft.client.*
-import net.minecraft.client.gui.*
-import net.minecraft.client.gui.components.*
-import net.minecraft.client.gui.screens.*
-import net.minecraft.client.resources.sounds.*
-import net.minecraft.network.chat.*
-import net.minecraft.sounds.*
 import com.flooferland.showbiz.FileServer
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.network.packets.ShowFileEditPacket
 import com.flooferland.showbiz.screens.widgets.FileUploadButton
-import com.flooferland.showbiz.types.BitChartStore
+import com.flooferland.showbiz.types.BitChartRegistry
 import com.flooferland.showbiz.types.FFmpeg
 import com.flooferland.showbiz.utils.Extensions.alwaysEndsWith
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
+import net.minecraft.ChatFormatting
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.components.Button
+import net.minecraft.client.gui.components.EditBox
+import net.minecraft.client.gui.components.StringWidget
+import net.minecraft.client.gui.components.Tooltip
+import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.resources.sounds.SimpleSoundInstance
+import net.minecraft.network.chat.Component
+import net.minecraft.sounds.SoundEvents
 import org.lwjgl.glfw.GLFW
 
 class CreateShowScreen(val parent: Screen? = null) : Screen(Component.literal("Create a show")) {
@@ -26,7 +29,7 @@ class CreateShowScreen(val parent: Screen? = null) : Screen(Component.literal("C
 
     val editHint = Component.literal("File name").withStyle(ChatFormatting.DARK_GRAY)!!
     val chartButtons = mutableListOf<Button>()
-    var selectedFormat = BitChartStore.DEFAULT
+    var selectedFormat = BitChartRegistry.DEFAULT
 
     override fun isPauseScreen() = false
     override fun shouldCloseOnEsc() = !uploadAudioButton.processing

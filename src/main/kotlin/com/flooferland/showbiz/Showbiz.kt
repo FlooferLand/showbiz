@@ -37,7 +37,7 @@ object Showbiz : ModInitializer {
     var addonPacks = mapOf<String, Set<String>>()  // Packs to addon IDs
     var addons = mapOf<String, AddonData>()
     var config = ModConfig()
-    val charts = BitChartStore()
+    val charts = BitChartRegistry()
     var bots = mapOf<ResourceId, AddonBotEntry>()
 
     override fun onInitialize() {

@@ -1,6 +1,6 @@
 package com.flooferland.showbiz.screens
 
-import com.flooferland.bizlib.bits.BitUtils
+import com.flooferland.bizlib.bits.BitChartStore
 import com.flooferland.bizlib.bits.Coords3
 import com.flooferland.showbiz.ShowbizClient
 import com.flooferland.showbiz.screens.widgets.TextViewWidget
@@ -36,10 +36,10 @@ class BotInspectScreen(val botId: ResourceId, val parent: Screen?) : Screen("Bot
         // This is SO ugly but whatever
         val bitmapFile = mutableListOf<TextViewWidget.Line>()
         for ((map, bits) in bot.bitmap.bits) {
-            val bitmap = BitUtils.readBitmap(map)
+            val bitmap = BitChartStore.get(map)
             for ((bit, data) in bits) {
-                val fixtureName = data.name
-                val bitName = fixtureName?.let { bitmap?.get(it) }?.firstNotNullOfOrNull { (name, b) -> if (b == bit) name else null }
+                val fixtureName = data.name ?: "??"
+                val bitName = bitmap?.fixture(fixtureName)?.bitsToNames[bit]
                 var header = "$map:$bit".literal.yellow
                 bitName?.let { bitName ->
                     header += (" ($fixtureName:$bitName)").literal.gray
@@ -96,7 +96,11 @@ class BotInspectScreen(val botId: ResourceId, val parent: Screen?) : Screen("Bot
 
         // Physics
         val physicsFile = mutableListOf<TextViewWidget.Line>()
-        physicsFile += TextViewWidget.Line("Nuh uh".literal, "This entire screen is hard-coded because I can't be bothered to automatically cache and load all the files, and it's an absolute PAIN to add all of these tabs right now, so uhh... Coming in a next update or something - Floof".literal)
+        physicsFile += TextViewWidget.Line(
+            "Nuh uh".literal,
+            ("This entire screen is hard-coded because I can't be bothered to automatically cache and load all the files, " +
+                    "and it's an absolute PAIN to add all of these tabs right now, so uhh... Coming in a next update or something - Floof").literal
+        )
         files["physics"] = physicsFile
 
         // Adding content

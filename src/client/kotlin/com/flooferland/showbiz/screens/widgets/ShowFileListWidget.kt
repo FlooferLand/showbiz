@@ -2,7 +2,7 @@ package com.flooferland.showbiz.screens.widgets
 
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.registry.ModClientSprites
-import com.flooferland.showbiz.types.BitChartStore
+import com.flooferland.showbiz.types.BitChartRegistry
 import com.flooferland.showbiz.types.ShowFileInfo
 import com.flooferland.showbiz.utils.Extensions.literal
 import com.flooferland.showbiz.utils.Extensions.yellow
@@ -87,7 +87,7 @@ class ShowFileListWidget(x: Int, y: Int, width: Int, height: Int) : ContainerObj
             .also {
                 val color = 0xFF24D3F9.toInt()
                 it.message = Component.literal("V").withColor(color)
-                it.tooltip = Tooltip.create(if (ext in BitChartStore.verityExt) "Has a verity".literal.yellow else "Has a video".literal.withColor(color))
+                it.tooltip = Tooltip.create(if (ext in BitChartRegistry.verityExt) "Has a verity".literal.yellow else "Has a video".literal.withColor(color))
             }
             .alignRight()!!
 

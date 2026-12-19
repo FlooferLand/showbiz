@@ -1,14 +1,21 @@
 package com.flooferland.showbiz.commands
 
-import net.minecraft.*
-import net.minecraft.commands.*
-import net.minecraft.network.chat.*
-import com.flooferland.bizlib.bits.BitUtils
+import com.flooferland.bizlib.bits.BitChartStore
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.show.Drawer
 import com.flooferland.showbiz.types.commands.Command
 import com.flooferland.showbiz.types.commands.CommandContext
+import com.flooferland.showbiz.utils.Extensions.aqua
+import com.flooferland.showbiz.utils.Extensions.darkGray
+import com.flooferland.showbiz.utils.Extensions.gray
+import com.flooferland.showbiz.utils.Extensions.green
 import com.flooferland.showbiz.utils.Extensions.hover
+import com.flooferland.showbiz.utils.Extensions.literal
+import com.flooferland.showbiz.utils.Extensions.plus
+import com.flooferland.showbiz.utils.Extensions.plusAssign
+import com.flooferland.showbiz.utils.Extensions.reset
+import net.minecraft.commands.SharedSuggestionProvider
+import net.minecraft.network.chat.Component
 
 object BitmapCommand : Command("bitmap") {
     override fun description() = Component.literal("Please type in a bitmap name (ex: rae, faz)")!!
@@ -21,8 +28,7 @@ object BitmapCommand : Command("bitmap") {
         .suggests { ctx, builder ->
             val strings = run {
                 val map = ctx.getArgument(map)
-                val mapping = BitUtils.readBitmap(map) ?: return@run emptyArray<String>()
-                mapping.keys.toTypedArray()
+                BitChartStore.get(map)?.fixtures?.keys?.toTypedArray() ?: emptyArray<String>()
             }
             SharedSuggestionProvider.suggest(strings, builder)
         }
@@ -30,28 +36,23 @@ object BitmapCommand : Command("bitmap") {
 
     override fun run(ctx: CommandContext): Response {
         val map = ctx.getArgument(map)
-        val mapping = BitUtils.readBitmap(map) ?: return Response.failure("Failed to find bitmap '$map'")
+        val chart = BitChartStore.get(map) ?: return Response.failure("Failed to find chart '$map'")
+        val mapping = chart.fixtures ?: return Response.failure("Failed to find fixtures for chart '$map'")
 
         val fixture = ctx.getArgument(fixture) ?: run {
-            val built = Component.literal("Fixtures for the '$map' mapping:\n")
+            val built = "Fixtures for the '$map' mapping:\n".literal
             for ((fixture, _) in mapping) {
-                built.append(Component.literal(fixture).withStyle(ChatFormatting.WHITE))
-                built.append("\n")
+                built += fixture.literal + "\n"
             }
-            built.append("Add '$map' to the end of the command to view the bitmap for a fixture")
+            built += "Add '$map' to the end of the command to view the bitmap for a fixture"
             return Response.success(built)
         }
 
         val movements = mapping[fixture] ?: return Response.failure("Failed to get fixture '$fixture' in map '$map'")
-        val built = Component.literal("Bits for '$map/$fixture':\n")
-        for ((moveName, moveBit) in movements.entries.sortedWith(compareBy { it.value.toInt() })) {
-            val moveComp = Component.literal("- ").withStyle(ChatFormatting.RESET)
-            moveComp.append(Component.literal(moveName).withStyle(ChatFormatting.GREEN))
-            moveComp.append(Component.literal(": ").withStyle(ChatFormatting.RESET))
-            moveComp.append(Component.literal("$moveBit").withStyle(ChatFormatting.AQUA))
-            moveComp.append(Component.literal("\n").withStyle(ChatFormatting.DARK_GRAY))
-            built.append(moveComp.hover(Drawer.formatBitAsComp(moveBit).append(Component.literal(" (${Drawer.fromBit(moveBit).toStringEnglish()} drawer)").withStyle(
-                ChatFormatting.GRAY))))
+        val built = "Bits for '$map/$fixture':\n".literal
+        for ((moveName, moveBit) in movements.namedBits) {
+            val moveComp = "- ".literal.reset + moveName.literal.green + ": ".literal.reset + "$moveBit".literal.aqua + "\n".literal.darkGray
+            built += moveComp.hover(Drawer.formatBitAsComp(moveBit) + " (${Drawer.fromBit(moveBit).toStringEnglish()} drawer)".literal.gray)
         }
         return Response.success(built)
     }

@@ -1,21 +1,24 @@
 package com.flooferland.showbiz.entities
 
-import net.minecraft.nbt.*
-import net.minecraft.network.syncher.*
-import net.minecraft.sounds.*
-import net.minecraft.world.*
-import net.minecraft.world.damagesource.*
-import net.minecraft.world.entity.*
-import net.minecraft.world.entity.player.*
-import net.minecraft.world.level.*
-import net.minecraft.world.phys.*
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.registry.ModClientEntities
 import com.flooferland.showbiz.registry.ModSounds
-import com.flooferland.showbiz.types.BitChartStore
+import com.flooferland.showbiz.types.BitChartRegistry
 import com.flooferland.showbiz.types.IBot
 import com.flooferland.showbiz.types.OwnerId
 import com.flooferland.showbiz.types.collidepart.CollidePartId
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.syncher.SynchedEntityData
+import net.minecraft.sounds.SoundSource
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
+import net.minecraft.world.damagesource.DamageSource
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.EntityDimensions
+import net.minecraft.world.entity.Pose
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.level.Level
+import net.minecraft.world.phys.Vec3
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
 import kotlin.math.sqrt
@@ -136,7 +139,7 @@ class CollidePartEntity(level: Level, val ownerId: OwnerId? = null, val partId: 
                 CollidePartId.HiHat -> {
                     val show = (ownerId as? IBot)?.show
                     val closed = show != null
-                            && show.data.mapping == BitChartStore.RAE_ID
+                            && show.data.mapping == BitChartRegistry.RAE_ID
                             && show.data.signal.frameHas(32) // Dook High Hat Close
                     val sound = if (closed) ModSounds.HihatClosed else ModSounds.HihatOpen
                     level.playLocalSound(x, y, z, sound.event, SoundSource.BLOCKS, downHitVolume * 0.5f, downHitPitch, false)

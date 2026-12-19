@@ -5,7 +5,7 @@ import com.flooferland.showbiz.Showbiz.MOD_ID
 import com.flooferland.showbiz.blocks.entities.GreyboxBlockEntity
 import com.flooferland.showbiz.show.toBitId
 import com.flooferland.showbiz.show.toBitIdArray
-import com.flooferland.showbiz.types.BitChartStore
+import com.flooferland.showbiz.types.BitChartRegistry
 import dan200.computercraft.api.lua.ILuaContext
 import dan200.computercraft.api.lua.LuaException
 import dan200.computercraft.api.lua.LuaFunction
@@ -24,7 +24,7 @@ class GreyboxPeripheral : GenericPeripheral {
         val bits = bits.values.mapNotNull { (it as? Number)?.toInt() }
         with(blockEntity.show) {
             data.playing = true
-            data.mapping = blockEntity.show.data.mapping ?: BitChartStore.DEFAULT
+            data.mapping = blockEntity.show.data.mapping ?: BitChartRegistry.DEFAULT
             data.signal.set(bits.map { it.toBitId() }.toBitIdArray())
             send()
         }
