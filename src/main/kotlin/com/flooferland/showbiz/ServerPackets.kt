@@ -56,8 +56,9 @@ object ServerPackets {
             val ownerPos = packet.ownerId.grabPos(level) ?: return@listen
             val ownerBlockPos = packet.ownerId.grabBlockPos(level) ?: return@listen
             val distance = SableCompanion.INSTANCE.distanceSquaredWithSubLevels(level, player.position(), ownerPos)
-            if (distance > ModelPartManager.getMaxReach(player) + 1f) {
-                Showbiz.log.info("Player ${player.name} shouldn't have been able to reach a modelpart block. Reach hacks?")
+            val maxReach = ModelPartManager.getMaxReach(player).let { it * it }
+            if (distance > maxReach) {
+                Showbiz.log.info("Player ${player.name.string} shouldn't have been able to reach a modelpart block. Reach hacks?")
                 return@listen
             }
 
