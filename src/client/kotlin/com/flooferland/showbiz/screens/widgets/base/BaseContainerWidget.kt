@@ -1,5 +1,6 @@
 package com.flooferland.showbiz.screens.widgets.base
 
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.narration.NarrationElementOutput
@@ -12,6 +13,20 @@ import net.minecraft.network.chat.Component
 open class BaseContainerWidget(x: Int, y: Int, width: Int, height: Int) : AbstractWidget(x, y, width, height, Component.empty()) {
     private val children = mutableListOf<AbstractWidget>()
     private fun canInteract() = active && visible
+
+    protected val minecraft get() = Minecraft.getInstance()!!
+    protected val font get() = minecraft.font!!
+
+    open fun updatePosition() {}
+
+    override fun setX(x: Int) {
+        super.setX(x)
+        updatePosition()
+    }
+    override fun setY(y: Int) {
+        super.setY(y)
+        updatePosition()
+    }
 
     //region Inherited
     protected fun clearWidgets() {

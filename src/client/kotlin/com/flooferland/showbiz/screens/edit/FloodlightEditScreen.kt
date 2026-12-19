@@ -44,7 +44,7 @@ class FloodlightEditScreen(editMenu: FloodlightEditMenu, inventory: Inventory, t
         // Angle (radius)
         run {
             angle = EditBox(font, 40, 20, Component.literal("Angle"))
-            angle!!.tooltip = Tooltip.create(Component.literal("Angular radius"))
+            angle!!.tooltip = Tooltip.create(Component.literal("Angular radius in degrees"))
             angle!!.value = editMenu.data.angle.toString().removeSuffix(".0")
             angle!!.setFilter { it.toFloatOrNull() != null || it.endsWith('.') || it.isEmpty() }
             widgets.add(WidgetInfo("Angle", angle!!))

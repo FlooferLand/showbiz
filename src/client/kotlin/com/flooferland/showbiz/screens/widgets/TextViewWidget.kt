@@ -9,9 +9,6 @@ import net.minecraft.util.CommonColors
 import net.minecraft.util.FormattedCharSequence
 
 class TextViewWidget(x: Int = 0, y: Int = 0, width: Int, height: Int, val itemHeight: Int = 20) : BaseContainerWidget(x, y, width, height) {
-    val minecraft get() = Minecraft.getInstance()!!
-    val font get() = minecraft.font!!
-
     data class Line(val header: Component, val content: Component)
     data class Tab(val name: Component, val badge: Component?, val lines: Collection<Line>)
 

@@ -1,17 +1,20 @@
 package com.flooferland.showbiz.screens.widgets
 
+import com.flooferland.bizlib.ChartId
 import com.flooferland.bizlib.bits.BitChartStore
 import com.flooferland.bizlib.bits.BitUtils
 import com.flooferland.showbiz.Showbiz
 import com.flooferland.showbiz.registry.ModClientSprites
+import com.flooferland.showbiz.screens.widgets.base.BaseContainerWidget
 import com.flooferland.showbiz.show.BitId
 import com.flooferland.showbiz.show.toBitId
 import com.flooferland.showbiz.types.MappedBits
 import com.flooferland.showbiz.utils.Extensions.gray
+import com.flooferland.showbiz.utils.Extensions.green
 import com.flooferland.showbiz.utils.Extensions.literal
+import com.flooferland.showbiz.utils.Extensions.plus
 import com.flooferland.showbiz.utils.Extensions.plusAssign
 import com.mojang.blaze3d.systems.RenderSystem
-import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.*
@@ -37,6 +40,7 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
 
     private val contentY get() = popupY + rowHeight * 2 + 4
     private val contentHeight get() = max(0, popupHeight - (contentY - popupY))
+    private val font get() = Minecraft.getInstance().font
 
     var values = MappedBits()
     var onChanged: ((MappedBits) -> Unit)? = null
@@ -46,14 +50,40 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
     var pickingChart: String? = null
         private set
 
+    class ChartButtonEntry(val button: Button, val variants: Map<String, Button>) : BaseContainerWidget(0, 0, 20, 10) {
+        init {
+            addWidget(button)
+            variants.values.forEach { addWidget(it) }
+        }
+        override fun updatePosition() {
+            super.updatePosition()
+
+            val pad = 5
+            val variantWidth = variants.values.sumOf { font.width(it.message) + (pad * 2) }
+            var xOffset = x
+            button.x = x
+            button.y = y
+            button.width = width - variantWidth
+            button.height = height
+            xOffset += button.width
+            for ((variant, button) in variants) {
+                button.x = xOffset
+                button.y = y
+                button.width = font.width(button.message) + (pad * 2)
+                button.height = height
+                xOffset += button.width
+            }
+        }
+    }
+
     private var choosingChart = true
     private var scrollOffset = 0.0
-    private var chartOptions = mutableListOf<Pair<String, Button>>()
+    private var chartButtons = mutableMapOf<ChartId, ChartButtonEntry>()
     private var bitEntries = mutableListOf<AbstractWidget>()
     private var searchBar: EditBox? = null
     private var labelScrollStartMs = 0L
 
-    private val chartPickerButton = Button.builder(Component.literal("Choose a chart")) {
+    private val chartPickerButton = Button.builder("Choose a chart".literal) {
         if (!choosingChart) showChartPicker()
     }.size(0, rowHeight).build()
 
@@ -62,7 +92,7 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
             expanded = false
             pickingChart = null
             searchBar = null
-            chartOptions.clear()
+            chartButtons.clear()
             bitEntries.clear()
             if (activeButton == this) activeButton = null
             return
@@ -81,15 +111,15 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
             Minecraft.getInstance().font,
             popupWidth - 10,
             rowHeight,
-            Component.literal("Search")
+            "Search".literal
         ).apply {
             setPosition(x + 5, popupY + rowHeight + 2)
-            tooltip = Tooltip.create(Component.literal("Search"))
+            tooltip = Tooltip.create("Search".literal)
             isFocused = true
             setResponder(::filterEntries)
         }
 
-        rebuildChartOptions()
+        rebuildChartButtons()
         positionPopupControls()
     }
 
@@ -98,35 +128,46 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
         pickingChart = null
         scrollOffset = 0.0
         searchBar?.value = ""
-        rebuildChartOptions()
+        rebuildChartButtons()
         positionPopupControls()
     }
 
-    private fun openChart(chartId: String) {
+    private fun openChart(chartId: String, variant: String? = null) {
         choosingChart = false
         pickingChart = chartId
         scrollOffset = 0.0
         searchBar?.value = ""
-        rebuildBitEntries(chartId)
+        rebuildBitEntries(chartId, variant)
         positionPopupControls()
     }
 
-    private fun rebuildChartOptions() {
-        chartOptions = chartIds.map { chartId ->
+    private fun rebuildChartButtons() {
+        chartButtons.clear()
+        for (chartId in chartIds) {
+            val chart = BitChartStore.get(chartId) ?: continue
             val selectedCount = values.getOrPutDefault(chartId).size
-            val button = Button.builder(Component.literal("$chartId ($selectedCount)")) {
-                openChart(chartId)
-            }.size(popupWidth - 10, rowHeight).build()
 
-            chartId to button
-        }.toMutableList()
+            // Main chart button
+            val button = Button.builder("$chartId ($selectedCount)".literal)
+                { openChart(chartId) }
+                .build()
 
+            // Chart variant buttons
+            val variants = mutableMapOf<String, Button>()
+            for (variant in chart.variants.keys) {
+                val button = Button.builder(variant.literal)
+                    { openChart(chartId, variant) }
+                    .build()
+                variants[variant] = button
+            }
+
+            chartButtons[chartId] = ChartButtonEntry(button, variants)
+        }
         filterEntries(searchBar?.value.orEmpty())
     }
 
-    private fun rebuildBitEntries(chartId: String) {
-        val font = Minecraft.getInstance().font
-        val chart = BitChartStore.get(chartId) ?: return
+    private fun rebuildBitEntries(chartId: String, variant: String? = null) {
+        val chart = BitChartStore.get(chartId)?.let { chart -> variant?.let { chart.variants[it] } ?: chart } ?: return
         val selection = values.getOrPutDefault(chartId)
         val usedBits = chart.bits.keys
         val entries = mutableListOf<AbstractWidget>()
@@ -206,8 +247,10 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
         val query = text.lowercase().trim()
 
         if (choosingChart) {
-            chartOptions.forEach { (chartId, button) ->
-                button.visible = query.isEmpty() || query in chartId.lowercase()
+            chartButtons.forEach { (chartId, entry) ->
+                val visible = query.isEmpty() || query in chartId.lowercase()
+                entry.button.visible = visible
+                entry.variants.values.forEach { it.visible = visible }
             }
         } else {
             var currentHeader: StringWidget? = null
@@ -219,7 +262,6 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
                         currentHeader = widget
                         val header = widget.message.string.lowercase()
                             .replace('_', ' ')
-                            .replace("duke", "dook")
 
                         headerMatches = query.isEmpty() || query in header
                         widget.visible = headerMatches
@@ -240,7 +282,7 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
     }
 
     private fun mappingLabel(chartId: String, bitId: BitId, showName: Boolean = false): Component {
-        val label = Component.literal("$chartId:$bitId")
+        val label = "$chartId:$bitId".literal
         if (showName) {
             val chart = BitChartStore.get(chartId)
             val move = chart?.bits?.get(bitId)
@@ -261,13 +303,9 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
         val font = Minecraft.getInstance().font
 
         if (choosingChart) {
-            val hoveredOption = chartOptions.firstOrNull { (_, button) ->
-                button.visible && button.isMouseOver(mouseX.toDouble(), mouseY.toDouble())
-            } ?: return
-
-            val chartId = hoveredOption.first
+            val (chartId, entry) = chartButtons.entries.firstOrNull() { it.value.visible && it.value.isMouseOver(mouseX.toDouble(), mouseY.toDouble()) } ?: return
             val selected = values.getOrPutDefault(chartId)
-            val tooltipLines = listOf(Component.literal("$chartId mappings")) + selected.map { bitId -> mappingLabel(chartId, bitId, showName = true) }
+            val tooltipLines = listOf("$chartId mappings".literal) + selected.map { bitId -> mappingLabel(chartId, bitId, showName = true) }
             guiGraphics.renderTooltip(font, tooltipLines.map { it.visualOrderText }, mouseX, mouseY)
             return
         }
@@ -332,17 +370,16 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
 
         guiGraphics.enableScissor(x, contentY, x + popupWidth, contentY + contentHeight)
 
-        val visibleWidgets = if (choosingChart) chartOptions.map { it.second } else bitEntries
+        // Drawing the buttons
+        val widgets = if (choosingChart) chartButtons.values else bitEntries
         val firstVisibleY = contentY - rowHeight
         val lastVisibleY = contentY + contentHeight
-
-        visibleWidgets.forEach { widget ->
+        widgets.forEach { widget ->
             if (widget.visible && widget.y in firstVisibleY..lastVisibleY) {
                 widget.render(guiGraphics, mouseX, mouseY, partialTick)
             }
         }
-
-        if (visibleWidgets.none { it.visible }) {
+        if (widgets.none { it.visible }) {
             guiGraphics.drawString(font, "No matches", x + 5, contentY + 2, 0xFFFFFFFF.toInt())
         }
 
@@ -387,8 +424,8 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
                 }
 
                 else -> {
-                    val widgets = if (choosingChart) chartOptions.map { it.second } else bitEntries
-                    widgets.toList()
+                    val widgets = if (choosingChart) chartButtons.values else bitEntries
+                    widgets
                         .filter { it.visible }
                         .forEach { it.mouseClicked(mouseX, mouseY, button) }
                 }
@@ -413,7 +450,7 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
                 mouseY > popupY && mouseY < popupY + popupHeight
 
     private fun updateListScroll(scroll: Double = scrollOffset) {
-        val widgets = if (choosingChart) chartOptions.map { it.second } else bitEntries
+        val widgets = if (choosingChart) chartButtons.values else bitEntries
         val maxScroll = max(0.0, widgets.count { it.visible } * rowHeight.toDouble() - contentHeight)
         scrollOffset = scroll.coerceIn(0.0, maxScroll)
 
@@ -421,8 +458,9 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
         widgets.forEach { widget ->
             if (widget.visible) {
                 widget.x = x + 5
-                widget.width = popupWidth - 10
                 widget.y = contentY + visibleIndex * rowHeight - scrollOffset.toInt()
+                widget.width = popupWidth - 10
+                widget.height = rowHeight
                 visibleIndex++
             }
         }
@@ -461,23 +499,17 @@ class BitSelectButton(x: Int, y: Int, width: Int, height: Int = 15) :
         private val selectionButton: Boolean,
         private val pressed: () -> Unit
     ) : AbstractButton(x, y, width, height, Component.empty()) {
-
         val searchKey = "$bitId $movementName $fixtureName".lowercase()
             .replace('_', ' ')
-            .replace("duke", "dook")
 
         val tooltipLines = listOf(
-            Component.literal("$fixtureName.$movementName").withStyle(ChatFormatting.WHITE),
-            Component.literal("Bit $bitId").withStyle(ChatFormatting.GRAY),
-            Component.literal(if (selectionButton) "Click to deselect" else "Hold shift to multi-select")
-                .withStyle(ChatFormatting.GRAY)
+            "$fixtureName.$movementName".literal,
+            "Bit $bitId".literal.gray,
+            (if (selectionButton) "Click to deselect" else "Hold shift to multi-select").literal.gray
         )
 
         init {
-            message = Component.literal(bitId.toString())
-                .withStyle(ChatFormatting.GREEN)
-                .append(Component.literal(" "))
-                .append(Component.literal(movementName).withStyle(ChatFormatting.WHITE))
+            message = bitId.toString().literal.green + " ".literal + movementName.literal
         }
 
         override fun onPress() = pressed()
