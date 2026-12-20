@@ -3,10 +3,7 @@
     "package": "com.flooferland.showbiz.mixin",
     "compatibilityLevel": "JAVA_21",
     "mixins": [
-        "JukeboxBlockEntityMixin",
-        "PlayerMixin",
-        "RedStoneWireBlockMixin",
-        "SoundSourceMixin"
+        "PlayerMixin"
     ],
     "injectors": {
         "defaultRequire": 1

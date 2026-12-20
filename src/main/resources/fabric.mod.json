@@ -57,6 +57,7 @@
     },
     "mixins": [
         "showbiz.mixins.json",
+        "showbiz.opt.mixins.json",
         {
             "config": "showbiz.client.mixins.json",
             "environment": "client"

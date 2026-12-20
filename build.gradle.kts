@@ -270,7 +270,9 @@ tasks.withType<ProcessResources>().configureEach {
     }
     filesMatching("fabric.mod.json") { expand(properties) }
     filesMatching("$modId.client.mixins.json") { expand(properties) }
+    filesMatching("$modId.client.opt.mixins.json") { expand(properties) }
     filesMatching("$modId.mixins.json") { expand(properties) }
+    filesMatching("$modId.opt.mixins.json") { expand(properties) }
     filesMatching("data/showbiz/showbiz.addon.toml") { expand(properties) }
     filesMatching("data/showbiz-wp5/showbiz.addon.toml") { expand(properties) }
     filesMatching("data/showbiz-dev/showbiz.addon.toml") { expand(properties) }
