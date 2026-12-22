@@ -120,8 +120,8 @@
 			"to": [4, 36, 3],
 			"autouv": 1,
 			"color": 1,
-			"inflate": -0.1,
-			"origin": [0, 17, 0],
+			"inflate": -0.3,
+			"origin": [0, 32.5, 0],
 			"uv_offset": [16, 34],
 			"faces": {
 				"north": {
@@ -470,10 +470,10 @@
 					"isOpen": true,
 					"children": ["91751639-067c-c6b7-7956-41aa665a3a89"]
 				},
+				"322ab6b0-0e4f-7f55-0b60-2f17702525c5",
 				"4d42f47b-f4e8-8ce6-3d78-3e46af6d7560",
 				"9d892e47-5177-3de4-f0db-edb4df3f44d0",
 				"118f8f52-0438-3d84-e3dc-fee5f7583fe3",
-				"322ab6b0-0e4f-7f55-0b60-2f17702525c5",
 				"62652b7e-dc2b-7c82-5357-6b540e3c0c50",
 				"598f461e-098b-1f3c-9b86-b9921ea0fbc9",
 				"d26e5dfc-9c5a-8ad0-6ec5-f7b6b2dd3d22"
