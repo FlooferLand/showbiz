@@ -37,14 +37,6 @@ description = """
     Rolfe and Earl are voiced by Aaron Fechter.
 """
 
-[choo_choo]
-name = "Choo Choo"
-authors = ["Creative Engineering", "xion_no.i"]
-description = """
-    The cutest little critter in the band!
-    Choo Choo may not have any major role in the show, but he's still stolen our hearts
-"""
-
 [sun]
 name = "Sun"
 authors = ["Creative Engineering", "Skillet"]
