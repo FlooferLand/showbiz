@@ -12,10 +12,7 @@ import com.flooferland.showbiz.entities.BotEntity
 import com.flooferland.showbiz.entities.DecorEntity
 import com.flooferland.showbiz.handbook.Handbook
 import com.flooferland.showbiz.handbook.HandbookReloadListener
-import com.flooferland.showbiz.items.PlushItem
-import com.flooferland.showbiz.items.PropItem
-import com.flooferland.showbiz.items.ReelItem
-import com.flooferland.showbiz.items.WandItem
+import com.flooferland.showbiz.items.*
 import com.flooferland.showbiz.items.base.GeoBlockItem
 import com.flooferland.showbiz.models.GenericBlockItemModel
 import com.flooferland.showbiz.registry.*
@@ -43,6 +40,7 @@ import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.MenuScreens
+import net.minecraft.client.model.HumanoidModel
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
@@ -52,7 +50,10 @@ import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.packs.PackType
 import net.minecraft.world.InteractionResult
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
@@ -167,6 +168,13 @@ object ShowbizClient : ClientModInitializer {
             var renderer: PropItemRenderer? = null
             override fun getGeoItemRenderer(): PropItemRenderer {
                 if (renderer == null) renderer = PropItemRenderer()
+                return renderer!!
+            }
+        }
+        (ModItems.Colander.item as ColanderItem).renderProviderHolder.value = object : GeoRenderProvider {
+            var renderer: ColanderArmorRenderer? = null
+            override fun <T : LivingEntity?> getGeoArmorRenderer(livingEntity: T?, itemStack: ItemStack?, equipmentSlot: EquipmentSlot?, original: HumanoidModel<T?>?): HumanoidModel<*>? {
+                if (renderer == null) renderer = ColanderArmorRenderer()
                 return renderer!!
             }
         }

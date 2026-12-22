@@ -53,6 +53,11 @@ enum class ModItems {
         "floodlight", ::FloodlightItem,
         { stacksTo(1).component(ModComponents.Floodlight.type, FloodlightComponent()) },
         model = ItemModelId.Generated
+    ),
+    Colander(
+        "colander", ::ColanderItem,
+        { stacksTo(8) },
+        model = ItemModelId.Generated
     )
     ;
 

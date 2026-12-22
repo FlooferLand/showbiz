@@ -61,6 +61,7 @@ object Showbiz : ModInitializer {
             ModItems.register()
             ModMusicDiscs.register()
             ModItemGroups.register()
+            ModSpecialRecipes.register()
             ModSounds.register()
             ModPlayerSynchedData.register()
             ModCommands.register()
