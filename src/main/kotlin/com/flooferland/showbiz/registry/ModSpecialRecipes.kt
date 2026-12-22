@@ -10,6 +10,8 @@ import net.minecraft.world.item.crafting.CraftingRecipe
 import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer
 
+// NOTE: Datagen needs to run for new recipes added
+
 sealed class ModSpecialRecipes<T: CraftingRecipe> {
     object Colander : ModSpecialRecipes<ColanderRecipe>("colander", ::ColanderRecipe)
     ;
@@ -17,11 +19,13 @@ sealed class ModSpecialRecipes<T: CraftingRecipe> {
     val id: ResourceLocation
     val serializer: RecipeSerializer<T>
     constructor(id: String, factory: SimpleCraftingRecipeSerializer.Factory<T>) {
-        this.id = rl("crafting_special_${id}")
+        this.id = rl(id)
         this.serializer = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, this.id, SimpleCraftingRecipeSerializer(factory))
+        entries += this
     }
 
     companion object {
+        val entries = mutableSetOf<ModSpecialRecipes<*>>()
         fun register() {
             ModSpecialRecipes::class.forceLoad()
         }

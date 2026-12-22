@@ -27,6 +27,7 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.crafting.CraftingInput
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
@@ -203,6 +204,11 @@ object Extensions {
         return getCollection<IntArrayTag>(key, Tag.TAG_INT_ARRAY)?.map { NbtUtils.loadUUID(it) }
     }
     //endregion
+
+    fun CraftingInput.getItemOrEmpty(column: Int, row: Int): ItemStack {
+        val index = row + column * width()
+        return if (index < size()) getItem(index) else ItemStack.EMPTY
+    }
 
     fun LivingEntity.getHeldItem(filter: (ItemStack) -> Boolean): ItemStack? =
         when {

@@ -14,6 +14,7 @@ import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.data.CachedOutput
 import net.minecraft.data.registries.VanillaRegistries
@@ -194,6 +195,13 @@ object DataGenerator {
             val itemId = BuiltInRegistries.ITEM.getKey(stack.item)
             val recipe = RecipeProvider.buildRecipe(modRecipe, stack)
             val recipePath = dataRoot / "recipe" / "${modRecipe.customId ?: itemId.path}.json"
+            writeAsset(recipePath, recipe)
+        }
+        for (modRecipe in ModSpecialRecipes.entries) {
+            val recipe = buildJsonObject {
+                put("type", modRecipe.id.toString())
+            }
+            val recipePath = dataRoot / "recipe" / "${modRecipe.id.path}.json"
             writeAsset(recipePath, recipe)
         }
 
