@@ -8,6 +8,10 @@ dual_pressure_scale = 0.75
 damping = 0.075
 elasticity = 0.1
 
+[dynbones.HandR2]
+damping = 0.03
+elasticity = 0.1
+
 [dynbones.Head]
 damping = 0.03
 elasticity = 0.1

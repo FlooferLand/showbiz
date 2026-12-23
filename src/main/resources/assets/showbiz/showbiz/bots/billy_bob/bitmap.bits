@@ -1,8 +1,8 @@
 set rae billy_bob
 
 rae 213 {
-    flow speed in:0.24 out:0.3
-    flow accel in:1.0 out:1.0
+    flow speed in:0.3 out:0.3
+    flow accel in:1.9 out:1.1
     flow smash in:0.0 out:0.08
     flow smash_speed in:0.1 out:0.1
     rotate "Torso" x:10
@@ -11,21 +11,21 @@ rae 213 {
 
 rae 211 {
     flow speed in:0.24 out:0.3
-    flow accel in:1.0 out:1.0
+    flow accel in:1.3 out:1.0
     
     rotate "Torso" y:25
 }
 
 rae 212 {
     flow speed in:0.24 out:0.3
-    flow accel in:1.0 out:1.0
+    flow accel in:1.3 out:1.0
     
     rotate "Torso" y:-25
 }
 
 rae 205 {
-    flow speed in:0.64 out:0.8
-    flow accel in:1.0 out:1.0
+    flow speed in:0.6 out:0.8
+    flow accel in:0.7 out:0.4
     flow smash in:0.39 out:0.67
     flow smash_speed in:0.1 out:0.1
     rotate "Head3" x:15
@@ -34,7 +34,7 @@ rae 205 {
 
 rae 201 {
     flow speed in:0.4 out:0.4
-    flow accel in:1.0 out:1.0
+    flow accel in:0.7 out:0.7
     flow smash in:1.0 out:1.0
     flow smash_speed in:0.8 out:0.8
     rotate "Head" y:35
@@ -43,7 +43,7 @@ rae 201 {
 
 rae 202 {
     flow speed in:0.4 out:0.4
-    flow accel in:1.0 out:1.0
+    flow accel in:0.7 out:0.7
     flow smash in:1.0 out:1.0
     flow smash_speed in:0.8 out:0.8
     rotate "Head" y:-35
@@ -67,8 +67,8 @@ rae 204 {
 # arms
 
 rae 206 {
-    flow speed in:0.3 out:0.27
-    flow accel in:1.0 out:1.0
+    flow speed in:0.3 out:0.3
+    flow accel in:0.8 out:0.8
     flow smash in:0.06 out:0.07
     flow smash_speed in:0.1 out:0.1
     rotate "ArmR" z:90
@@ -77,17 +77,18 @@ rae 206 {
 
 # This is left arm raise but it's using the right arm bone???
 rae 207 {
-    flow speed in:0.2 out:0.25
-    flow accel in:1.0 out:1.0
+    flow speed in:0.2 out:0.2
+    flow accel in:1.8 out:1.8
     flow smash in:0.09 out:0.13
     flow smash_speed in:0.1 out:0.1
     rotate "ArmR" x:60
     wigglemul 1.5
 }
 
-rae 208 {  # guitar strum
-    flow speed in:3.0 out:3.5
-    flow accel in:1.0 out:1.0
+# guitar strum
+rae 208 {  
+    flow speed in:3.0 out:3.0
+    flow accel in:0.575 out:0.575
     flow smash in:0.56 out:0.0
     flow smash_speed in:0.1 out:0.1
     rotate "Arm2R" x:-60
@@ -111,20 +112,20 @@ rae 209 {
 }
 
 rae 190 {
-    flow speed in:0.48 out:0.6
+    flow speed in:0.48 out:0.625
     flow accel in:1.0 out:1.0
     
-    rotate "Banjo" z:-15
-    rotate "ArmL" y:-20
+    rotate "Banjo" z:-18
+    rotate "ArmL" y:-23
 }
 
 # legs
 
 rae 194 {
-    flow speed in:0.4 out:0.5
-    flow accel in:1.0 out:1.0
+    flow speed in:0.5 out:0.5
+    flow accel in:1.9 out:1.9
     
-    rotate "ToesL" x:20
+    rotate "ToesR" x:15
 }
 
 # face
@@ -138,14 +139,14 @@ rae 196 {
 }
 
 rae 199 {
-    flow speed in:0.4 out:0.5
-    flow accel in:1.0 out:1.0
+    flow speed in:0.5 out:0.5
+    flow accel in:1.1 out:1.1
     
     move "Eyes" x:0.5
 }
 rae 200 {
-    flow speed in:0.4 out:0.5
-    flow accel in:1.0 out:1.0
+    flow speed in:0.5 out:0.5
+    flow accel in:1.1 out:1.1
     
     move "Eyes" x:-0.5
 }
