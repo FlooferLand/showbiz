@@ -10,11 +10,10 @@ elasticity = 0.15
 freeze_x = false
 
 [dynbones.head]
-damping = 0.01
-elasticity = 0.032
+damping = 0.1
+elasticity = 0.03
 stiffness = 0.0
 update_rate = 60
-freeze_x = true
 gravity = [0.0195, 0.0195, -0.0195]
 
 [dynbones.leaf]
