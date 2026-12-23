@@ -1,15 +1,14 @@
 package com.flooferland.showbiz.recipes
 
+import com.flooferland.showbiz.recipes.base.SpecialRecipe
 import com.flooferland.showbiz.registry.ModItems
-import com.flooferland.showbiz.registry.ModSpecialRecipes
 import net.minecraft.core.HolderLookup
-import net.minecraft.core.NonNullList
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.*
 import net.minecraft.world.level.Level
 
-class ColanderRecipe(category: CraftingBookCategory) : CustomRecipe(category) {
+class ColanderRecipe(category: CraftingBookCategory, serializer: RecipeSerializer<*>) : SpecialRecipe(category, serializer) {
     override fun matches(input: CraftingInput, level: Level): Boolean {
         val pattern = ShapedRecipePattern.of(
             mapOf(
@@ -27,20 +26,11 @@ class ColanderRecipe(category: CraftingBookCategory) : CustomRecipe(category) {
         return ModItems.Colander.item.defaultInstance
     }
 
-    override fun getRemainingItems(input: CraftingInput): NonNullList<ItemStack> {
-        val list = NonNullList.withSize(input.size(), ItemStack.EMPTY)
-        for ((i, stack) in input.items().withIndex()) {
-            if (stack.item == Items.SHEARS) {
-                list[i] = stack.copyWithCount(1).consumeAndReturn(1, null)
-                break
-            }
-        }
-        return list
+    override fun selectRemaining(stack: ItemStack): Boolean? {
+        return stack.item == Items.SHEARS
     }
 
     override fun canCraftInDimensions(width: Int, height: Int): Boolean {
         return width >= 3 && height >= 2
     }
-
-    override fun getSerializer() = ModSpecialRecipes.Colander.serializer
 }

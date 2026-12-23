@@ -40,6 +40,10 @@ sealed class ModComponents<T> {
         "floodlight",
         { b -> b.persistent(FloodlightComponent.CODEC).networkSynchronized(FloodlightComponent.STREAM_CODEC) }
     )
+    data object Colander : ModComponents<ColanderComponent>(
+        "colander",
+        { b -> b.persistent(ColanderComponent.CODEC).networkSynchronized(ColanderComponent.STREAM_CODEC) }
+    )
     ;
 
     constructor(name: String, builder: (DataComponentType.Builder<T>) -> DataComponentType.Builder<T>) {

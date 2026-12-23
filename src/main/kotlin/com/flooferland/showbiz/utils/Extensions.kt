@@ -61,9 +61,6 @@ object Extensions {
     fun ResourceLocation.itemPath(): ResourceLocation {
         return this.withPrefix("item/");
     }
-    fun <T> ItemStack.applyComponent(type: DataComponentType<T>, comp: T) {
-        this.applyComponents(DataComponentPatch.builder().set(type, comp!!).build())
-    }
 
     /** Calls setChanged and sendBlockUpdated */
     fun BlockEntity.markDirtyNotifyAll() {
@@ -206,8 +203,12 @@ object Extensions {
     //endregion
 
     fun CraftingInput.getItemOrEmpty(column: Int, row: Int): ItemStack {
-        val index = row + column * width()
-        return if (index < size()) getItem(index) else ItemStack.EMPTY
+        if (column !in 0 until width() || row !in 0 until height()) return ItemStack.EMPTY
+        return getItem(column + row * width())
+    }
+    fun CraftingInput.getItemOrNull(column: Int, row: Int): ItemStack? {
+        val stack = getItemOrEmpty(column, row)
+        return if (stack.isEmpty) null else stack
     }
 
     fun LivingEntity.getHeldItem(filter: (ItemStack) -> Boolean): ItemStack? =
@@ -289,6 +290,15 @@ object Extensions {
 
     fun MutableComponent.asLink() = withLink(string)
     fun BlockPos.toComp() = Component.literal("$x $y $z").withTeleport(this)
+    //endregion
+
+    //region ItemStack
+    fun <T> ItemStack.applyComponent(type: DataComponentType<T>, comp: T) {
+        this.applyComponents(DataComponentPatch.builder().set(type, comp!!).build())
+    }
+    fun ItemStack.ifEmpty(block: () -> ItemStack): ItemStack {
+        return if (isEmpty) block() else this
+    }
     //endregion
 
     /** Should specify the class and not the companion */

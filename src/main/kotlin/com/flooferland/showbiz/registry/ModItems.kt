@@ -1,9 +1,6 @@
 package com.flooferland.showbiz.registry
 
-import com.flooferland.showbiz.components.FloodlightComponent
-import com.flooferland.showbiz.components.OptionBlockPos
-import com.flooferland.showbiz.components.PlushComponent
-import com.flooferland.showbiz.components.PropComponent
+import com.flooferland.showbiz.components.*
 import com.flooferland.showbiz.datagen.providers.ItemProvider.ItemModelId
 import com.flooferland.showbiz.items.*
 import com.flooferland.showbiz.utils.Extensions.forceLoad
@@ -56,7 +53,7 @@ enum class ModItems {
     ),
     Colander(
         "colander", ::ColanderItem,
-        { stacksTo(8) },
+        { stacksTo(1).component(ModComponents.Colander.type, ColanderComponent()) },
         model = ItemModelId.Generated
     )
     ;
