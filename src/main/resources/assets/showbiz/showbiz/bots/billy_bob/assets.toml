@@ -4,3 +4,6 @@ texture = "billy_bob"
 
 [variants.birdless]
 model = "billy_bob_birdless"
+
+[variants.colander]
+model = "billy_bob_colander"
