@@ -43,6 +43,7 @@ class ColanderItem(id: ResourceLocation, properties: Properties) : ArmorItem(Arm
         }
         if (texts.isEmpty()) {
             texts += "No attachments".literal
+            texts += "Add items from the crafting table".literal
         }
         tooltip += texts.map { it.copy().gray }
     }
