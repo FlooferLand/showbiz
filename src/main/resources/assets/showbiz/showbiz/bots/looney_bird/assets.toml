@@ -2,6 +2,10 @@
 texture = "looney_bird"
 model = "looney_bird"
 
-[variants.arms]
+[variants.letters]
 texture = "looney_bird"
 model = "looney_bird_arms"
+
+[variants.colander]
+texture = "looney_bird"
+model = "looney_bird_colander"

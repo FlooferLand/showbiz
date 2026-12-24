@@ -1,2 +1,7 @@
 [variants.default]
+model = "mitzi_mozzarella"
+texture = "mitzi_mozzarella"
+
+[variants.colander]
+model = "mitzi_mozzarella_colander"
 texture = "mitzi_mozzarella"

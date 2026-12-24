@@ -1,2 +1,11 @@
 [variants.default]
 texture = "rolfe_dewolfe"
+model = "rolfe_dewolfe"
+
+[variants.colander]
+texture = "rolfe_dewolfe"
+model = "rolfe_dewolfe_colander"
+
+[variants.blindfold]
+texture = "rolfe_dewolfe"
+model = "rolfe_dewolfe_blindfold"
