@@ -1,2 +1,7 @@
 [variants.default]
+model = "fatz_geronimo"
+texture = "fatz_geronimo"
+
+[variants.colander]
+model = "fatz_geronimo_colander"
 texture = "fatz_geronimo"
