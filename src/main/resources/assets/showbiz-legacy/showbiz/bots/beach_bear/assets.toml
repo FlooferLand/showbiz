@@ -1,2 +1,7 @@
 [variants.default]
+model = "beach_bear"
+texture = "beach_bear"
+
+[variants.colander]
+model = "beach_bear_colander"
 texture = "beach_bear"
