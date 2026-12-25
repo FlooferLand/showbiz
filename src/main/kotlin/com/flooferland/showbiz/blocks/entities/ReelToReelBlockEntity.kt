@@ -29,7 +29,6 @@ import com.flooferland.showbiz.utils.Extensions.getDoubleOrNull
 import com.flooferland.showbiz.utils.Extensions.getNearbyPlayers
 import com.flooferland.showbiz.utils.Extensions.getPlayersTracking
 import com.flooferland.showbiz.utils.Extensions.markDirtyNotifyAll
-import com.flooferland.showbiz.utils.Extensions.notifyPermissionError
 import com.flooferland.showbiz.utils.Extensions.secsToTicks
 import com.flooferland.showbiz.utils.Extensions.toShortString
 import com.flooferland.showbiz.utils.Extensions.toTicks
@@ -526,38 +525,41 @@ class ReelToReelBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity
         val player = player as? ServerPlayer ?: return
         val sounds = Sounds.serverPlayer(player)
         resetInactivity()
+
+        if (!player.mayInteractWith(this)) {
+            return
+        }
+
         when (key) {
             0 -> { // Record
                 // TODO: Prevent users from accidentally hitting record because it is VERY annoying
-                if (player.mayInteractWith(this) && Permissions.WriteReels.test(player)) {
-                    applyChange(true) {
-                        if (recording) {
-                            recording = false
-                            showData.saveToDisk(player)
-                            sounds.exit()
-                        } else if (playing) {
-                            if (show.readListeners().none { id -> id.grabConnectable(level) is ProgrammerBlockEntity }) {
-                                player.displayClientMessage(
-                                    Component.literal("WARNING: Your programmer isn't connected!").withStyle(ChatFormatting.YELLOW),
-                                    true
-                                )
-                                sounds.bad()
-                                return@applyChange
-                            }
-                            recording = true
-                            sounds.enter()
-                        } else {
-                            player.displayClientMessage(Component.literal("Recording is only allowed during playback!"), true)
+                if (!Permissions.WriteReels.testAndNotify(player)) return
+                applyChange(true) {
+                    if (recording) {
+                        recording = false
+                        showData.saveToDisk(player)
+                        sounds.exit()
+                    } else if (playing) {
+                        if (show.readListeners().none { id -> id.grabConnectable(level) is ProgrammerBlockEntity }) {
+                            player.displayClientMessage(
+                                Component.literal("WARNING: Your programmer isn't connected!").withStyle(ChatFormatting.YELLOW),
+                                true
+                            )
                             sounds.bad()
+                            return@applyChange
                         }
+                        recording = true
+                        sounds.enter()
+                    } else {
+                        player.displayClientMessage(Component.literal("Recording is only allowed during playback!"), true)
+                        sounds.bad()
                     }
-                } else {
-                    player.notifyPermissionError(Permissions.WriteReels)
-                    sounds.bad()
                 }
             }
             1, 2 -> {  // Seek
                 if (!showData.isLoaded) return
+                if (!Permissions.ControlPlayback.testAndNotify(player)) return
+
                 val seekSecs = if (player.isCrouching) 3 else 10
                 val mul = if (key == 1) -1 else 1
                 seekTo(seek + (seekSecs * mul))
