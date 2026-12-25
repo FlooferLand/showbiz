@@ -38,7 +38,7 @@ internal object IRLightBackend : BaseLightBackend(ModClientLights.BackendType.IR
     }
 
     override fun renderPointlight(emitter: ILightEmitter, light: PointLight) {
-        if (!light.enabled || level == null) return
+        if (level == null) return
         val ownerId = OwnerId.ofLight(emitter) ?: return
 
         val pos = getPos(emitter, light) ?: return
@@ -58,7 +58,7 @@ internal object IRLightBackend : BaseLightBackend(ModClientLights.BackendType.IR
     }
 
     override fun renderSpotlight(emitter: ILightEmitter, light: SpotLight) {
-        if (!light.enabled || level == null) return
+        if (level == null) return
         val ownerId = OwnerId.ofLight(emitter) ?: return
 
         val cookie = IRLights.getCookie()
@@ -88,7 +88,7 @@ internal object IRLightBackend : BaseLightBackend(ModClientLights.BackendType.IR
      * This illusion works for the most part, but it is COOKED at larger area sizes
      */
     override fun renderArealight(emitter: ILightEmitter, light: AreaLight) {
-        if (!light.enabled || level == null) return
+        if (level == null) return
         val ownerId = OwnerId.ofLight(emitter) ?: return
 
         val dir = getDirection(emitter, light)?.normalize() ?: return

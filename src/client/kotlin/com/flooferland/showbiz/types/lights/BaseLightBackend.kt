@@ -9,7 +9,6 @@ import com.flooferland.showbiz.utils.ShowbizEnv
 import dev.ryanhcode.sable.companion.ClientSubLevelAccess
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
-import net.minecraft.world.level.redstone.Redstone
 import org.joml.Quaternionf
 import org.joml.Vector3f
 import kotlin.math.abs
@@ -77,7 +76,4 @@ sealed class BaseLightBackend(val type: ModClientLights.BackendType) {
             Vector3f(0f, 1f, 0f)
         return Quaternionf().identity().lookAlong(direction, up)
     }
-
-    protected fun getPower(redstone: Int) =
-        if (redstone > Redstone.SIGNAL_NONE) redstone / Redstone.SIGNAL_MAX.toFloat() else 1f
 }

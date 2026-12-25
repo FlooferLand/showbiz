@@ -68,7 +68,7 @@ object VanillaLightBackend : BaseLightBackend(ModClientLights.BackendType.Vanill
     override fun renderPointlight(emitter: ILightEmitter, light: PointLight) {
         val level = level ?: return
         val blockPos = OwnerId.ofLight(emitter)?.grabBlockPos(level) ?: return
-        if (!light.enabled || !light.vanillaBackend) return
+        if (!light.vanillaBackend) return
 
         val blockLight = light.getLightLevel()
         frameBlockLights[blockPos.asLong()] = blockLight
@@ -82,13 +82,9 @@ object VanillaLightBackend : BaseLightBackend(ModClientLights.BackendType.Vanill
         vanillaRenderLightBeam(emitter, light, light.dir.normalize(), light.range)
     }
 
-    override fun postRender(emitter: ILightEmitter, light: AbstractLight) {
-        cleanupLights(emitter)
-    }
-
     private fun vanillaRenderLightBeam(emitter: ILightEmitter, light: AbstractLight, lightDir: Vec3, lightRange: Float) {
         val level = level ?: return
-        if (!light.enabled || !light.vanillaBackend) return
+        if (!light.vanillaBackend) return
         val blockPos = OwnerId.ofLight(emitter)?.grabBlockPos(level) ?: return
 
         val blockLight = light.getLightLevel().coerceAtMost(13)
@@ -102,6 +98,10 @@ object VanillaLightBackend : BaseLightBackend(ModClientLights.BackendType.Vanill
             if (!blocked) frameBlockLights[blockPos.asLong()] = blockLight
             if (blocked) blockPos else null
         }, { null })
+    }
+
+    override fun postRender(emitter: ILightEmitter, light: AbstractLight) {
+        cleanupLights(emitter)
     }
 
     fun cleanupLights(emitter: ILightEmitter) {

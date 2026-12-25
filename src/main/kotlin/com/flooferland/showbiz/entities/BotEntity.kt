@@ -63,7 +63,7 @@ class BotEntity(level: Level, botComp: BotComponent? = null) : BasePropEntity(Mo
     }
 
     override val lightManager = LightManager(this)
-    val pointLight = lightManager.add(PointLight())
+    val pointLight = lightManager.add(PointLight().also { it.enabled = false })
 
     override val botLevel: Level? get() = level()
     override val botPos: Vec3 get() = position()
@@ -131,7 +131,8 @@ class BotEntity(level: Level, botComp: BotComponent? = null) : BasePropEntity(Mo
     override fun clientUpdateLights(ctx: LightUpdateContext, delta: Float) {
         when (botId.toString()) {
             "showbiz:gas_pump" -> {
-                pointLight?.enabled = show.data.mapping == BitChartRegistry.RAE_ID && show.data.signal.frameHas(241)
+                pointLight?.enabled = show.data.mapping == BitChartRegistry.RAE_ID
+                pointLight?.visible = show.data.signal.frameHas(241)
                 pointLight?.color = Color4(255, 175, 90)
                 pointLight?.radius = 0.8f
                 pointLight?.shadows = false

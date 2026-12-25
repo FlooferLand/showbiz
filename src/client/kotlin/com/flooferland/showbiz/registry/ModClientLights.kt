@@ -105,7 +105,9 @@ object ModClientLights {
         val light = light ?: emitter.lightManager.lights.firstOrNull() ?: return
         if (!lights.containsKey(emitter)) {
             lights[emitter] = light
-            Minecraft.getInstance().execute { backend.addLight(emitter, light) }
+            if (light.enabled) {
+                Minecraft.getInstance().execute { backend.addLight(emitter, light) }
+            }
         }
     }
 
@@ -127,7 +129,7 @@ object ModClientLights {
             emitter.clientUpdateLights(ctx, delta)
 
             // Sleeping
-            val alpha = (light.color.a / 255f) * light.intensity.coerceAtMost(1f)
+            val alpha = if (light.enabled) (light.color.a / 255f) * light.intensity.coerceAtMost(1f) else 0f
             val threshold = if (fastGraphics) 0.05f else 0.01f
             when {
                 alpha <= threshold && !light.currentlySleeping -> {
@@ -142,10 +144,12 @@ object ModClientLights {
 
             // Rendering
             backend.preRender(emitter, light)
-            when (light) {
-                is PointLight -> backend.renderPointlight(emitter, light)
-                is SpotLight -> backend.renderSpotlight(emitter, light)
-                is AreaLight -> backend.renderArealight(emitter, light)
+            if (!light.currentlySleeping && light.visible) {
+                when (light) {
+                    is PointLight -> backend.renderPointlight(emitter, light)
+                    is SpotLight -> backend.renderSpotlight(emitter, light)
+                    is AreaLight -> backend.renderArealight(emitter, light)
+                }
             }
             backend.postRender(emitter, light)
         }

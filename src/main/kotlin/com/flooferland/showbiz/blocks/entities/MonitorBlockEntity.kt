@@ -44,8 +44,10 @@ class MonitorBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
     var colorAverage = Color4()
 
     override fun clientUpdateLights(ctx: LightUpdateContext, delta: Float) {
-        light?.enabled = false
-        if (video.data.bytes.isEmpty()) return
+        if (video.data.bytes.isEmpty()) {
+            light?.enabled = false
+            return
+        }
         light?.enabled = true
 
         val facing = blockState.getValue(FacingEntityBlock.FACING) ?: return

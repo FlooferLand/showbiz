@@ -66,10 +66,9 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
     }
 
     override val lightManager = LightManager(this)
-    val light = lightManager.add(SpotLight())
+    val light = lightManager.add(SpotLight().also { it.intensity = 0f })
 
     val isLit: Boolean get() = lit || redstoneSignal > 0
-    var clientValue: Float = 0f  // Used for smoothing on the client
     var redstoneSignal: Int = 0
     var supportAbove = false
     var supportBelow = false
@@ -142,13 +141,6 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
     }
 
     override fun clientUpdateLights(ctx: LightUpdateContext, delta: Float) {
-        val power = if (redstoneSignal > Redstone.SIGNAL_NONE) redstoneSignal / Redstone.SIGNAL_MAX.toFloat() else 1f
-
-        val target = (if (isLit) power else 0f) * brightness
-        val fadingOut = target < clientValue
-        val speed = 0.3f - (if (fadingOut) 0.03f else 0.0f)
-        clientValue = lerp(clientValue, target, speed * delta)
-        clientValue = clientValue.coerceIn(if (isLit) 0.1f else 0f, 1f)
 
         val localPos = clientEndPos.subtract(ctx.pos).toVector3f()
         val localDir = clientEndPos.subtract(clientStartPos).toVector3f().normalize()
@@ -156,11 +148,14 @@ class FloodlightEntity(level: Level, comp: FloodlightComponent) : BasePropEntity
             orientation.transformInverse(localPos)
             orientation.transformInverse(localDir)
         }
+        val target = (if (isLit) ctx.getRedstonePower(redstoneSignal) else 0f) * brightness
+        val fadingOut = target < (light?.intensity ?: 0f)
+        val speed = 0.3f - (if (fadingOut) 0.03f else 0.0f)
 
         light?.range = 25f
         light?.angle = angle
         light?.shadows = shadows
-        light?.intensity = clientValue
+        light?.intensity = lerp(light.intensity, target, speed * delta).coerceIn(if (isLit) 0.1f else 0f, 1f)
         light?.color = Color4.fromPacked(color)
         light?.localPos = Vec3(localPos)
         light?.dir = Vec3(localDir)

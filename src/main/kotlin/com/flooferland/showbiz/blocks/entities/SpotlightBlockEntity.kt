@@ -36,7 +36,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
-import net.minecraft.world.level.redstone.Redstone
 import net.minecraft.world.phys.Vec3
 import software.bernie.geckolib.animatable.GeoBlockEntity
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache
@@ -51,10 +50,9 @@ class SpotlightBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(
     }
 
     override val lightManager = LightManager(this)
-    val light = lightManager.add(SpotLight())
+    val light = lightManager.add(SpotLight().also { it.intensity = 0f })
 
     val isLit: Boolean get() = lit || redstoneSignal > 0
-    var clientValue: Float = 0f  // Used for smoothing on the client
     var redstoneSignal: Int = 0
     var supportAbove = false
     var supportBelow = false
@@ -77,25 +75,15 @@ class SpotlightBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(
     override fun getAnimatableInstanceCache(): AnimatableInstanceCache = geckoCache
 
     fun tick(level: Level, pos: BlockPos, state: BlockState) {
+        (blockState?.block as? SpotlightBlock)?.updateState(level, blockPos)
         if (lastIsLit != isLit) {
             markDirtyNotifyAll()
             lastIsLit = isLit
-        }
-
-        if (!supportAbove && !supportBelow) {
-            (blockState?.block as? SpotlightBlock)?.updateState(level, blockPos)
         }
     }
 
     override fun clientUpdateLights(ctx: LightUpdateContext, delta: Float) {
         val kelvinColor = Kelvin.toColor(kelvin)
-        val power = if (redstoneSignal > Redstone.SIGNAL_NONE) redstoneSignal / Redstone.SIGNAL_MAX.toFloat() else 1f
-
-        val target = (if (isLit) power else 0f) * brightness
-        val fadingOut = target < clientValue
-        val speed = 0.15f - (if (fadingOut) 0.04f else 0.0f)
-        clientValue = lerp(clientValue, target, speed * delta)
-        clientValue = clientValue.coerceIn(if (isLit) 0.1f else 0f, 1f)
 
         val localPos = clientEndPos.subtract(ctx.pos).toVector3f()
         val localDir = clientEndPos.subtract(clientStartPos).toVector3f().normalize()
@@ -104,10 +92,14 @@ class SpotlightBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(
             orientation.transformInverse(localDir)
         }
 
+        val target = (if (isLit) ctx.getRedstonePower(redstoneSignal) else 0f) * brightness
+        val fadingOut = target < (light?.intensity ?: 0f)
+        val speed = 0.15f - (if (fadingOut) 0.04f else 0.0f)
+
         light?.range = 25f
         light?.angle = angle
         light?.shadows = shadows
-        light?.intensity = clientValue
+        light?.intensity = lerp(light.intensity, target, speed * delta).coerceIn(if (isLit) 0.1f else 0f, 1f)
         light?.color = Color4.fromPacked(kelvinColor)
         light?.localPos = Vec3(localPos)
         light?.dir = Vec3(localDir)

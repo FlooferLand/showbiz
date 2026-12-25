@@ -180,7 +180,7 @@ class ColorPicker(x: Int, y: Int, width: Int = 180, height: Int = 60, defaultCol
                 modeHsv.active = true
                 modeKel.active = false
                 hexCode.setEditable(false)
-                noSwitch.visible = true
+                noSwitch.visible = Mode.HSV in allowedModes
 
                 sliderHue.visible = false
                 sliderSat.visible = false
