@@ -32,6 +32,7 @@ import net.minecraft.world.phys.Vec3
 import net.minecraft.world.phys.shapes.BooleanOp
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -63,7 +64,7 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
     var clientAnimRaise = 0.0
 
     // Server
-    var connectedCurtains = mutableSetOf<BlockPos>()
+    var connectedCurtains: MutableSet<BlockPos> = ConcurrentHashMap.newKeySet()
     var centerCurtain: BlockPos? = null
 
     val groupMax = 4
@@ -234,7 +235,7 @@ class CurtainBlockEntity(pos: BlockPos, blockState: BlockState) : BlockEntity(Mo
         for ((neighbourDir, neighbour) in neighbours) {
             val centerPos = Vec3(0.5, 1.0 - topPad, 0.5)
 
-            val rails = neighbour?.connectedCurtains ?: connectedCurtains
+            val rails: Set<BlockPos> = neighbour?.connectedCurtains ?: connectedCurtains
             val center = neighbour?.centerCurtain
             var maxDist = 1.0
             if (center != null) {
